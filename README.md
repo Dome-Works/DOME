@@ -98,7 +98,7 @@ Install these tools before building or running DOME from a checkout:
 - [Git](https://git-scm.com/) to clone the repository
 - [Docker Engine](https://docs.docker.com/engine/) with Docker Compose v2 for
   the Docker-based modes
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), using the
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), using the
   version selected by `global.json`, for local Server and Socket builds
 - [Node.js 22 or later](https://nodejs.org/) and npm for local Client builds
 
@@ -109,7 +109,7 @@ so it only requires Docker Engine with Compose v2 on the host.
 
 | Mode | Best for | Requirements | Client URL |
 | --- | --- | --- | --- |
-| Rider | Developing and debugging individual services | Rider, .NET 10, Node.js 22+, Docker Engine | `http://localhost:5173` |
+| Rider | Developing and debugging individual services | Rider, .NET 11, Node.js 22+, Docker Engine | `http://localhost:5173` |
 | Docker, local build | Testing the complete stack from source | Docker with Compose | `http://localhost:5200` |
 | Docker, published images | Normal self-hosted use | Docker with Compose | `http://localhost:5200` |
 
@@ -117,7 +117,7 @@ so it only requires Docker Engine with Compose v2 on the host.
 
 ### Prerequisites
 
-- A recent JetBrains Rider version with .NET 10 support
+- A recent JetBrains Rider version with .NET 11 support
 - A running Docker Engine, such as Docker Desktop on macOS or Linux
 
 Clone the repository and install the frontend dependencies:
