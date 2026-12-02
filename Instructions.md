@@ -35,7 +35,7 @@ socket; do not introduce remote Docker TCP access unless explicitly requested.
   Socket API contracts.
 - `*.Tests`: xUnit test projects. Existing tests also use FakeItEasy and FsCheck.
 
-The solution targets .NET 10 with nullable reference types and implicit usings
+The solution targets .NET 11 (C# 15) with nullable reference types and implicit usings
 enabled. NuGet versions are managed centrally in `Directory.Packages.props`.
 
 ## Required working method
