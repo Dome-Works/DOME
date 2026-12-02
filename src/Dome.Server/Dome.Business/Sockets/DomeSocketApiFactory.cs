@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Dome.Socket.Contracts;
 using Dome.Socket.Contracts.Pairing;
 using Refit;
@@ -17,7 +18,7 @@ public sealed class DomeSocketApiFactory : IDomeSocketApiFactory
     private static readonly RefitSettings RefitSettings = new()
     {
         ContentSerializer = new SystemTextJsonContentSerializer(
-            new JsonSerializerOptions(JsonSerializerDefaults.Web))
+            new JsonSerializerOptions(JsonSerializerDefaults.Web) { TypeInfoResolver = new DefaultJsonTypeInfoResolver() })
     };
 
     private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(15);
@@ -60,7 +61,7 @@ public sealed class DomeSocketApiFactory : IDomeSocketApiFactory
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
         }
 
-        var api = RestService.For<IDomeSocketApi>(client, RefitSettings);
+        var api = RestService.ForGenerated<IDomeSocketApi>(client, RefitSettings);
         _clients[socket.Id] = (key, api);
         return api;
     }
@@ -83,7 +84,7 @@ public sealed class DomeSocketApiFactory : IDomeSocketApiFactory
             });
 
             var nonce = RandomNumberGenerator.GetBytes(32);
-            var response = await RestService.For<IDomeSocketApi>(client, RefitSettings)
+            var response = await RestService.ForGenerated<IDomeSocketApi>(client, RefitSettings)
                 .PairAsync(new PairRequest { Nonce = Convert.ToBase64String(nonce) }, cancellationToken);
 
             return IsValidProof(Encoding.UTF8.GetBytes(apiKey), nonce, certificateSha256, response.Proof)

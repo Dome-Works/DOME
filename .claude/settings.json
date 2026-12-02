@@ -24,10 +24,8 @@
     ]
   },
   "enabledPlugins": {
-    "frontend-design@anthropic-plugin-directory": true,
     "superpowers@anthropic-plugin-directory": true,
-    "ponytail@ponytail": true,
-    "chrome-devtools-mcp@chrome-devtools-plugins": true
+    "ponytail@ponytail": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
