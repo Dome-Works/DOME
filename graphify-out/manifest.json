@@ -1,9 +1,9 @@
 {
   ".claude/settings.json": {
-    "mtime": 1794997963.783755,
-    "seen": 1795016719.304789,
-    "ast_hash": "779ac7b48f90977c90ad9d64b1a65760",
-    "semantic_hash": "779ac7b48f90977c90ad9d64b1a65760"
+    "mtime": 1796199899.5276096,
+    "seen": 1796200236.661697,
+    "ast_hash": "e097a8a830fe18117dc041d7bf96aa73",
+    "semantic_hash": ""
   },
   ".github/dependabot.yml": {
     "mtime": 1793011448.570609,
@@ -90,10 +90,10 @@
     "semantic_hash": "1aaa73b586101e4377037a861a0ba325"
   },
   "src/Dome.Client/package.json": {
-    "mtime": 1794996843.2430534,
-    "seen": 1795016719.304797,
-    "ast_hash": "1f2325bcc5a1426678b8d7a384a27321",
-    "semantic_hash": "1f2325bcc5a1426678b8d7a384a27321"
+    "mtime": 1796199945.6295414,
+    "seen": 1796200236.661705,
+    "ast_hash": "a94fbcddb4446d7e05fd3ed4d02aeed8",
+    "semantic_hash": ""
   },
   "src/Dome.Client/src/App.tsx": {
     "mtime": 1795014108.2554817,
@@ -786,10 +786,10 @@
     "semantic_hash": "cc09db9dcf40eabdcd65494cd3ec99ab"
   },
   "src/Dome.Server/Dome.Business/Sockets/DomeSocketApiFactory.cs": {
-    "mtime": 1795014108.445173,
-    "seen": 1795016719.304941,
-    "ast_hash": "f7ce016de6dc8cbd46020d0ab25a5147",
-    "semantic_hash": "f7ce016de6dc8cbd46020d0ab25a5147"
+    "mtime": 1796200111.5779312,
+    "seen": 1796200236.661865,
+    "ast_hash": "ed05df4d025c3c0ee5ad865f48a42525",
+    "semantic_hash": ""
   },
   "src/Dome.Server/Dome.Business/Sockets/IDomeSocketApiFactory.cs": {
     "mtime": 1795014108.4501014,
@@ -852,10 +852,10 @@
     "semantic_hash": "3fca83b9f6f2db1c198cfeeb7f8bd255"
   },
   "src/Dome.Server/Dome.Domain/Dome.Domain.csproj": {
-    "mtime": 1793011448.6404462,
-    "seen": 1795016719.304951,
-    "ast_hash": "320b186fe8454643bf7d7cfe4a79c08d",
-    "semantic_hash": "320b186fe8454643bf7d7cfe4a79c08d"
+    "mtime": 1796199945.6333916,
+    "seen": 1796200236.661877,
+    "ast_hash": "6471a8c84c68ac1fc38281c81e04bf16",
+    "semantic_hash": ""
   },
   "src/Dome.Server/Dome.Domain/DomeDbContext.cs": {
     "mtime": 1793204818.6952236,
@@ -1644,9 +1644,9 @@
     "semantic_hash": "9b31786b637be3c13978bec4c2330752"
   },
   "CHANGELOG.md": {
-    "mtime": 1795082731.314096,
-    "seen": 1795083231.567809,
-    "ast_hash": "59f935380bfd546a014564b092000dda",
+    "mtime": 1796199945.6037805,
+    "seen": 1796200236.662082,
+    "ast_hash": "139e13e33644b9291856bf5dc50b8767",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -1662,9 +1662,9 @@
     "semantic_hash": "7aec98e729bd66ac1662a7f3994a5f3e"
   },
   "README.md": {
-    "mtime": 1795509900.0782592,
-    "seen": 1795509914.132216,
-    "ast_hash": "611dfe7e874feb46a85129f8e464253a",
+    "mtime": 1796199945.6272817,
+    "seen": 1796200236.662085,
+    "ast_hash": "d48cbba0eccb222e3a48f5d342f0279a",
     "semantic_hash": ""
   },
   "SECURITY.md": {
