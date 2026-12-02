@@ -1,5 +1,5 @@
 # Build context: repository root
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0@sha256:de4fe90a98845d75910b9769662465c84de1a934665c431279d1382b2bddc02b AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0@sha256:df45bb838cf806ad4436aac1bf2246187824dd6b87c7c6d08b35238a33a57112 AS build
 WORKDIR /build
 
 COPY Directory.Build.props Directory.Packages.props global.json ./
@@ -39,7 +39,7 @@ RUN if [ -n "$VERSION" ]; then \
         /p:DomeEnvironment="$DOME_ENVIRONMENT"; \
     fi
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:de0ee358cdd672f7017a003bed21e9ac9ed48a27c922a59b18175b6e82fa7fee AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0@sha256:529e320c926237e4e65460db697c580d8f83c0c573bb340e6846a7e8d46cb8bf AS final
 WORKDIR /app
 
 COPY --from=build /app/publish .

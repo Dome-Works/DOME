@@ -1,9 +1,9 @@
 {
   ".claude/settings.json": {
-    "mtime": 1794997963.783755,
-    "seen": 1795016719.304789,
-    "ast_hash": "779ac7b48f90977c90ad9d64b1a65760",
-    "semantic_hash": "779ac7b48f90977c90ad9d64b1a65760"
+    "mtime": 1796201564.519813,
+    "seen": 1796203099.093268,
+    "ast_hash": "e097a8a830fe18117dc041d7bf96aa73",
+    "semantic_hash": ""
   },
   ".github/dependabot.yml": {
     "mtime": 1793011448.570609,
@@ -18,16 +18,16 @@
     "semantic_hash": "01ab6ea2b4487d5715d44323d41d4244"
   },
   ".github/workflows/build.yml": {
-    "mtime": 1794307717.4981053,
-    "seen": 1795016719.3051178,
-    "ast_hash": "bddf160c82c70aa2d091bd5c0dbc2036",
-    "semantic_hash": "bddf160c82c70aa2d091bd5c0dbc2036"
+    "mtime": 1796201564.5241234,
+    "seen": 1796203099.093646,
+    "ast_hash": "4e0fd7b330a44f9c7b19f1407e2d1257",
+    "semantic_hash": ""
   },
   ".github/workflows/dependency-review.yml": {
-    "mtime": 1795016242.4714186,
-    "seen": 1795016719.305119,
-    "ast_hash": "57db4b3777468f5929113569bc5c7056",
-    "semantic_hash": "57db4b3777468f5929113569bc5c7056"
+    "mtime": 1796201564.5279326,
+    "seen": 1796203099.093647,
+    "ast_hash": "e9da8491d2ffdc7955b483c6b229054b",
+    "semantic_hash": ""
   },
   ".github/workflows/docker.yml": {
     "mtime": 1793283697.633027,
@@ -36,22 +36,22 @@
     "semantic_hash": "f2f6276ce978cd2c04d884bc34d78d5e"
   },
   ".github/workflows/release.yml": {
-    "mtime": 1794307717.5068104,
-    "seen": 1795016719.30512,
-    "ast_hash": "441660ba2e13c696dcd859277eda02b4",
-    "semantic_hash": "441660ba2e13c696dcd859277eda02b4"
+    "mtime": 1796201564.5319655,
+    "seen": 1796203099.093649,
+    "ast_hash": "44dc2e57c22d0a5e7dd77e1f6bb9a198",
+    "semantic_hash": ""
   },
   ".github/workflows/scorecard.yml": {
-    "mtime": 1794307717.5102444,
-    "seen": 1795016719.305121,
-    "ast_hash": "da97413051b21ce3365453569e3b7ed2",
-    "semantic_hash": "da97413051b21ce3365453569e3b7ed2"
+    "mtime": 1796201564.5344183,
+    "seen": 1796203099.0936499,
+    "ast_hash": "2dd5309f498ee271b1eb4f1db34d40f6",
+    "semantic_hash": ""
   },
   ".github/workflows/zizmor.yml": {
-    "mtime": 1794307717.513436,
-    "seen": 1795016719.3051221,
-    "ast_hash": "2a7a7f7c0c13ad11ba608fa6c25a0ff2",
-    "semantic_hash": "2a7a7f7c0c13ad11ba608fa6c25a0ff2"
+    "mtime": 1796201564.5365112,
+    "seen": 1796203099.093651,
+    "ast_hash": "e8409768d78efb664596ff989de15cd9",
+    "semantic_hash": ""
   },
   "Dome.slnx": {
     "mtime": 1793018934.5325468,
@@ -72,10 +72,10 @@
     "semantic_hash": ""
   },
   "global.json": {
-    "mtime": 1793011448.5810106,
-    "seen": 1795016719.3047931,
-    "ast_hash": "0473cd7521caede2b2a3d632e3103b32",
-    "semantic_hash": "0473cd7521caede2b2a3d632e3103b32"
+    "mtime": 1796202780.4550128,
+    "seen": 1796203099.093272,
+    "ast_hash": "49ea7e81531d29c54402bfeafd125774",
+    "semantic_hash": ""
   },
   "src/Dome.Client/.oxlintrc.json": {
     "mtime": 1793182243.3500335,
@@ -90,10 +90,10 @@
     "semantic_hash": "1aaa73b586101e4377037a861a0ba325"
   },
   "src/Dome.Client/package.json": {
-    "mtime": 1794996843.2430534,
-    "seen": 1795016719.304797,
-    "ast_hash": "1f2325bcc5a1426678b8d7a384a27321",
-    "semantic_hash": "1f2325bcc5a1426678b8d7a384a27321"
+    "mtime": 1796202420.410663,
+    "seen": 1796203099.093279,
+    "ast_hash": "7c9ce36201343605da606f34cc3f0556",
+    "semantic_hash": ""
   },
   "src/Dome.Client/src/App.tsx": {
     "mtime": 1795014108.2554817,
@@ -786,10 +786,10 @@
     "semantic_hash": "cc09db9dcf40eabdcd65494cd3ec99ab"
   },
   "src/Dome.Server/Dome.Business/Sockets/DomeSocketApiFactory.cs": {
-    "mtime": 1795014108.445173,
-    "seen": 1795016719.304941,
-    "ast_hash": "f7ce016de6dc8cbd46020d0ab25a5147",
-    "semantic_hash": "f7ce016de6dc8cbd46020d0ab25a5147"
+    "mtime": 1796201564.5538645,
+    "seen": 1796203099.093436,
+    "ast_hash": "ed05df4d025c3c0ee5ad865f48a42525",
+    "semantic_hash": ""
   },
   "src/Dome.Server/Dome.Business/Sockets/IDomeSocketApiFactory.cs": {
     "mtime": 1795014108.4501014,
@@ -852,10 +852,10 @@
     "semantic_hash": "3fca83b9f6f2db1c198cfeeb7f8bd255"
   },
   "src/Dome.Server/Dome.Domain/Dome.Domain.csproj": {
-    "mtime": 1793011448.6404462,
-    "seen": 1795016719.304951,
-    "ast_hash": "320b186fe8454643bf7d7cfe4a79c08d",
-    "semantic_hash": "320b186fe8454643bf7d7cfe4a79c08d"
+    "mtime": 1796202982.1784244,
+    "seen": 1796203099.093448,
+    "ast_hash": "e1d6c92f48eb7c835a207a7e2254de53",
+    "semantic_hash": ""
   },
   "src/Dome.Server/Dome.Domain/DomeDbContext.cs": {
     "mtime": 1793204818.6952236,
@@ -1644,9 +1644,9 @@
     "semantic_hash": "9b31786b637be3c13978bec4c2330752"
   },
   "CHANGELOG.md": {
-    "mtime": 1795082731.314096,
-    "seen": 1795083231.567809,
-    "ast_hash": "59f935380bfd546a014564b092000dda",
+    "mtime": 1796202982.211969,
+    "seen": 1796203099.093653,
+    "ast_hash": "85a1ae8553a685c801719c6654d9a056",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -1656,15 +1656,15 @@
     "semantic_hash": "67d88e9d0760c3ba54c75dfd9551c1c5"
   },
   "Instructions.md": {
-    "mtime": 1793011448.5789135,
-    "seen": 1795016719.305127,
-    "ast_hash": "7aec98e729bd66ac1662a7f3994a5f3e",
-    "semantic_hash": "7aec98e729bd66ac1662a7f3994a5f3e"
+    "mtime": 1796202982.1835926,
+    "seen": 1796203099.093655,
+    "ast_hash": "b4c1ee19ba3aa6b4fb045c5c8c822acb",
+    "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795509900.0782592,
-    "seen": 1795509914.132216,
-    "ast_hash": "611dfe7e874feb46a85129f8e464253a",
+    "mtime": 1796202982.1878006,
+    "seen": 1796203099.093655,
+    "ast_hash": "45a1a279a826674a4f12c55f4a7fb18d",
     "semantic_hash": ""
   },
   "SECURITY.md": {
