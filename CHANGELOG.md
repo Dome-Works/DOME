@@ -5,9 +5,12 @@ application. Changes are grouped by release.
 
 ## [Unreleased]
 
-### Changed
+## [v0.7.1] - 2026-12-03
 
-- DOME now runs on .NET 11.
+### Improved
+
+- Building the Server or Socket from a checkout now requires the .NET 11 SDK.
+  Docker-based builds continue to include the SDK in their build images.
 
 ## [v0.7.0] - 2026-11-24
 
