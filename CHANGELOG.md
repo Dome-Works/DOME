@@ -9,8 +9,7 @@ application. Changes are grouped by release.
 
 ### Improved
 
-- Building the Server or Socket from a checkout now requires the .NET 11 SDK.
-  Docker-based builds continue to include the SDK in their build images.
+- DOME now runs on .NET 11. 🎉
 
 ## [v0.7.0] - 2026-11-24
 
