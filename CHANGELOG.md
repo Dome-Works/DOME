@@ -5,9 +5,11 @@ application. Changes are grouped by release.
 
 ## [Unreleased]
 
-### Changed
+## [v0.7.1] - 2026-12-03
 
-- DOME now runs on .NET 11.
+### Improved
+
+- DOME now runs on .NET 11. 🎉
 
 ## [v0.7.0] - 2026-11-24
 
