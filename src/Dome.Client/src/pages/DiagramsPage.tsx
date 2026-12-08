@@ -89,16 +89,24 @@ export function DiagramsPage() {
           return
         }
 
-        let versionChecks: ContainerImageVersionCheck[] = []
+        const versionChecks: ContainerImageVersionCheck[] = []
+        setState({ status: 'ready', diagram, versionChecks })
         try {
           const checks = await fetchDeviceImageVersionChecks(deviceName, signal)
-          versionChecks = checks.checks ?? []
+          if (!signal?.aborted) {
+            setDiagrams((current) => {
+              const existing = current[deviceName]
+              if (existing?.status !== 'ready' || existing.diagram !== diagram) {
+                return current
+              }
+              return {
+                ...current,
+                [deviceName]: { ...existing, versionChecks: checks.checks ?? [] },
+              }
+            })
+          }
         } catch {
-          versionChecks = []
-        }
-
-        if (!signal?.aborted) {
-          setState({ status: 'ready', diagram, versionChecks })
+          // Image-version checks are optional; keep the diagram available.
         }
       } catch {
         if (signal?.aborted) {
