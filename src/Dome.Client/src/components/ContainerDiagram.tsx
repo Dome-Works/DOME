@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import {
   Background,
   BackgroundVariant,
@@ -7,7 +7,9 @@ import {
   Panel,
   ReactFlow,
   useEdgesState,
+  useNodesInitialized,
   useNodesState,
+  useReactFlow,
   type Edge,
   type Node,
   type NodeTypes,
@@ -16,8 +18,8 @@ import { Plus } from 'lucide-react'
 import '@xyflow/react/dist/style.css'
 
 import type { Container } from '../types/containers'
-import type { DeviceDiagram } from '../types/diagram'
-import { stackCanvasId } from '../types/diagram'
+import type { DeviceDiagram, FocusRequest } from '../types/diagram'
+import { groupDiagram, stackCanvasId } from '../types/diagram'
 import type { ContainerImageVersionCheck } from '../types/imageVersionChecks'
 import { Button } from './ui/button'
 import { ContainerNode, type ContainerNodeType } from './ContainerNode'
@@ -55,25 +57,44 @@ function toGraph(
   nodes: DiagramNode[]
   edges: Edge[]
 } {
-  const membersByProject = new Map<string, Container[]>()
-  const standalone: Container[] = []
-
-  for (const container of diagram.containers) {
-    if (container.stack) {
-      const members = membersByProject.get(container.stack) ?? []
-      members.push(container)
-      membersByProject.set(container.stack, members)
-    } else {
-      standalone.push(container)
-    }
-  }
-
   const nodes: DiagramNode[] = []
   const edges: Edge[] = []
   let cursorX = ORIGIN_X
 
-  for (const stack of diagram.stacks) {
-    const members = membersByProject.get(stack.projectName) ?? []
+  const containerNode = (
+    container: Container,
+    position: { x: number; y: number },
+  ): ContainerNodeType => {
+    const check = checksByContainerId.get(container.id)
+    return {
+      id: container.id,
+      type: 'container',
+      selected: false,
+      position,
+      data: {
+        name: container.name,
+        state: container.state,
+        totalBytes: container.totalBytes,
+        versionKind: check?.kind,
+        currentTag: check?.currentTag,
+        newestTag: check?.newestTag,
+      },
+    }
+  }
+
+  for (const { stack, containers: members } of groupDiagram(diagram)) {
+    if (!stack) {
+      members.forEach((container, index) => {
+        nodes.push(
+          containerNode(container, {
+            x: cursorX + index * (NODE_WIDTH + STACK_GAP_X),
+            y: ORIGIN_Y,
+          }),
+        )
+      })
+      continue
+    }
+
     const stackId = stackCanvasId(stack)
     const width = groupWidth(members.length)
     const stackX = cursorX + (width - STACK_NODE_WIDTH) / 2
@@ -98,23 +119,12 @@ function toGraph(
     })
 
     members.forEach((container, index) => {
-      nodes.push({
-        id: container.id,
-        type: 'container',
-        selected: false,
-        position: {
+      nodes.push(
+        containerNode(container, {
           x: membersOriginX + index * (NODE_WIDTH + GAP_X),
           y: ORIGIN_Y + STACK_NODE_HEIGHT + GAP_Y,
-        },
-        data: {
-          name: container.name,
-          state: container.state,
-          totalBytes: container.totalBytes,
-          versionKind: checksByContainerId.get(container.id)?.kind,
-          currentTag: checksByContainerId.get(container.id)?.currentTag,
-          newestTag: checksByContainerId.get(container.id)?.newestTag,
-        },
-      })
+        }),
+      )
 
       edges.push({
         id: `${stackId}->${container.id}`,
@@ -127,27 +137,42 @@ function toGraph(
     cursorX += width + STACK_GAP_X
   }
 
-  standalone.forEach((container, index) => {
-    nodes.push({
-      id: container.id,
-      type: 'container',
-      selected: false,
-      position: {
-        x: cursorX + index * (NODE_WIDTH + STACK_GAP_X),
-        y: ORIGIN_Y,
-      },
-        data: {
-          name: container.name,
-          state: container.state,
-          totalBytes: container.totalBytes,
-          versionKind: checksByContainerId.get(container.id)?.kind,
-          currentTag: checksByContainerId.get(container.id)?.currentTag,
-          newestTag: checksByContainerId.get(container.id)?.newestTag,
-        },
-      })
-    })
-
   return { nodes, edges }
+}
+
+function FocusController({ focusRequest }: { focusRequest?: FocusRequest }) {
+  const { fitView, getNode, getNodes } = useReactFlow()
+  const nodesInitialized = useNodesInitialized()
+  const appliedSeq = useRef<number | null>(null)
+
+  useEffect(() => {
+    if (
+      !focusRequest ||
+      !nodesInitialized ||
+      getNodes().length === 0 ||
+      appliedSeq.current === focusRequest.seq
+    ) {
+      return
+    }
+
+    appliedSeq.current = focusRequest.seq
+    const { nodeId } = focusRequest
+    if (nodeId === null) {
+      void fitView({ padding: 0.2, duration: 300 })
+      return
+    }
+
+    if (getNode(nodeId)) {
+      void fitView({
+        nodes: [{ id: nodeId }],
+        padding: 0.2,
+        duration: 300,
+        maxZoom: 1.25,
+      })
+    }
+  }, [focusRequest, nodesInitialized, fitView, getNode, getNodes])
+
+  return null
 }
 
 type ContainerDiagramProps = {
@@ -159,6 +184,7 @@ type ContainerDiagramProps = {
   onContainerSelect: (containerId: string | null) => void
   onStackSelect: (stackCanvasId: string | null) => void
   onCreateStack: () => void
+  focusRequest?: FocusRequest
 }
 
 export function ContainerDiagram({
@@ -170,6 +196,7 @@ export function ContainerDiagram({
   onContainerSelect,
   onStackSelect,
   onCreateStack,
+  focusRequest,
 }: ContainerDiagramProps) {
   const checksByContainerId = useMemo(() => {
     const checks = new Map<string, ContainerImageVersionCheck>()
@@ -252,6 +279,7 @@ export function ContainerDiagram({
           </Button>
         </Panel>
       ) : null}
+      <FocusController focusRequest={focusRequest} />
       <Controls showInteractive={false} />
       <MiniMap
         pannable

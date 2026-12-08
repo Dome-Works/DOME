@@ -6,39 +6,6 @@
   flex: 1;
 }
 
-.device-tabs {
-  display: flex;
-  align-items: stretch;
-  gap: 0;
-  flex-shrink: 0;
-  overflow-x: auto;
-  padding: 0 1.25rem;
-  background: var(--bg-panel);
-  border-bottom: 1px solid var(--border);
-}
-
-.device-tab {
-  appearance: none;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 0.85rem;
-  padding: 0.65rem 0.9rem;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.device-tab:hover {
-  color: var(--text);
-}
-
-.device-tab-selected {
-  color: var(--text);
-  border-bottom-color: var(--accent);
-}
-
 .status-banner {
   display: flex;
   align-items: center;
@@ -60,23 +27,11 @@
 }
 
 .diagram-shell {
-  --diagram-detail-width: 380px;
   flex: 1;
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   background: var(--border);
-}
-
-.diagram-detail-slot {
-  min-height: 0;
-  width: 0;
-  overflow: hidden;
-  transition: width var(--pane-duration) var(--pane-easing);
-}
-
-.diagram-detail-slot-open {
-  width: var(--diagram-detail-width);
 }
 
 .diagram-canvas {
@@ -412,4 +367,194 @@
 
 .toaster {
   /* Marker class used by the Sonner toaster wrapper. */
+}
+
+.resizable-side-panel {
+  --diagram-detail-width: 380px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--diagram-detail-width);
+  height: 100%;
+  min-height: 0;
+}
+
+.resizable-side-panel > :not(.resizable-side-panel-handle) {
+  flex: 1;
+  min-height: 0;
+}
+
+.resizable-side-panel-dragging {
+  user-select: none;
+}
+
+.resizable-side-panel-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  z-index: 5;
+  width: 6px;
+  cursor: col-resize;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  touch-action: none;
+  outline: none;
+}
+
+.resizable-side-panel-handle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 2px;
+  background: transparent;
+}
+
+.resizable-side-panel-handle:hover::after,
+.resizable-side-panel-handle:focus-visible::after,
+.resizable-side-panel-dragging .resizable-side-panel-handle::after {
+  background: var(--accent);
+}
+
+.service-selector {
+  box-sizing: border-box;
+  width: var(--diagram-detail-width);
+  height: 100%;
+  min-height: 0;
+  background: linear-gradient(180deg, rgba(22, 27, 34, 0.96), rgba(15, 20, 25, 0.98));
+  overflow: auto;
+  padding: 1rem;
+  border-left: 1px solid var(--border);
+  color: var(--text);
+}
+
+.service-selector-title {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.service-selector-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.service-selector-list .service-selector-list {
+  padding-left: 1rem;
+}
+
+.service-selector-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 6px;
+  border-left: 2px solid transparent;
+  padding: 0.125rem 0.25rem;
+}
+
+.service-selector-row:hover {
+  background: var(--bg-elevated);
+}
+
+.service-selector-row[aria-current='true'] {
+  background: var(--bg-elevated);
+  border-left-color: var(--accent);
+}
+
+.service-selector-device {
+  font-weight: 600;
+}
+
+.service-selector-container {
+  padding-left: 1.25rem;
+}
+
+.service-selector-chevron,
+.service-selector-label {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.service-selector-chevron {
+  display: inline-flex;
+  padding: 0.125rem;
+  color: var(--text-muted);
+}
+
+.service-selector-chevron-icon {
+  transition: transform 0.15s ease;
+}
+
+.service-selector-expanded {
+  transform: rotate(90deg);
+}
+
+.service-selector-label {
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem 0.25rem;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.service-selector-muted {
+  color: var(--text-muted);
+}
+
+.service-selector-chevron:focus-visible,
+.service-selector-label:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.service-selector-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--node-stopped);
+}
+
+.service-selector-dot-running {
+  background: var(--node-running);
+}
+
+.service-selector-message {
+  margin: 0.25rem 0 0.5rem 1.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.service-selector-skeletons {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0.5rem 1.5rem;
+}
+
+.service-selector-loading {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: service-selector-spin 0.8s linear infinite;
+}
+
+@keyframes service-selector-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
