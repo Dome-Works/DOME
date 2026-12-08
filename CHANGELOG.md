@@ -5,6 +5,12 @@ application. Changes are grouped by release.
 
 ## [Unreleased]
 
+### Added
+
+- Navigate devices, stacks and containers from a hierarchical selector on
+  Diagrams; selecting a stack or container opens its details and focuses the
+  diagram.
+
 ## [v0.7.1] - 2026-12-03
 
 ### Improved

@@ -17,14 +17,18 @@ import {
 } from '@/api/stacks'
 import { ContainerDetailPane } from '@/components/ContainerDetailPane'
 import { ContainerDiagram } from '@/components/ContainerDiagram'
-import { DiagramDetailSlot } from '@/components/DiagramDetailSlot'
+import { ResizableSidePanel } from '@/components/ResizableSidePanel'
+import { ServiceSelector } from '@/components/ServiceSelector'
 import { CreateStackDialog } from '@/components/CreateStackDialog'
-import { DeviceTabs } from '@/components/DeviceTabs'
 import { StackDetailPane } from '@/components/StackDetailPane'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import type { Container } from '@/types/containers'
-import type { DeviceDiagram, DiagramStack } from '@/types/diagram'
+import type {
+  DeviceDiagramState,
+  DiagramStack,
+  FocusRequest,
+} from '@/types/diagram'
 import type { ContainerImageVersionCheck } from '@/types/imageVersionChecks'
 import { stackCanvasId } from '@/types/diagram'
 import type { Device } from '@/types/devices'
@@ -35,90 +39,44 @@ type DevicesState =
   | { status: 'empty' }
   | { status: 'error'; message: string }
 
-type DiagramState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'ready'; diagram: DeviceDiagram }
-  | { status: 'empty' }
-  | { status: 'error'; message: string }
-
-type RenderedDetail =
-  | { kind: 'container'; container: Container }
-  | { kind: 'stack'; stack: DiagramStack; deviceName: string }
-
 export function DiagramsPage() {
   const [devicesState, setDevicesState] = useState<DevicesState>({
     status: 'loading',
   })
-  const [selectedDeviceName, setSelectedDeviceName] = useState<string | null>(
-    null,
-  )
+  const [activeDeviceName, setActiveDeviceName] = useState<string | null>(null)
   const [selectedContainerId, setSelectedContainerId] = useState<string | null>(
     null,
   )
   const [selectedStackCanvasId, setSelectedStackCanvasId] = useState<
     string | null
   >(null)
-  const [diagramState, setDiagramState] = useState<DiagramState>({
-    status: 'idle',
+  const [diagrams, setDiagrams] = useState<Record<string, DeviceDiagramState>>(
+    {},
+  )
+  const [focusRequest, setFocusRequest] = useState<FocusRequest>({
+    nodeId: null,
+    seq: 0,
   })
-  const [diagramDeviceName, setDiagramDeviceName] = useState<string | null>(null)
-  const [isRefreshing, setIsRefreshing] = useState(false)
   const [isActionPending, setIsActionPending] = useState(false)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
-  const [renderedDetail, setRenderedDetail] = useState<RenderedDetail | null>(
-    null,
-  )
-  const [versionChecks, setVersionChecks] = useState<ContainerImageVersionCheck[]>([])
-
-  if (selectedDeviceName !== diagramDeviceName) {
-    setDiagramDeviceName(selectedDeviceName)
-    setSelectedContainerId(null)
-    setSelectedStackCanvasId(null)
-    setDiagramState(selectedDeviceName ? { status: 'loading' } : { status: 'idle' })
-    setVersionChecks([])
-    setIsRefreshing(false)
-  }
-
-  const loadDevices = useCallback(async (signal?: AbortSignal) => {
-    try {
-      const response = await fetchDevices(signal)
-      const devices = response.devices ?? []
-
-      if (signal?.aborted) {
-        return
-      }
-
-      if (devices.length === 0) {
-        setSelectedDeviceName(null)
-        setDevicesState({ status: 'empty' })
-        return
-      }
-
-      setDevicesState({ status: 'ready', devices })
-      setSelectedDeviceName((current) => {
-        if (current && devices.some((device) => device.name === current)) {
-          return current
-        }
-
-        return devices[0].name
-      })
-    } catch {
-      if (signal?.aborted) {
-        return
-      }
-
-      setSelectedDeviceName(null)
-      setDevicesState({
-        status: 'error',
-        message: 'Unable to load devices. Confirm that the API is running.',
-      })
-    }
-  }, [])
 
   const loadDiagram = useCallback(
     async (deviceName: string, signal?: AbortSignal) => {
+      const setState = (state: DeviceDiagramState) =>
+        setDiagrams((current) => ({ ...current, [deviceName]: state }))
+
+      setDiagrams((current) => {
+        const existing = current[deviceName]
+        const previous =
+          existing?.status === 'ready'
+            ? existing.diagram
+            : existing?.status === 'loading'
+              ? existing.previous
+              : undefined
+        return { ...current, [deviceName]: { status: 'loading', previous } }
+      })
+
       try {
         const diagram = await fetchDeviceDiagram(deviceName, signal)
 
@@ -127,39 +85,84 @@ export function DiagramsPage() {
         }
 
         if (diagram.stacks.length === 0 && diagram.containers.length === 0) {
-          setDiagramState({ status: 'empty' })
-          setVersionChecks([])
-        } else {
-          setDiagramState({ status: 'ready', diagram })
-          try {
-            const checks = await fetchDeviceImageVersionChecks(deviceName, signal)
-            if (!signal?.aborted) {
-              setVersionChecks(checks.checks ?? [])
-            }
-          } catch {
-            if (!signal?.aborted) {
-              setVersionChecks([])
-            }
+          setState({ status: 'empty' })
+          return
+        }
+
+        const versionChecks: ContainerImageVersionCheck[] = []
+        setState({ status: 'ready', diagram, versionChecks })
+        try {
+          const checks = await fetchDeviceImageVersionChecks(deviceName, signal)
+          if (!signal?.aborted) {
+            setDiagrams((current) => {
+              const existing = current[deviceName]
+              if (existing?.status !== 'ready' || existing.diagram !== diagram) {
+                return current
+              }
+              return {
+                ...current,
+                [deviceName]: { ...existing, versionChecks: checks.checks ?? [] },
+              }
+            })
           }
+        } catch {
+          // Image-version checks are optional; keep the diagram available.
         }
       } catch {
         if (signal?.aborted) {
           return
         }
 
-        setDiagramState({
+        setState({
           status: 'error',
           message:
             'Unable to load containers. Confirm that Docker is reachable for this device.',
         })
-        setVersionChecks([])
-      } finally {
-        if (!signal?.aborted) {
-          setIsRefreshing(false)
-        }
       }
     },
     [],
+  )
+
+  const loadDevices = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        const response = await fetchDevices(signal)
+        const devices = response.devices ?? []
+
+        if (signal?.aborted) {
+          return
+        }
+
+        if (devices.length === 0) {
+          setActiveDeviceName(null)
+          setDevicesState({ status: 'empty' })
+          return
+        }
+
+        setDevicesState({ status: 'ready', devices })
+        setActiveDeviceName((current) => {
+          if (current && devices.some((device) => device.name === current)) {
+            return current
+          }
+
+          return devices[0].name
+        })
+        for (const device of devices) {
+          void loadDiagram(device.name, signal)
+        }
+      } catch {
+        if (signal?.aborted) {
+          return
+        }
+
+        setActiveDeviceName(null)
+        setDevicesState({
+          status: 'error',
+          message: 'Unable to load devices. Confirm that the API is running.',
+        })
+      }
+    },
+    [loadDiagram],
   )
 
   useEffect(() => {
@@ -175,25 +178,28 @@ export function DiagramsPage() {
         }
 
         if (devices.length === 0) {
-          setSelectedDeviceName(null)
+          setActiveDeviceName(null)
           setDevicesState({ status: 'empty' })
           return
         }
 
         setDevicesState({ status: 'ready', devices })
-        setSelectedDeviceName((current) => {
+        setActiveDeviceName((current) => {
           if (current && devices.some((device) => device.name === current)) {
             return current
           }
 
           return devices[0].name
         })
+        for (const device of devices) {
+          void loadDiagram(device.name, controller.signal)
+        }
       } catch {
         if (controller.signal.aborted) {
           return
         }
 
-        setSelectedDeviceName(null)
+        setActiveDeviceName(null)
         setDevicesState({
           status: 'error',
           message: 'Unable to load devices. Confirm that the API is running.',
@@ -202,63 +208,36 @@ export function DiagramsPage() {
     })()
 
     return () => controller.abort()
-  }, [])
+  }, [loadDiagram])
 
-  useEffect(() => {
-    if (!selectedDeviceName) {
-      return
-    }
+  const activeState = activeDeviceName ? diagrams[activeDeviceName] : undefined
+  const isRefreshing = activeState?.status === 'loading'
 
-    const deviceName = selectedDeviceName
-    const controller = new AbortController()
+  const selectDevice = (deviceName: string) => {
+    setActiveDeviceName(deviceName)
+    setSelectedContainerId(null)
+    setSelectedStackCanvasId(null)
+    setFocusRequest((focus) => ({ nodeId: null, seq: focus.seq + 1 }))
+  }
 
-    void (async () => {
-      try {
-        const diagram = await fetchDeviceDiagram(deviceName, controller.signal)
+  const selectStack = (deviceName: string, stack: DiagramStack) => {
+    const nodeId = stackCanvasId(stack)
+    setActiveDeviceName(deviceName)
+    setSelectedStackCanvasId(nodeId)
+    setSelectedContainerId(null)
+    setFocusRequest((focus) => ({ nodeId, seq: focus.seq + 1 }))
+  }
 
-        if (controller.signal.aborted) {
-          return
-        }
+  const selectContainer = (deviceName: string, container: Container) => {
+    setActiveDeviceName(deviceName)
+    setSelectedContainerId(container.id)
+    setSelectedStackCanvasId(null)
+    setFocusRequest((focus) => ({ nodeId: container.id, seq: focus.seq + 1 }))
+  }
 
-        if (diagram.stacks.length === 0 && diagram.containers.length === 0) {
-          setDiagramState({ status: 'empty' })
-          setVersionChecks([])
-        } else {
-          setDiagramState({ status: 'ready', diagram })
-          try {
-            const checks = await fetchDeviceImageVersionChecks(
-              deviceName,
-              controller.signal,
-            )
-            if (!controller.signal.aborted) {
-              setVersionChecks(checks.checks ?? [])
-            }
-          } catch {
-            if (!controller.signal.aborted) {
-              setVersionChecks([])
-            }
-          }
-        }
-      } catch {
-        if (controller.signal.aborted) {
-          return
-        }
-
-        setDiagramState({
-          status: 'error',
-          message:
-            'Unable to load containers. Confirm that Docker is reachable for this device.',
-        })
-        setVersionChecks([])
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsRefreshing(false)
-        }
-      }
-    })()
-
-    return () => controller.abort()
-  }, [selectedDeviceName])
+  const retryDevice = (deviceName: string) => {
+    void loadDiagram(deviceName)
+  }
 
   const statusBanner = (() => {
     if (devicesState.status === 'loading') {
@@ -291,14 +270,16 @@ export function DiagramsPage() {
       }
     }
 
-    switch (diagramState.status) {
+    switch (activeState?.status) {
       case 'loading':
-        return {
-          className: 'status-banner status-banner-info',
-          text: 'Loading containers…',
-          showRetry: false,
-          onRetry: undefined as (() => void) | undefined,
-        }
+        return activeState.previous
+          ? null
+          : {
+              className: 'status-banner status-banner-info',
+              text: 'Loading containers…',
+              showRetry: false,
+              onRetry: undefined as (() => void) | undefined,
+            }
       case 'empty':
         return {
           className: 'status-banner status-banner-info',
@@ -309,14 +290,10 @@ export function DiagramsPage() {
       case 'error':
         return {
           className: 'status-banner status-banner-error',
-          text: diagramState.message,
+          text: activeState.message,
           showRetry: true,
-          onRetry: selectedDeviceName
-            ? () => {
-                setIsRefreshing(true)
-                setDiagramState({ status: 'loading' })
-                void loadDiagram(selectedDeviceName)
-              }
+          onRetry: activeDeviceName
+            ? () => retryDevice(activeDeviceName)
             : undefined,
         }
       default:
@@ -325,9 +302,13 @@ export function DiagramsPage() {
   })()
 
   const diagram =
-    diagramState.status === 'ready'
-      ? diagramState.diagram
-      : { stacks: [], containers: [] }
+    activeState?.status === 'ready'
+      ? activeState.diagram
+      : activeState?.status === 'loading' && activeState.previous
+        ? activeState.previous
+        : { stacks: [], containers: [] }
+  const versionChecks =
+    activeState?.status === 'ready' ? activeState.versionChecks : []
   const devices = devicesState.status === 'ready' ? devicesState.devices : []
   const selectedContainer =
     selectedContainerId === null
@@ -340,31 +321,9 @@ export function DiagramsPage() {
       : diagram.stacks.find((stack) => stackCanvasId(stack) === selectedStackCanvasId) ??
         null
   const canRefresh =
-    selectedDeviceName !== null && devicesState.status === 'ready'
+    activeDeviceName !== null && devicesState.status === 'ready'
   const canCreateStack =
-    selectedDeviceName !== null && devicesState.status === 'ready'
-  const detailOpen = selectedContainer !== null || selectedStack !== null
-
-  if (selectedContainer) {
-    if (
-      renderedDetail?.kind !== 'container' ||
-      renderedDetail.container !== selectedContainer
-    ) {
-      setRenderedDetail({ kind: 'container', container: selectedContainer })
-    }
-  } else if (selectedStack && selectedDeviceName) {
-    if (
-      renderedDetail?.kind !== 'stack' ||
-      renderedDetail.stack !== selectedStack ||
-      renderedDetail.deviceName !== selectedDeviceName
-    ) {
-      setRenderedDetail({
-        kind: 'stack',
-        stack: selectedStack,
-        deviceName: selectedDeviceName,
-      })
-    }
-  }
+    activeDeviceName !== null && devicesState.status === 'ready'
 
   const runContainerAction = useCallback(
     async (
@@ -372,21 +331,21 @@ export function DiagramsPage() {
       container: Container,
       removeVolumes = false,
     ) => {
-      if (!selectedDeviceName) {
+      if (!activeDeviceName) {
         return
       }
 
       setIsActionPending(true)
       try {
         if (action === 'start') {
-          await startDeviceContainer(selectedDeviceName, container.id)
+          await startDeviceContainer(activeDeviceName, container.id)
           toast.success(`Started ${container.name}.`)
         } else if (action === 'stop') {
-          await stopDeviceContainer(selectedDeviceName, container.id)
+          await stopDeviceContainer(activeDeviceName, container.id)
           toast.success(`Stopped ${container.name}.`)
         } else {
           await deleteDeviceContainer(
-            selectedDeviceName,
+            activeDeviceName,
             container.id,
             removeVolumes,
           )
@@ -394,7 +353,7 @@ export function DiagramsPage() {
           setSelectedContainerId(null)
         }
 
-        await loadDiagram(selectedDeviceName)
+        await loadDiagram(activeDeviceName)
       } catch (error) {
         toast.error(
           error instanceof Error
@@ -405,21 +364,21 @@ export function DiagramsPage() {
         setIsActionPending(false)
       }
     },
-    [loadDiagram, selectedDeviceName],
+    [loadDiagram, activeDeviceName],
   )
 
   const createStack = useCallback(
     async (projectName: string) => {
-      if (!selectedDeviceName) {
+      if (!activeDeviceName) {
         return
       }
 
       setIsCreating(true)
       try {
-        const created = await createDeviceStack(selectedDeviceName, projectName)
+        const created = await createDeviceStack(activeDeviceName, projectName)
         setIsCreateOpen(false)
         toast.success(`Created ${created.projectName}.`)
-        await loadDiagram(selectedDeviceName)
+        await loadDiagram(activeDeviceName)
         setSelectedContainerId(null)
         setSelectedStackCanvasId(
           stackCanvasId({
@@ -436,20 +395,20 @@ export function DiagramsPage() {
         setIsCreating(false)
       }
     },
-    [loadDiagram, selectedDeviceName],
+    [loadDiagram, activeDeviceName],
   )
 
   const deployStack = useCallback(
     async (stackId: string, projectName: string) => {
-      if (!selectedDeviceName) {
+      if (!activeDeviceName) {
         return
       }
 
       setIsActionPending(true)
       try {
-        await deployDeviceStack(selectedDeviceName, stackId)
+        await deployDeviceStack(activeDeviceName, stackId)
         toast.success(`Deployed ${projectName}.`)
-        await loadDiagram(selectedDeviceName)
+        await loadDiagram(activeDeviceName)
       } catch (error) {
         toast.error(
           error instanceof Error ? error.message : 'Unable to deploy stack.',
@@ -458,29 +417,29 @@ export function DiagramsPage() {
         setIsActionPending(false)
       }
     },
-    [loadDiagram, selectedDeviceName],
+    [loadDiagram, activeDeviceName],
   )
 
   const deleteStack = useCallback(
     async (stack: DiagramStack, removeVolumes: boolean) => {
-      if (!selectedDeviceName) {
+      if (!activeDeviceName) {
         return
       }
 
       setIsActionPending(true)
       try {
         if (stack.kind === 'managed' && stack.id !== null) {
-          await deleteDeviceStack(selectedDeviceName, stack.id, removeVolumes)
+          await deleteDeviceStack(activeDeviceName, stack.id, removeVolumes)
         } else {
           await deleteDeviceUnmanagedStack(
-            selectedDeviceName,
+            activeDeviceName,
             stack.projectName,
             removeVolumes,
           )
         }
         toast.success(`Deleted ${stack.projectName}.`)
         setSelectedStackCanvasId(null)
-        await loadDiagram(selectedDeviceName)
+        await loadDiagram(activeDeviceName)
       } catch (error) {
         toast.error(
           error instanceof Error ? error.message : 'Unable to delete stack.',
@@ -489,12 +448,15 @@ export function DiagramsPage() {
         setIsActionPending(false)
       }
     },
-    [loadDiagram, selectedDeviceName],
+    [loadDiagram, activeDeviceName],
   )
 
   return (
     <div className="app-page">
       <div className="flex shrink-0 items-center justify-end gap-2 border-b px-4 py-2">
+        {activeDeviceName ? (
+          <span className="mr-auto text-sm font-medium">{activeDeviceName}</span>
+        ) : null}
         {devicesState.status === 'empty' ? (
           <Button asChild variant="outline" size="sm">
             <Link to="/sockets">Register a socket</Link>
@@ -506,24 +468,14 @@ export function DiagramsPage() {
           size="sm"
           disabled={!canRefresh || isRefreshing}
           onClick={() => {
-            if (selectedDeviceName) {
-              setIsRefreshing(true)
-              setDiagramState({ status: 'loading' })
-              void loadDiagram(selectedDeviceName)
+            if (activeDeviceName) {
+              void loadDiagram(activeDeviceName)
             }
           }}
         >
           Refresh containers
         </Button>
       </div>
-
-      {devices.length > 0 && selectedDeviceName ? (
-        <DeviceTabs
-          devices={devices}
-          selectedDeviceName={selectedDeviceName}
-          onSelect={setSelectedDeviceName}
-        />
-      ) : null}
 
       {statusBanner ? (
         <div className={statusBanner.className} aria-live="polite">
@@ -544,69 +496,70 @@ export function DiagramsPage() {
 
       <main className="diagram-shell">
         <section className="diagram-canvas">
-          {selectedDeviceName ? (
+          {activeDeviceName ? (
             <ContainerDiagram
-              key={selectedDeviceName}
+              key={activeDeviceName}
               diagram={diagram}
               versionChecks={versionChecks}
               selectedContainerId={selectedContainerId}
               selectedStackCanvasId={selectedStackCanvasId}
               canCreateStack={canCreateStack}
+              focusRequest={focusRequest}
               onContainerSelect={setSelectedContainerId}
               onStackSelect={setSelectedStackCanvasId}
               onCreateStack={() => setIsCreateOpen(true)}
             />
           ) : null}
         </section>
-        <DiagramDetailSlot
-          open={detailOpen}
-          onCloseAnimationEnd={() => {
-            if (!detailOpen) {
-              setRenderedDetail(null)
-            }
-          }}
-        >
-          {renderedDetail?.kind === 'container' ? (
+        <ResizableSidePanel>
+          {selectedContainer ? (
             <ContainerDetailPane
-              container={renderedDetail.container}
+              container={selectedContainer}
               versionCheck={
                 versionChecks.find(
-                  (check) => check.containerId === renderedDetail.container.id,
+                  (check) => check.containerId === selectedContainer.id,
                 ) ?? null
               }
               onClose={() => setSelectedContainerId(null)}
               isActionPending={isActionPending || isRefreshing}
               onStart={() => {
-                void runContainerAction('start', renderedDetail.container)
+                void runContainerAction('start', selectedContainer)
               }}
               onStop={() => {
-                void runContainerAction('stop', renderedDetail.container)
+                void runContainerAction('stop', selectedContainer)
               }}
               onDelete={(removeVolumes) =>
-                runContainerAction('delete', renderedDetail.container, removeVolumes)
+                runContainerAction('delete', selectedContainer, removeVolumes)
               }
             />
-          ) : null}
-          {renderedDetail?.kind === 'stack' ? (
+          ) : selectedStack && activeDeviceName ? (
             <StackDetailPane
-              deviceName={renderedDetail.deviceName}
-              stack={renderedDetail.stack}
+              deviceName={activeDeviceName}
+              stack={selectedStack}
               onClose={() => setSelectedStackCanvasId(null)}
               isActionPending={isActionPending || isRefreshing}
               onDeploy={() => {
-                if (renderedDetail.stack.id) {
-                  void deployStack(
-                    renderedDetail.stack.id,
-                    renderedDetail.stack.projectName,
-                  )
+                if (selectedStack.id) {
+                  void deployStack(selectedStack.id, selectedStack.projectName)
                 }
               }}
               onDelete={(removeVolumes) =>
-                deleteStack(renderedDetail.stack, removeVolumes)
+                deleteStack(selectedStack, removeVolumes)
               }
             />
-          ) : null}
-        </DiagramDetailSlot>
+          ) : (
+            <ServiceSelector
+              devices={devices}
+              diagrams={diagrams}
+              activeDeviceName={activeDeviceName}
+              selectedNodeId={selectedContainerId ?? selectedStackCanvasId}
+              onSelectDevice={selectDevice}
+              onSelectStack={selectStack}
+              onSelectContainer={selectContainer}
+              onRetry={retryDevice}
+            />
+          )}
+        </ResizableSidePanel>
       </main>
 
       <CreateStackDialog
