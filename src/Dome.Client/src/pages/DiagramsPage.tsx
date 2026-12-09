@@ -453,64 +453,66 @@ export function DiagramsPage() {
 
   return (
     <div className="app-page">
-      <div className="flex shrink-0 items-center justify-end gap-2 border-b px-4 py-2">
-        {activeDeviceName ? (
-          <span className="mr-auto text-sm font-medium">{activeDeviceName}</span>
-        ) : null}
-        {devicesState.status === 'empty' ? (
-          <Button asChild variant="outline" size="sm">
-            <Link to="/sockets">Register a socket</Link>
-          </Button>
-        ) : null}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={!canRefresh || isRefreshing}
-          onClick={() => {
-            if (activeDeviceName) {
-              void loadDiagram(activeDeviceName)
-            }
-          }}
-        >
-          Refresh containers
-        </Button>
-      </div>
-
-      {statusBanner ? (
-        <div className={statusBanner.className} aria-live="polite">
-          <span>{statusBanner.text}</span>
-          {statusBanner.showRetry && statusBanner.onRetry ? (
+      <main className="diagram-shell">
+        <div className="diagram-main">
+          <div className="flex shrink-0 items-center justify-end gap-2 border-b px-4 py-2">
+            {activeDeviceName ? (
+              <span className="mr-auto text-sm font-medium">{activeDeviceName}</span>
+            ) : null}
+            {devicesState.status === 'empty' ? (
+              <Button asChild variant="outline" size="sm">
+                <Link to="/sockets">Register a socket</Link>
+              </Button>
+            ) : null}
             <Button
               type="button"
               variant="outline"
               size="sm"
-              disabled={isRefreshing}
-              onClick={statusBanner.onRetry}
+              disabled={!canRefresh || isRefreshing}
+              onClick={() => {
+                if (activeDeviceName) {
+                  void loadDiagram(activeDeviceName)
+                }
+              }}
             >
-              Retry
+              Refresh containers
             </Button>
-          ) : null}
-        </div>
-      ) : null}
+          </div>
 
-      <main className="diagram-shell">
-        <section className="diagram-canvas">
-          {activeDeviceName ? (
-            <ContainerDiagram
-              key={activeDeviceName}
-              diagram={diagram}
-              versionChecks={versionChecks}
-              selectedContainerId={selectedContainerId}
-              selectedStackCanvasId={selectedStackCanvasId}
-              canCreateStack={canCreateStack}
-              focusRequest={focusRequest}
-              onContainerSelect={setSelectedContainerId}
-              onStackSelect={setSelectedStackCanvasId}
-              onCreateStack={() => setIsCreateOpen(true)}
-            />
+          {statusBanner ? (
+            <div className={statusBanner.className} aria-live="polite">
+              <span>{statusBanner.text}</span>
+              {statusBanner.showRetry && statusBanner.onRetry ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isRefreshing}
+                  onClick={statusBanner.onRetry}
+                >
+                  Retry
+                </Button>
+              ) : null}
+            </div>
           ) : null}
-        </section>
+
+          <section className="diagram-canvas">
+            {activeDeviceName ? (
+              <ContainerDiagram
+                key={activeDeviceName}
+                diagram={diagram}
+                versionChecks={versionChecks}
+                selectedContainerId={selectedContainerId}
+                selectedStackCanvasId={selectedStackCanvasId}
+                canCreateStack={canCreateStack}
+                focusRequest={focusRequest}
+                onContainerSelect={setSelectedContainerId}
+                onStackSelect={setSelectedStackCanvasId}
+                onCreateStack={() => setIsCreateOpen(true)}
+              />
+            ) : null}
+          </section>
+        </div>
         <ResizableSidePanel>
           {selectedContainer ? (
             <ContainerDetailPane

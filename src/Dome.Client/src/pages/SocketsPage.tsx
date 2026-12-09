@@ -447,7 +447,7 @@ export function SocketsPage() {
                             socketStatuses[socket.id] === undefined
                               ? 'bg-muted-foreground/40'
                               : socketStatuses[socket.id].isReachable
-                                ? 'bg-emerald-500'
+                                ? 'bg-status-running'
                                 : 'bg-destructive',
                           )}
                         />

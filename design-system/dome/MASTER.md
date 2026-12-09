@@ -1,6 +1,6 @@
 # Design System Master File
 
-> **LOGIC:** When building a specific page, first check `design-system/pages/[page-name].md`.
+> **LOGIC:** When building a specific page, first check `design-system/dome/pages/<page>.md`.
 > If that file exists, its rules **override** this Master file.
 > If not, strictly follow the rules below.
 
@@ -9,9 +9,7 @@
 **Project:** DOME
 **Generated:** 2026-12-09 16:00:51
 **Category:** Developer Tool / IDE
-**Token files:** `tokens.json` (W3C Design Tokens Community Group JSON).
-**CSS variables:** `tokens.css` (`:root` custom properties).
-Token files are master-level only; `--page` overrides do not emit tokens.
+**Token source of truth:** `src/Dome.Client/src/index.css`; this file documents the values.
 **Design Dials:** Variance 3/10 (Centered / Minimal) | Motion 3/10 (Subtle) | Density 8/10 (Dense / Dashboard)
 
 ---
@@ -20,26 +18,67 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 
 ### Color Palette
 
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary | `#1E293B` | `--color-primary` |
-| On Primary | `#FFFFFF` | `--color-on-primary` |
-| Secondary | `#334155` | `--color-secondary` |
-| On Secondary | `#FFFFFF` | `--color-on-secondary` |
-| Accent/CTA | `#22C55E` | `--color-accent` |
-| On Accent/CTA | `#0F172A` | `--color-on-accent` |
-| Background | `#0F172A` | `--color-background` |
-| Foreground | `#F8FAFC` | `--color-foreground` |
-| Card | `#1B2336` | `--color-card` |
-| Card Foreground | `#F8FAFC` | `--color-card-foreground` |
-| Muted | `#272F42` | `--color-muted` |
-| Muted Foreground | `#94A3B8` | `--color-muted-foreground` |
-| Border | `#475569` | `--color-border` |
-| Destructive | `#EF4444` | `--color-destructive` |
-| On Destructive | `#000000` | `--color-on-destructive` |
-| Ring | `#FFFFFF` | `--color-ring` |
+Dark-only app (`html` has `class="dark"`); the same values live in `:root` and `.dark`. Use the semantic Tailwind class (`bg-primary`, `text-muted-foreground`), never raw hex.
+
+| Role | Hex | shadcn variable |
+|------|-----|-----------------|
+| Background (content area, canvas, login) | `#070B14` | `--background` |
+| Foreground | `#F8FAFC` | `--foreground` |
+| Card | `#1B2336` | `--card` |
+| Card Foreground | `#F8FAFC` | `--card-foreground` |
+| Popover | `#1B2336` | `--popover` |
+| Popover Foreground | `#F8FAFC` | `--popover-foreground` |
+| Primary (interactive, selected, focus) | `#60A5FA` | `--primary` |
+| On Primary | `#0F172A` | `--primary-foreground` |
+| Secondary | `#1E293B` | `--secondary` |
+| On Secondary | `#F8FAFC` | `--secondary-foreground` |
+| Muted | `#272F42` | `--muted` |
+| Muted Foreground | `#94A3B8` | `--muted-foreground` |
+| Accent (hover surface, not a brand colour) | `#272F42` | `--accent` |
+| On Accent | `#F8FAFC` | `--accent-foreground` |
+| Destructive | `#F87171` | `--destructive` |
+| On Destructive | `#0F172A` | `--destructive-foreground` |
+| Chart 1-5 (data series) | `#22C55E` `#38BDF8` `#F59E0B` `#A78BFA` `#EF4444` | `--chart-1` .. `--chart-5` |
+| Border | `#334155` | `--border` |
+| Input border (3:1 against background) | `#64748B` | `--input` |
+| Ring | `#60A5FA` | `--ring` |
+| Sidebar, app header and right-hand side panels (detail pane, service selector) | `#0B1120` | `--sidebar` (header uses `bg-sidebar`) |
+| Sidebar Foreground | `#F8FAFC` | `--sidebar-foreground` |
+| Sidebar Primary | `#60A5FA` | `--sidebar-primary` |
+| On Sidebar Primary | `#0F172A` | `--sidebar-primary-foreground` |
+| Sidebar Accent | `#1E293B` | `--sidebar-accent` |
+| On Sidebar Accent | `#F8FAFC` | `--sidebar-accent-foreground` |
+| Sidebar Border | `#1E293B` | `--sidebar-border` |
+| Sidebar Ring | `#60A5FA` | `--sidebar-ring` |
+| Canvas (React Flow background, via `--xy-background-color`) | `#070B14` | `--canvas` |
 
 **Color Notes:** Code dark + run green
+
+### Status Tokens
+
+Exposed through `@theme inline` as `--color-status-*`, used as `text-status-running`, `bg-status-error/15`, etc.
+
+| State | Hex | Variable |
+|-------|-----|----------|
+| Running | `#22C55E` | `--status-running` |
+| Paused | `#F59E0B` | `--status-paused` |
+| Restarting | `#38BDF8` | `--status-restarting` |
+| Created | `#A78BFA` | `--status-created` |
+| Stopped | `#94A3B8` | `--status-stopped` |
+| Error | `#EF4444` | `--status-error` |
+| Update available | `#38BDF8` | `--status-update` |
+
+### Radius
+
+`--radius: 0.5rem`. Buttons and inputs `rounded-lg` (8px); cards `rounded-xl` (12px); dialogs `rounded-2xl` (16px).
+
+### Fonts
+
+| Variable | Value | Tailwind |
+|----------|-------|----------|
+| `--font-sans` | `"IBM Plex Sans Variable", sans-serif` | `font-sans` (body) |
+| `--font-mono` | `"JetBrains Mono Variable", monospace` | `font-mono` (code, logs, IDs) |
+| `--font-heading` | same as `--font-mono` | `font-heading` (h1-h3, `CardTitle`, `DialogTitle`) |
 
 ### Typography
 
@@ -64,126 +103,89 @@ Only use free fonts that can be bundled locally. Do not add Google Fonts or othe
 
 *Density: 8/10 — Dense / Dashboard*
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--space-xs` | `2px` / `0.125rem` | Tight gaps |
-| `--space-sm` | `4px` / `0.25rem` | Icon gaps, inline spacing |
-| `--space-md` | `8px` / `0.5rem` | Standard padding |
-| `--space-lg` | `12px` / `0.75rem` | Section padding |
-| `--space-xl` | `16px` / `1rem` | Large gaps |
-| `--space-2xl` | `24px` / `1.5rem` | Section margins |
-| `--space-3xl` | `32px` / `2rem` | Hero padding |
+Use Tailwind's default scale; do not add `--space-*` variables to `index.css`.
 
-### Shadow Depths
+| Token | Value | Tailwind unit | Usage |
+|-------|-------|---------------|-------|
+| `--space-xs` | `2px` / `0.125rem` | `0.5` | Tight gaps |
+| `--space-sm` | `4px` / `0.25rem` | `1` | Icon gaps, inline spacing |
+| `--space-md` | `8px` / `0.5rem` | `2` | Standard padding |
+| `--space-lg` | `12px` / `0.75rem` | `3` | Section padding |
+| `--space-xl` | `16px` / `1rem` | `4` | Large gaps |
+| `--space-2xl` | `24px` / `1.5rem` | `6` | Section margins |
+| `--space-3xl` | `32px` / `2rem` | `8` | Large section padding |
 
-| Level | Value | Usage |
-|-------|-------|-------|
-| `--shadow-sm` | `0 1px 2px rgba(0,0,0,0.05)` | Subtle lift |
-| `--shadow-md` | `0 4px 6px rgba(0,0,0,0.1)` | Cards, buttons |
-| `--shadow-lg` | `0 10px 15px rgba(0,0,0,0.1)` | Modals, dropdowns |
-| `--shadow-xl` | `0 20px 25px rgba(0,0,0,0.15)` | Hero images, featured cards |
+### Surfaces and Shadows
+
+Flat dark UI: borders define surfaces, not shadows. Only popovers and dialogs get a shadow (`shadow-lg`). Cards, buttons and tables have no shadow. No `translateY` hover lifts.
 
 ---
 
 ## Component Specs
 
+All components are shadcn primitives from `src/Dome.Client/src/components/ui`, styled with semantic tokens. Hover and colour changes use `transition-colors duration-150` (never `transition: all`). Clickable elements get `cursor-pointer`.
+
 ### Buttons
 
-```css
-/* Primary Button */
-.btn-primary {
-  background: #22C55E;
-  color: #0F172A;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.btn-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-/* Secondary Button */
-.btn-secondary {
-  background: transparent;
-  color: #F8FAFC;
-  border: 2px solid #1E293B;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-```
+- Primary: `bg-primary text-primary-foreground hover:bg-primary/90 h-8 px-3 rounded-lg text-sm font-medium transition-colors duration-150`
+- Secondary: `bg-secondary text-secondary-foreground hover:bg-accent h-8 px-3 rounded-lg`
+- Outline: `border border-input bg-transparent text-foreground hover:bg-accent h-8 px-3 rounded-lg`
+- Destructive: `bg-destructive text-destructive-foreground hover:bg-destructive/90`
+- Icon-only: `size-8` with an accessible name (`aria-label`)
+- Focus: `focus-visible:ring-2 ring-ring`; no hover transforms
 
 ### Cards
 
-```css
-.card {
-  background: #0F172A;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
-}
-```
+- `bg-card text-card-foreground border rounded-xl p-3` (`p-4` for roomy cards); no shadow
+- Interactive card: add `cursor-pointer hover:bg-accent transition-colors duration-150`
+- `CardTitle` uses `font-heading`
 
 ### Inputs
 
-```css
-.input {
-  padding: 12px 16px;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: border-color 200ms ease;
-}
-
-.input:focus {
-  border-color: #1E293B;
-  outline: none;
-  box-shadow: 0 0 0 3px #1E293B20;
-}
-```
+- `h-8 px-3 rounded-lg bg-transparent border border-input text-sm placeholder:text-muted-foreground`
+- Focus: `focus-visible:ring-2 focus-visible:ring-ring`
+- Invalid: `aria-invalid:border-destructive`
+- Every input has a visible `Label` or an `aria-label`
 
 ### Modals
 
-```css
-.modal-overlay {
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-}
+- `DialogContent`: `bg-popover text-popover-foreground border rounded-2xl p-4 shadow-lg max-w-lg w-[90%]`
+- Overlay: `bg-black/60`; no blur
+- `DialogTitle` uses `font-heading`; footer actions right-aligned, primary last
+- Never a white or light surface
 
-.modal {
-  background: white;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: var(--shadow-xl);
-  max-width: 500px;
-  width: 90%;
-}
-```
+### Badges and Status
+
+- Base: `h-5 px-2 rounded-md text-xs font-medium`
+- Status badge: status token as text and tinted background, e.g. `text-status-running bg-status-running/15`
+- Status is always an icon or text label plus colour, never colour alone
+
+### Tables
+
+- Dense rows: `h-8` or `h-9`, `px-3`, `text-sm`
+- Sticky header: `sticky top-0 bg-card border-b`, `text-muted-foreground`
+- Row: `border-b hover:bg-accent transition-colors duration-150`
+- Numeric, ID and log columns use `font-mono`
+
+### Sidebar
+
+- `bg-sidebar text-sidebar-foreground border-r border-sidebar-border`
+- Active item: `bg-sidebar-primary/15 text-sidebar-primary font-medium` (blue, 5.9:1 contrast); hover stays `bg-sidebar-accent`; collapsed icon-only active item uses the same treatment
+- Items `h-8 px-2 rounded-lg`, icon plus label; icon-only collapsed state needs a tooltip and `aria-label`
 
 ---
 
 ## Style Guidelines
 
+**Colour rule:** Blue (primary) = interactive, selected, focus. Green (status-running) = success/running only. Never use green for buttons, selection or active navigation; never use primary to signal status.
+
 **Style:** Minimalism & Swiss Style
 
-**Keywords:** Clean, simple, spacious, functional, white space, high contrast, geometric, sans-serif, grid-based, essential
+**Keywords:** Clean, dense, functional, high contrast, geometric, grid-based, essential, dark
 
 **Best For:** Enterprise apps, dashboards, documentation sites, SaaS platforms, professional tools
 
-**Key Effects:** Subtle hover (200-250ms), smooth transitions, sharp shadows if any, clear type hierarchy, fast loading
+**Key Effects:** Subtle hover (200-250ms), smooth transitions, flat surfaces, clear type hierarchy, fast loading
 
 ### Page Pattern
 
@@ -192,6 +194,7 @@ Only use free fonts that can be bundled locally. Do not add Google Fonts or othe
 - **Conversion Strategy:** Internal application workflow — optimize for scan speed, keyboard navigation, and data density rather than marketing conversion.
 - **CTA Placement:** Toolbar action buttons (no marketing hero or trial CTA)
 - **Section Order:** Sidebar / Top Navigation > Filter & Search Bar > KPI / Status Strip > Primary Data Table > Detail Panel
+- **Detail panel placement:** the right-hand panel runs the full height of the page, beside the content column. Page toolbars, status banners and the canvas/table share the content column; they never span over the panel.
 
 ---
 
@@ -222,7 +225,8 @@ import { motion, MotionConfig } from "motion/react";
 
 ## Anti-Patterns (Do NOT Use)
 
-- ❌ Light mode default
+- ❌ Light mode default, white or light-bordered surfaces
+- ❌ `transition: all`, `translateY` hover lifts, decorative shadows, raw hex in components
 - ❌ Slow performance
 
 ### Additional Forbidden Patterns
@@ -240,11 +244,12 @@ import { motion, MotionConfig } from "motion/react";
 
 Before delivering any UI code, verify:
 
+- [ ] Colour rule in Style Guidelines respected (blue = interactive/selected, green = running only)
 - [ ] No emojis used as icons (use SVG instead)
 - [ ] All icons from consistent icon set (Heroicons/Lucide)
 - [ ] `cursor-pointer` on all clickable elements
 - [ ] Hover states with smooth transitions (150-300ms)
-- [ ] Light mode: text contrast 4.5:1 minimum
+- [ ] Dark theme: text contrast 4.5:1 minimum, input borders 3:1
 - [ ] Focus states visible for keyboard navigation
 - [ ] `prefers-reduced-motion` respected
 - [ ] Responsive: 375px, 768px, 1024px, 1440px

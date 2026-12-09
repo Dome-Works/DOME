@@ -93,7 +93,7 @@ export function SettingsPage() {
               </CardDescription>
               <div
                 role="note"
-                className="mt-2 flex items-start gap-2 rounded-md border border-blue-500/30 bg-blue-500/10 p-3 text-sm text-blue-700 dark:text-blue-300"
+                className="mt-2 flex items-start gap-2 rounded-md border border-status-update/30 bg-status-update/10 p-3 text-sm text-foreground"
               >
                 <Info className="mt-0.5 size-4 shrink-0" />
                 <p>

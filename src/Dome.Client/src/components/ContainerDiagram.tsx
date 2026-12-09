@@ -261,7 +261,7 @@ export function ContainerDiagram({
         variant={BackgroundVariant.Dots}
         gap={20}
         size={1}
-        color="#2a3340"
+        color="var(--border)"
       />
       {canCreateStack ? (
         <Panel position="top-left">
@@ -285,9 +285,9 @@ export function ContainerDiagram({
         pannable
         zoomable
         nodeColor={(node) =>
-          node.type === 'stack' ? '#243044' : '#1c2330'
+          node.type === 'stack' ? 'var(--muted-foreground)' : 'var(--input)'
         }
-        maskColor="rgba(11, 15, 20, 0.7)"
+        maskColor="color-mix(in oklab, var(--canvas) 70%, transparent)"
       />
     </ReactFlow>
   )
