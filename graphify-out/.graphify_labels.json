@@ -1,5 +1,4 @@
 {
-  "0": "shadcn Skill Overview",
   "3": "Client Auth and Routing",
   "4": "Container Diagram Client",
   "7": "Design System Recipes",
@@ -10,8 +9,6 @@
   "28": "Dev Compose Config",
   "29": "Scorecard Workflow",
   "36": "Domain Persistence",
-  "37": "Stack Deploy Service",
-  "38": "Container Command Results",
   "39": "shadcn Composition Rules",
   "40": "Design System Verification",
   "41": "Compose Sample Config",
@@ -19,7 +16,6 @@
   "47": "Base vs Radix Rules",
   "49": "TypeScript App Config",
   "51": "Release Documentation Skill",
-  "55": "Cache Entity Configuration",
   "58": "Container View Models",
   "59": "shadcn Registry",
   "61": "TypeScript Node Config",

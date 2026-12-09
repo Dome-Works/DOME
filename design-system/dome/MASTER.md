@@ -185,7 +185,7 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 
 **Best For:** Enterprise apps, dashboards, documentation sites, SaaS platforms, professional tools
 
-**Key Effects:** Subtle hover (200-250ms), smooth transitions, flat surfaces, clear type hierarchy, fast loading
+**Key Effects:** Subtle hover (150-200ms), smooth transitions, flat surfaces, clear type hierarchy, fast loading
 
 ### Page Pattern
 
@@ -195,6 +195,25 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 - **CTA Placement:** Toolbar action buttons (no marketing hero or trial CTA)
 - **Section Order:** Sidebar / Top Navigation > Filter & Search Bar > KPI / Status Strip > Primary Data Table > Detail Panel
 - **Detail panel placement:** the right-hand panel runs the full height of the page, beside the content column. Page toolbars, status banners and the canvas/table share the content column; they never span over the panel.
+
+---
+
+## Implementation conventions
+
+**Data**
+- Pages read server data only through the hooks in `src/Dome.Client/src/api/queries.ts` and change it only through `src/Dome.Client/src/api/mutations.ts`. No direct `fetch` and no `useEffect` loading in pages. No polling.
+- Loading = `Skeleton`. Errors = inline message near the content plus a Retry button (`refetch`). Action results = `sonner` toast.
+
+**Query keys**
+- Per-device data lives under `['devices', name]`. Invalidate the device key after device actions.
+
+**Components**
+- Use the shadcn primitives in `src/components/ui` first, now including `Command` (Cmd+K palette) and `Tabs` (host tabs).
+- Do not restyle primitives with ad-hoc classes; the shadcn lint rule `no-restyle` warns.
+
+**Motion**
+- CSS transitions for hover and colour changes (150-200ms). Motion (`motion/react`) only for enter/exit and layout changes.
+- The app root has `MotionConfig reducedMotion="user"`; never bypass it.
 
 ---
 
