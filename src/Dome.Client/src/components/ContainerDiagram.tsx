@@ -223,7 +223,19 @@ export function ContainerDiagram({
             : node.id === selectedStackCanvasId,
       })),
     )
-    setEdges(graph.edges)
+    const selectedId = selectedContainerId ?? selectedStackCanvasId
+    setEdges(
+      graph.edges.map((edge) => ({
+        ...edge,
+        style: {
+          stroke:
+            selectedId && (edge.source === selectedId || edge.target === selectedId)
+              ? 'var(--primary)'
+              : 'var(--border)',
+          strokeWidth: 1.5,
+        },
+      })),
+    )
   }, [graph, selectedContainerId, selectedStackCanvasId, setNodes, setEdges])
 
   return (
@@ -285,7 +297,11 @@ export function ContainerDiagram({
         pannable
         zoomable
         nodeColor={(node) =>
-          node.type === 'stack' ? 'var(--muted-foreground)' : 'var(--input)'
+          node.selected
+            ? 'var(--primary)'
+            : node.type === 'stack'
+              ? 'var(--muted-foreground)'
+              : 'var(--input)'
         }
         maskColor="color-mix(in oklab, var(--canvas) 70%, transparent)"
       />

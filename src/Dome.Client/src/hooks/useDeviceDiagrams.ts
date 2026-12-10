@@ -1,11 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useQueries, useQueryClient } from '@tanstack/react-query'
 
 import { useDevices } from '@/api/queries'
+import { queryKeys } from '@/api/queryKeys'
 
 import { fetchDeviceDiagram } from '@/api/containers'
 import { fetchDeviceImageVersionChecks } from '@/api/imageVersionChecks'
 import type { Device } from '@/types/devices'
-import type { DeviceDiagramState, FocusRequest } from '@/types/diagram'
+import type {
+  DeviceDiagram,
+  DeviceDiagramState,
+  FocusRequest,
+} from '@/types/diagram'
 import type { ContainerImageVersionCheck } from '@/types/imageVersionChecks'
 
 export type DevicesState =
@@ -19,95 +24,57 @@ export type HostsOutletContext = ReturnType<typeof useDeviceDiagrams> & {
   panelSlot: HTMLElement | null
 }
 
+export function toDiagramState(
+  query: { data?: DeviceDiagram; isFetching: boolean; isError: boolean },
+  versionChecks: ContainerImageVersionCheck[],
+): DeviceDiagramState {
+  const { data, isFetching, isError } = query
+  if (isFetching || (!data && !isError)) {
+    return { status: 'loading', previous: data }
+  }
+  if (isError || !data) {
+    return {
+      status: 'error',
+      message:
+        'Unable to load containers. Confirm that Docker is reachable for this device.',
+    }
+  }
+  if (data.stacks.length === 0 && data.containers.length === 0) {
+    return { status: 'empty' }
+  }
+  return { status: 'ready', diagram: data, versionChecks }
+}
+
 export function useDeviceDiagrams() {
+  const queryClient = useQueryClient()
   const devicesQuery = useDevices()
-  const [diagrams, setDiagrams] = useState<Record<string, DeviceDiagramState>>(
-    {},
-  )
-
-  const loadDiagram = useCallback(
-    async (deviceName: string, signal?: AbortSignal) => {
-      const setState = (state: DeviceDiagramState) =>
-        setDiagrams((current) => ({ ...current, [deviceName]: state }))
-
-      setDiagrams((current) => {
-        const existing = current[deviceName]
-        const previous =
-          existing?.status === 'ready'
-            ? existing.diagram
-            : existing?.status === 'loading'
-              ? existing.previous
-              : undefined
-        return { ...current, [deviceName]: { status: 'loading', previous } }
-      })
-
-      try {
-        const diagram = await fetchDeviceDiagram(deviceName, signal)
-
-        if (signal?.aborted) {
-          return
-        }
-
-        if (diagram.stacks.length === 0 && diagram.containers.length === 0) {
-          setState({ status: 'empty' })
-          return
-        }
-
-        const versionChecks: ContainerImageVersionCheck[] = []
-        setState({ status: 'ready', diagram, versionChecks })
-        try {
-          const checks = await fetchDeviceImageVersionChecks(deviceName, signal)
-          if (!signal?.aborted) {
-            setDiagrams((current) => {
-              const existing = current[deviceName]
-              if (existing?.status !== 'ready' || existing.diagram !== diagram) {
-                return current
-              }
-              return {
-                ...current,
-                [deviceName]: { ...existing, versionChecks: checks.checks ?? [] },
-              }
-            })
-          }
-        } catch {
-          // Image-version checks are optional; keep the diagram available.
-        }
-      } catch {
-        if (signal?.aborted) {
-          return
-        }
-
-        setState({
-          status: 'error',
-          message:
-            'Unable to load containers. Confirm that Docker is reachable for this device.',
-        })
-      }
-    },
-    [],
-  )
-
-  const requestedRef = useRef(new Set<string>())
   const devices = devicesQuery.data?.devices
+  const names = devices?.map((device) => device.name) ?? []
 
-  useEffect(() => {
-    if (!devices) {
-      return
-    }
+  const diagramQueries = useQueries({
+    queries: names.map((name) => ({
+      queryKey: queryKeys.diagram(name),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        fetchDeviceDiagram(name, signal),
+    })),
+  })
+  const checkQueries = useQueries({
+    queries: names.map((name) => ({
+      queryKey: queryKeys.imageVersionChecks(name),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        fetchDeviceImageVersionChecks(name, signal),
+    })),
+  })
 
-    const names = new Set(devices.map((device) => device.name))
-    for (const name of requestedRef.current) {
-      if (!names.has(name)) {
-        requestedRef.current.delete(name)
-      }
-    }
-    for (const name of names) {
-      if (!requestedRef.current.has(name)) {
-        requestedRef.current.add(name)
-        void loadDiagram(name)
-      }
-    }
-  }, [devices, loadDiagram])
+  const diagrams: Record<string, DeviceDiagramState> = Object.fromEntries(
+    names.map((name, index) => [
+      name,
+      toDiagramState(
+        diagramQueries[index],
+        checkQueries[index]?.data?.checks ?? [],
+      ),
+    ]),
+  )
 
   const devicesState: DevicesState = devicesQuery.isError
     ? devicesQuery.isFetching
@@ -124,13 +91,17 @@ export function useDeviceDiagrams() {
 
   const reloadDevices = () => void devicesQuery.refetch()
 
-  const liveDiagrams = devices
-    ? Object.fromEntries(
-        Object.entries(diagrams).filter(([name]) =>
-          devices.some((device) => device.name === name),
-        ),
-      )
-    : diagrams
+  const refreshDevice = (deviceName: string) =>
+    Promise.all([
+      queryClient.refetchQueries({
+        queryKey: queryKeys.diagram(deviceName),
+        exact: true,
+      }),
+      queryClient.refetchQueries({
+        queryKey: queryKeys.imageVersionChecks(deviceName),
+        exact: true,
+      }),
+    ])
 
-  return { devicesState, diagrams: liveDiagrams, loadDiagram, reloadDevices }
+  return { devicesState, diagrams, refreshDevice, reloadDevices }
 }

@@ -30,6 +30,19 @@ import {
   updateDeviceStack,
 } from './stacks'
 
+function invalidateDevice(
+  queryClient: ReturnType<typeof useQueryClient>,
+  deviceName: string,
+) {
+  void queryClient.invalidateQueries({
+    queryKey: queryKeys.device(deviceName),
+    predicate: (query) => query.queryKey[2] !== 'diagram',
+  })
+  return queryClient.invalidateQueries({
+    queryKey: queryKeys.diagram(deviceName),
+  })
+}
+
 type ContainerVariables = { deviceName: string; containerId: string }
 
 export function useStartContainer() {
@@ -38,7 +51,7 @@ export function useStartContainer() {
     mutationFn: ({ deviceName, containerId }: ContainerVariables) =>
       startDeviceContainer(deviceName, containerId),
     onSettled: (_data, _error, { deviceName }) =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.device(deviceName) }),
+      invalidateDevice(queryClient, deviceName),
   })
 }
 
@@ -48,7 +61,7 @@ export function useStopContainer() {
     mutationFn: ({ deviceName, containerId }: ContainerVariables) =>
       stopDeviceContainer(deviceName, containerId),
     onSettled: (_data, _error, { deviceName }) =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.device(deviceName) }),
+      invalidateDevice(queryClient, deviceName),
   })
 }
 
@@ -62,7 +75,7 @@ export function useDeleteContainer() {
     }: ContainerVariables & { removeVolumes: boolean }) =>
       deleteDeviceContainer(deviceName, containerId, removeVolumes),
     onSettled: (_data, _error, { deviceName }) =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.device(deviceName) }),
+      invalidateDevice(queryClient, deviceName),
   })
 }
 
@@ -77,7 +90,7 @@ export function useCreateStack() {
       projectName: string
     }) => createDeviceStack(deviceName, projectName),
     onSuccess: (_data, { deviceName }) =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.device(deviceName) }),
+      invalidateDevice(queryClient, deviceName),
   })
 }
 
@@ -93,9 +106,7 @@ export function useUpdateStack() {
     }) => updateDeviceStack(deviceName, stack),
     onSuccess: (data, { deviceName }) => {
       queryClient.setQueryData(queryKeys.stack(deviceName, data.id), data)
-      return queryClient.invalidateQueries({
-        queryKey: queryKeys.device(deviceName),
-      })
+      return invalidateDevice(queryClient, deviceName)
     },
   })
 }
@@ -111,7 +122,7 @@ export function useDeployStack() {
       stackId: string
     }) => deployDeviceStack(deviceName, stackId),
     onSettled: (_data, _error, { deviceName }) =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.device(deviceName) }),
+      invalidateDevice(queryClient, deviceName),
   })
 }
 
@@ -124,14 +135,11 @@ export type StackDeleteRequest =
 export function stackDeleteRequest(
   stack: StackDeleteTarget,
 ): StackDeleteRequest {
-  if (stack.kind === 'readonly') {
+  if (stack.kind === 'readonly' || !stack.id) {
     return {
       call: 'deleteDeviceUnmanagedStack',
       projectName: stack.projectName,
     }
-  }
-  if (!stack.id) {
-    throw new Error('Managed stack has no id')
   }
   return { call: 'deleteDeviceStack', stackId: stack.id }
 }
@@ -165,7 +173,7 @@ export function useDeleteStack() {
       }
     },
     onSettled: (_data, _error, { deviceName }) =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.device(deviceName) }),
+      invalidateDevice(queryClient, deviceName),
   })
 }
 

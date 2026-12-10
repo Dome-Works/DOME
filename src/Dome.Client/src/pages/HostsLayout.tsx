@@ -40,7 +40,7 @@ export function HostsLayout() {
     setFocusRequest((focus) => ({ nodeId, seq: focus.seq + 1 }))
   }
 
-  const { devicesState, diagrams, loadDiagram } = deviceDiagrams
+  const { devicesState, diagrams, refreshDevice } = deviceDiagrams
   const context: HostsOutletContext = { ...deviceDiagrams, focusRequest, panelSlot }
 
   return (
@@ -50,7 +50,7 @@ export function HostsLayout() {
       </div>
       <ResizableSidePanel label="Services panel">
         <div ref={setPanelSlot} className="peer contents" />
-        <div className="contents peer-[:not(:empty)]:hidden">
+        <div className="min-h-0 duration-200 ease-out animate-in fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none peer-[:not(:empty)]:hidden">
           <ServiceSelector
             devices={devicesState.status === 'ready' ? devicesState.devices : []}
             diagrams={diagrams}
@@ -63,7 +63,7 @@ export function HostsLayout() {
             onSelectContainer={(deviceName, container) =>
               selectNode(deviceName, 'container', container.id)
             }
-            onRetry={(deviceName) => void loadDiagram(deviceName)}
+            onRetry={(deviceName) => void refreshDevice(deviceName)}
           />
         </div>
       </ResizableSidePanel>

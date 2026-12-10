@@ -5,15 +5,9 @@ import { toast } from 'sonner'
 import { fetchDeviceStack, updateDeviceStack } from '@/api/stacks'
 import { ComposeEditorDialog } from '@/components/ComposeEditorDialog'
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog'
+import { DetailPaneMotion } from '@/components/DetailPaneMotion'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { formatBytes } from '@/lib/bytes'
 import type { DiagramStack } from '@/types/diagram'
@@ -120,15 +114,11 @@ export function StackDetailPane({
 
   return (
     <TooltipProvider>
-      <section className="container-detail-pane" aria-label="Stack details">
-        <Card className="container-detail-card">
-          <CardHeader className="container-detail-header">
-            <div className="container-detail-header-row">
-              <div className="container-detail-header-copy">
-                <CardDescription>Stack</CardDescription>
-                <CardTitle className="container-detail-title">
-                  {stack.projectName}
-                </CardTitle>
+      <DetailPaneMotion label="Stack details">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs uppercase text-muted-foreground">Stack</p>
+                <h2 className="font-heading text-base break-words">{stack.projectName}</h2>
               </div>
               <Button
                 type="button"
@@ -140,13 +130,15 @@ export function StackDetailPane({
                 <XIcon />
               </Button>
             </div>
-            <div className="container-detail-header-badges">
+            <div className="flex flex-wrap items-center gap-2">
               <Badge variant="outline">
                 {stack.kind === 'readonly' ? 'Read-only' : 'Managed'}
               </Badge>
-              <Badge variant="outline">{formatBytes(stack.totalBytes ?? 0)}</Badge>
+              <Badge variant="outline">
+                <span className="font-mono tabular-nums">{formatBytes(stack.totalBytes ?? 0)}</span>
+              </Badge>
             </div>
-            <div className="container-detail-actions">
+            <div className="flex flex-wrap gap-2">
               {isManaged ? (
                 <>
                   <Tooltip>
@@ -217,30 +209,26 @@ export function StackDetailPane({
                 }}
               />
             </div>
-          </CardHeader>
-          <CardContent className="container-detail-content">
             {stack.kind === 'readonly' ? (
-              <p className="container-detail-empty">
+              <p className="text-sm text-muted-foreground">
                 This stack was discovered from Docker and is not managed by
                 DOME. Edit and deploy are unavailable.
               </p>
             ) : null}
             {isManaged && loadState.status === 'loading' ? (
-              <p className="container-detail-empty">Loading compose file…</p>
+              <p className="text-sm text-muted-foreground">Loading compose file…</p>
             ) : null}
             {isManaged && loadState.status === 'error' ? (
-              <p className="container-detail-empty">{loadState.message}</p>
+              <p className="text-sm text-muted-foreground">{loadState.message}</p>
             ) : null}
             {loadState.status === 'ready' ? (
-              <p className="container-detail-empty">
+              <p className="text-sm text-muted-foreground">
                 {loadState.stack.composeYaml.trim() === 'services: {}'
                   ? 'This stack has an empty compose file. Edit it, then deploy.'
                   : 'Edit the compose file, then deploy to run docker compose up on this device.'}
               </p>
             ) : null}
-          </CardContent>
-        </Card>
-      </section>
+      </DetailPaneMotion>
       {loadState.status === 'ready' ? (
         <ComposeEditorDialog
           open={isEditorOpen}

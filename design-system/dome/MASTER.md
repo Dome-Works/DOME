@@ -68,6 +68,24 @@ Exposed through `@theme inline` as `--color-status-*`, used as `text-status-runn
 | Error | `#EF4444` | `--status-error` |
 | Update available | `#38BDF8` | `--status-update` |
 
+### Container Status Mapping
+
+Source: `src/Dome.Client/src/lib/containerState.ts` (`containerStateView(state)`). The state is trimmed and lower-cased; the label is the capitalised state ("Unknown" when empty). Icons are lucide, shown with the label, never colour alone.
+
+| State | Icon | Token class |
+|-------|------|-------------|
+| running | `CircleCheck` | `text-status-running` |
+| paused | `CirclePause` | `text-status-paused` |
+| restarting | `RotateCw` | `text-status-restarting` |
+| created | `CircleDot` | `text-status-created` |
+| exited, stopped | `CircleStop` | `text-status-stopped` |
+| dead | `CircleX` | `text-status-error` |
+| anything else | `CircleX` | `text-muted-foreground` |
+
+### Busy buttons
+
+A rotating icon inside a busy button is allowed (e.g. `RefreshCw` with `motion-safe:animate-spin` while refetching; the button is `disabled` meanwhile and keeps its label). Motion-safe only. Never use a spinner for a page or section; those load with `Skeleton`.
+
 ### Radius
 
 `--radius: 0.5rem`. Buttons and inputs `rounded-lg` (8px); cards `rounded-xl` (12px); dialogs `rounded-2xl` (16px).
@@ -160,7 +178,7 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 - Meta line: `font-mono text-xs text-muted-foreground` (address, version), optional outline `Badge` for a pending socket update
 - Container stat: `font-mono tabular-nums` count + "running" label; thin bar `h-1 rounded-full bg-muted` with `bg-status-running` fill, `aria-hidden` (numbers carry the meaning)
 - Update count: outline `Badge`, count in `font-mono tabular-nums text-status-update`
-- Loading uses `Skeleton` placeholders, never a spinner
+- Loading uses `Skeleton` placeholders, never a page or section spinner
 
 ### Stat tile
 
@@ -242,7 +260,7 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 
 **Data**
 - Pages read server data only through the hooks in `src/Dome.Client/src/api/queries.ts` and change it only through `src/Dome.Client/src/api/mutations.ts`. No direct `fetch` and no `useEffect` loading in pages. No polling.
-- Loading = `Skeleton`. Errors = inline message near the content plus a Retry button (`refetch`). Action results = `sonner` toast.
+- Loading = `Skeleton`, never a page or section spinner. A rotating icon inside a busy button is allowed (see Busy buttons). Errors = inline message near the content plus a Retry button (`refetch`). Action results = `sonner` toast.
 
 **Query keys**
 - Per-device data lives under `['devices', name]`. Invalidate the device key after device actions.
@@ -258,6 +276,8 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 ---
 
 ## Motion
+
+Side panel views fade in on mount: the detail pane content (Motion) goes from opacity 0 and y 4px to visible over 180ms `easeOut`; when the selection clears, the services tree fades in the same way (`animate-in fade-in-0 slide-in-from-bottom-1 duration-200 ease-out motion-reduce:animate-none`). No exit animations, so closing and switching never leave a gap. The panel background (`bg-sidebar`) itself never fades (see `pages/topology.md`). Never fade a surface from 0 over a different-coloured background.
 
 **Library:** [Motion](https://motion.dev) (`motion`, MIT license). Do not use GSAP: its license is not compatible with DOME's GPL-3.0. Prefer plain CSS transitions for simple hover and colour changes.
 

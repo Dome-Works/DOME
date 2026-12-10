@@ -26,7 +26,7 @@ export function ImageVersionCheckIcon({
       <Tooltip>
         <TooltipTrigger asChild>
           <span
-            className="image-version-check-icon"
+            className="inline-flex shrink-0 items-center justify-center text-status-update"
             aria-label={description}
           >
             <ArrowUpCircle className="size-3.5" aria-hidden="true" />

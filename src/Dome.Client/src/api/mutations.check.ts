@@ -20,12 +20,8 @@ assertEqual(
   'readonly',
 )
 
-let threw = false
-try {
-  stackDeleteRequest({ kind: 'managed', id: null, projectName: 'broken' })
-} catch {
-  threw = true
-}
-assertEqual(threw, true, 'managed without id throws')
-
-console.log('mutations.check: ok')
+assertEqual(
+  stackDeleteRequest({ kind: 'managed', id: null, projectName: 'broken' }).call,
+  'deleteDeviceUnmanagedStack',
+  'managed without id falls back to unmanaged delete',
+)

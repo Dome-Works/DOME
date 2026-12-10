@@ -1,64 +1,80 @@
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useOutletContext, useParams } from 'react-router'
+import { RefreshCw } from 'lucide-react'
+import { toast } from 'sonner'
 
 import {
-  deleteDeviceContainer,
-  startDeviceContainer,
-  stopDeviceContainer,
-} from '@/api/containers'
-import {
-  createDeviceStack,
-  deleteDeviceStack,
-  deleteDeviceUnmanagedStack,
-  deployDeviceStack,
-} from '@/api/stacks'
+  useCreateStack,
+  useDeleteContainer,
+  useDeleteStack,
+  useDeployStack,
+  useStartContainer,
+  useStopContainer,
+} from '@/api/mutations'
+import { useDeviceDiagram, useImageVersionChecks } from '@/api/queries'
 import { ContainerDetailPane } from '@/components/ContainerDetailPane'
 import { ContainerDiagram } from '@/components/ContainerDiagram'
 import { CreateStackDialog } from '@/components/CreateStackDialog'
 import { StackDetailPane } from '@/components/StackDetailPane'
 import { Button } from '@/components/ui/button'
-import type { HostsOutletContext } from '@/hooks/useDeviceDiagrams'
+import {
+  toDiagramState,
+  type HostsOutletContext,
+} from '@/hooks/useDeviceDiagrams'
 import { useHostSelection } from '@/hooks/useHostSelection'
-import { toast } from 'sonner'
 import type { Container } from '@/types/containers'
 import type { DiagramStack } from '@/types/diagram'
 import { stackCanvasId } from '@/types/diagram'
 
-export function DiagramsPage() {
+const errorMessage = (error: unknown, fallback: string) =>
+  error instanceof Error ? error.message : fallback
+
+export function HostTopologyPage() {
   const { host } = useParams()
   const activeDeviceName = host ?? null
-  const {
-    devicesState,
-    diagrams,
-    loadDiagram,
-    reloadDevices,
-    focusRequest,
-    panelSlot,
-  } = useOutletContext<HostsOutletContext>()
+  const { devicesState, reloadDevices, focusRequest, panelSlot } =
+    useOutletContext<HostsOutletContext>()
   const {
     selectedContainerId,
     selectedStackId: selectedStackCanvasId,
     selectStack: setSelectedStackCanvasId,
     selectContainer: setSelectedContainerId,
   } = useHostSelection()
-  const [isActionPending, setIsActionPending] = useState(false)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
-  const [isCreating, setIsCreating] = useState(false)
 
-  const activeState = activeDeviceName ? diagrams[activeDeviceName] : undefined
-  const isRefreshing = activeState?.status === 'loading'
+  const knownDeviceName =
+    devicesState.status === 'ready' &&
+    devicesState.devices.some((device) => device.name === activeDeviceName)
+      ? activeDeviceName
+      : null
+  const diagramQuery = useDeviceDiagram(knownDeviceName)
+  const checksQuery = useImageVersionChecks(knownDeviceName)
+  const activeState = knownDeviceName
+    ? toDiagramState(diagramQuery, checksQuery.data?.checks ?? [])
+    : undefined
+  const isRefreshing = diagramQuery.isFetching || checksQuery.isFetching
+  const refresh = () =>
+    void Promise.all([diagramQuery.refetch(), checksQuery.refetch()])
 
-  const retryDevice = (deviceName: string) => {
-    void loadDiagram(deviceName)
-  }
+  const startContainer = useStartContainer()
+  const stopContainer = useStopContainer()
+  const deleteContainer = useDeleteContainer()
+  const createStackMutation = useCreateStack()
+  const deployStackMutation = useDeployStack()
+  const deleteStackMutation = useDeleteStack()
+  const isActionPending =
+    startContainer.isPending ||
+    stopContainer.isPending ||
+    deleteContainer.isPending ||
+    deployStackMutation.isPending ||
+    deleteStackMutation.isPending
 
   const statusBanner = (() => {
     if (devicesState.status === 'loading') {
       return {
         className: 'status-banner status-banner-info',
         text: 'Loading devices…',
-        showRetry: false,
         onRetry: undefined as (() => void) | undefined,
       }
     }
@@ -67,7 +83,6 @@ export function DiagramsPage() {
       return {
         className: 'status-banner status-banner-info',
         text: 'No devices are configured.',
-        showRetry: false,
         onRetry: undefined as (() => void) | undefined,
       }
     }
@@ -76,7 +91,6 @@ export function DiagramsPage() {
       return {
         className: 'status-banner status-banner-error',
         text: devicesState.message,
-        showRetry: true,
         onRetry: reloadDevices,
       }
     }
@@ -88,24 +102,19 @@ export function DiagramsPage() {
           : {
               className: 'status-banner status-banner-info',
               text: 'Loading containers…',
-              showRetry: false,
               onRetry: undefined as (() => void) | undefined,
             }
       case 'empty':
         return {
           className: 'status-banner status-banner-info',
           text: 'No stacks or containers were found on this device.',
-          showRetry: false,
           onRetry: undefined as (() => void) | undefined,
         }
       case 'error':
         return {
           className: 'status-banner status-banner-error',
           text: activeState.message,
-          showRetry: true,
-          onRetry: activeDeviceName
-            ? () => retryDevice(activeDeviceName)
-            : undefined,
+          onRetry: refresh,
         }
       default:
         return null
@@ -113,13 +122,11 @@ export function DiagramsPage() {
   })()
 
   const diagram =
-    activeState?.status === 'ready'
-      ? activeState.diagram
-      : activeState?.status === 'loading' && activeState.previous
-        ? activeState.previous
-        : { stacks: [], containers: [] }
-  const versionChecks =
-    activeState?.status === 'ready' ? activeState.versionChecks : []
+    (knownDeviceName ? diagramQuery.data : undefined) ?? {
+      stacks: [],
+      containers: [],
+    }
+  const versionChecks = checksQuery.data?.checks ?? []
   const selectedContainer =
     selectedContainerId === null
       ? null
@@ -130,139 +137,98 @@ export function DiagramsPage() {
       ? null
       : diagram.stacks.find((stack) => stackCanvasId(stack) === selectedStackCanvasId) ??
         null
-  const canRefresh =
-    activeDeviceName !== null && devicesState.status === 'ready'
-  const canCreateStack =
-    activeDeviceName !== null && devicesState.status === 'ready'
+  const canRefresh = knownDeviceName !== null
+  const canCreateStack = knownDeviceName !== null
 
-  const runContainerAction = useCallback(
-    async (
-      action: 'start' | 'stop' | 'delete',
-      container: Container,
-      removeVolumes = false,
-    ) => {
-      if (!activeDeviceName) {
-        return
+  const runContainerAction = async (
+    action: 'start' | 'stop' | 'delete',
+    container: Container,
+    removeVolumes = false,
+  ) => {
+    if (!activeDeviceName) {
+      return
+    }
+
+    const variables = { deviceName: activeDeviceName, containerId: container.id }
+    try {
+      if (action === 'start') {
+        await startContainer.mutateAsync(variables)
+        toast.success(`Started ${container.name}.`)
+      } else if (action === 'stop') {
+        await stopContainer.mutateAsync(variables)
+        toast.success(`Stopped ${container.name}.`)
+      } else {
+        await deleteContainer.mutateAsync({ ...variables, removeVolumes })
+        toast.success(`Deleted ${container.name}.`)
+        setSelectedContainerId(null)
       }
+    } catch (error) {
+      toast.error(errorMessage(error, `Unable to ${action} container.`))
+    }
+  }
 
-      setIsActionPending(true)
-      try {
-        if (action === 'start') {
-          await startDeviceContainer(activeDeviceName, container.id)
-          toast.success(`Started ${container.name}.`)
-        } else if (action === 'stop') {
-          await stopDeviceContainer(activeDeviceName, container.id)
-          toast.success(`Stopped ${container.name}.`)
-        } else {
-          await deleteDeviceContainer(
-            activeDeviceName,
-            container.id,
-            removeVolumes,
-          )
-          toast.success(`Deleted ${container.name}.`)
-          setSelectedContainerId(null)
-        }
+  const createStack = async (projectName: string) => {
+    if (!activeDeviceName) {
+      return
+    }
 
-        await loadDiagram(activeDeviceName)
-      } catch (error) {
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : `Unable to ${action} container.`,
-        )
-      } finally {
-        setIsActionPending(false)
-      }
-    },
-    [loadDiagram, activeDeviceName, setSelectedContainerId],
-  )
+    try {
+      const created = await createStackMutation.mutateAsync({
+        deviceName: activeDeviceName,
+        projectName,
+      })
+      setIsCreateOpen(false)
+      toast.success(`Created ${created.projectName}.`)
+      setSelectedStackCanvasId(
+        stackCanvasId({
+          id: created.id,
+          projectName: created.projectName,
+          kind: 'managed',
+        }),
+      )
+    } catch (error) {
+      toast.error(errorMessage(error, 'Unable to create stack.'))
+    }
+  }
 
-  const createStack = useCallback(
-    async (projectName: string) => {
-      if (!activeDeviceName) {
-        return
-      }
+  const deployStack = async (stackId: string, projectName: string) => {
+    if (!activeDeviceName) {
+      return
+    }
 
-      setIsCreating(true)
-      try {
-        const created = await createDeviceStack(activeDeviceName, projectName)
-        setIsCreateOpen(false)
-        toast.success(`Created ${created.projectName}.`)
-        await loadDiagram(activeDeviceName)
-        setSelectedStackCanvasId(
-          stackCanvasId({
-            id: created.id,
-            projectName: created.projectName,
-            kind: 'managed',
-          }),
-        )
-      } catch (error) {
-        toast.error(
-          error instanceof Error ? error.message : 'Unable to create stack.',
-        )
-      } finally {
-        setIsCreating(false)
-      }
-    },
-    [loadDiagram, activeDeviceName, setSelectedStackCanvasId],
-  )
+    try {
+      await deployStackMutation.mutateAsync({
+        deviceName: activeDeviceName,
+        stackId,
+      })
+      toast.success(`Deployed ${projectName}.`)
+    } catch (error) {
+      toast.error(errorMessage(error, 'Unable to deploy stack.'))
+    }
+  }
 
-  const deployStack = useCallback(
-    async (stackId: string, projectName: string) => {
-      if (!activeDeviceName) {
-        return
-      }
+  const deleteStack = async (stack: DiagramStack, removeVolumes: boolean) => {
+    if (!activeDeviceName) {
+      return
+    }
 
-      setIsActionPending(true)
-      try {
-        await deployDeviceStack(activeDeviceName, stackId)
-        toast.success(`Deployed ${projectName}.`)
-        await loadDiagram(activeDeviceName)
-      } catch (error) {
-        toast.error(
-          error instanceof Error ? error.message : 'Unable to deploy stack.',
-        )
-      } finally {
-        setIsActionPending(false)
-      }
-    },
-    [loadDiagram, activeDeviceName],
-  )
-
-  const deleteStack = useCallback(
-    async (stack: DiagramStack, removeVolumes: boolean) => {
-      if (!activeDeviceName) {
-        return
-      }
-
-      setIsActionPending(true)
-      try {
-        if (stack.kind === 'managed' && stack.id !== null) {
-          await deleteDeviceStack(activeDeviceName, stack.id, removeVolumes)
-        } else {
-          await deleteDeviceUnmanagedStack(
-            activeDeviceName,
-            stack.projectName,
-            removeVolumes,
-          )
-        }
-        toast.success(`Deleted ${stack.projectName}.`)
-        setSelectedStackCanvasId(null)
-        await loadDiagram(activeDeviceName)
-      } catch (error) {
-        toast.error(
-          error instanceof Error ? error.message : 'Unable to delete stack.',
-        )
-      } finally {
-        setIsActionPending(false)
-      }
-    },
-    [loadDiagram, activeDeviceName, setSelectedStackCanvasId],
-  )
+    try {
+      await deleteStackMutation.mutateAsync({
+        deviceName: activeDeviceName,
+        stack,
+        removeVolumes,
+      })
+      toast.success(`Deleted ${stack.projectName}.`)
+      setSelectedStackCanvasId(null)
+    } catch (error) {
+      toast.error(errorMessage(error, 'Unable to delete stack.'))
+    }
+  }
 
   const detailPane =
     selectedContainer ? (
       <ContainerDetailPane
+        key={selectedContainer.id}
         container={selectedContainer}
         versionCheck={
           versionChecks.find(
@@ -270,7 +236,7 @@ export function DiagramsPage() {
           ) ?? null
         }
         onClose={() => setSelectedContainerId(null)}
-        isActionPending={isActionPending || isRefreshing}
+        isActionPending={isActionPending || diagramQuery.isFetching}
         onStart={() => {
           void runContainerAction('start', selectedContainer)
         }}
@@ -283,10 +249,11 @@ export function DiagramsPage() {
       />
     ) : selectedStack && activeDeviceName ? (
       <StackDetailPane
+        key={stackCanvasId(selectedStack)}
         deviceName={activeDeviceName}
         stack={selectedStack}
         onClose={() => setSelectedStackCanvasId(null)}
-        isActionPending={isActionPending || isRefreshing}
+        isActionPending={isActionPending || diagramQuery.isFetching}
         onDeploy={() => {
           if (selectedStack.id) {
             void deployStack(selectedStack.id, selectedStack.projectName)
@@ -311,12 +278,12 @@ export function DiagramsPage() {
           variant="outline"
           size="sm"
           disabled={!canRefresh || isRefreshing}
-          onClick={() => {
-            if (activeDeviceName) {
-              void loadDiagram(activeDeviceName)
-            }
-          }}
+          onClick={refresh}
         >
+          <RefreshCw
+            aria-hidden="true"
+            className={isRefreshing ? 'motion-safe:animate-spin' : undefined}
+          />
           Refresh containers
         </Button>
       </div>
@@ -324,7 +291,7 @@ export function DiagramsPage() {
       {statusBanner ? (
         <div className={statusBanner.className} aria-live="polite">
           <span>{statusBanner.text}</span>
-          {statusBanner.showRetry && statusBanner.onRetry ? (
+          {statusBanner.onRetry ? (
             <Button
               type="button"
               variant="outline"
@@ -354,11 +321,11 @@ export function DiagramsPage() {
           />
         ) : null}
       </section>
-      {panelSlot && detailPane ? createPortal(detailPane, panelSlot) : null}
+      {panelSlot ? createPortal(detailPane, panelSlot) : null}
 
       <CreateStackDialog
         open={isCreateOpen}
-        isSaving={isCreating}
+        isSaving={createStackMutation.isPending}
         onOpenChange={setIsCreateOpen}
         onCreate={createStack}
       />

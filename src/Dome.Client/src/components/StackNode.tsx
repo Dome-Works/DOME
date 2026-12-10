@@ -2,6 +2,7 @@ import { Handle, Position, type Node, type NodeProps } from '@xyflow/react'
 
 import type { DiagramStackKind } from '../types/diagram'
 import { Badge } from './ui/badge'
+import { cn } from '../lib/utils'
 import { formatBytes } from '../lib/bytes'
 
 export type StackNodeData = {
@@ -13,28 +14,29 @@ export type StackNodeData = {
 export type StackNodeType = Node<StackNodeData, 'stack'>
 
 export function StackNode({ data, selected }: NodeProps<StackNodeType>) {
-  const kindLabel = data.kind === 'readonly' ? 'Read-only' : 'Stack'
+  const readonly = data.kind === 'readonly'
   const totalBytesLabel = formatBytes(data.totalBytes ?? 0)
-  const className = [
-    'stack-node',
-    data.kind === 'readonly' ? 'stack-node-readonly' : '',
-    selected ? 'stack-node-selected' : '',
-  ]
-    .filter(Boolean)
-    .join(' ')
 
   return (
-    <div className={className}>
-      <div className="stack-node-body">
-        <span className="stack-node-kind">{kindLabel}</span>
-        <span className="stack-node-title-row">
-          <span className="stack-node-name">{data.name}</span>
+    <div
+      className={cn(
+        'w-50 rounded-lg border bg-card text-card-foreground hover:border-input',
+        readonly && 'border-dashed',
+        selected && 'border-primary ring-2 ring-ring hover:border-primary',
+      )}
+    >
+      <div className="flex flex-col gap-1.5 p-2.5">
+        <span className="text-xs tracking-wide text-muted-foreground uppercase">
+          {readonly ? 'Read-only' : 'Managed'}
         </span>
-        <Badge variant="outline" className="container-node-storage-badge">
-          {totalBytesLabel}
+        <span className="font-heading text-sm font-semibold wrap-anywhere" title={data.name}>
+          {data.name}
+        </span>
+        <Badge variant="outline" className="self-start">
+          <span className="font-mono tabular-nums">{totalBytesLabel}</span>
         </Badge>
       </div>
-      <Handle type="source" position={Position.Bottom} className="container-node-handle" />
+      <Handle type="source" position={Position.Bottom} className="size-2! border-0! bg-border!" />
     </div>
   )
 }
