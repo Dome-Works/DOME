@@ -55,6 +55,38 @@ export function useStartContainer() {
   })
 }
 
+export function useBulkContainerAction() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({
+      deviceName,
+      containerIds,
+      action,
+    }: {
+      deviceName: string
+      containerIds: string[]
+      action: 'start' | 'stop'
+    }) => {
+      const run = action === 'start' ? startDeviceContainer : stopDeviceContainer
+      const succeeded: string[] = []
+      const errors: string[] = []
+      for (const containerId of containerIds) {
+        try {
+          await run(deviceName, containerId)
+          succeeded.push(containerId)
+        } catch (error) {
+          errors.push(
+            error instanceof Error ? error.message : `Unable to ${action} container.`,
+          )
+        }
+      }
+      return { succeeded, errors }
+    },
+    onSettled: (_data, _error, { deviceName }) =>
+      invalidateDevice(queryClient, deviceName),
+  })
+}
+
 export function useStopContainer() {
   const queryClient = useQueryClient()
   return useMutation({

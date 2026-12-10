@@ -224,6 +224,24 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 </tbody>
 </table>
 
+<h2>Containers table</h2>
+<div class="card" style="padding:0;overflow:hidden">
+<div class="row" style="padding:8px 16px;border-bottom:1px solid var(--border);gap:12px">
+<input class="input" style="width:256px;height:32px" aria-label="Filter containers" placeholder="Filter containers">
+<div class="row" style="gap:4px"><button class="btn btn-primary" aria-pressed="true">All <span class="mono">4</span></button><button class="btn btn-outline" aria-pressed="false">Running <span class="mono">3</span></button><button class="btn btn-outline" aria-pressed="false">Stopped <span class="mono">1</span></button><button class="btn btn-outline" aria-pressed="false">Other <span class="mono">0</span></button></div>
+<div class="row" style="margin-left:auto" aria-label="Bulk actions"><span aria-live="polite"><span class="mono">2</span> selected</span><button class="btn btn-outline">Start</button><button class="btn btn-outline">Stop</button><button class="btn" style="background:transparent;color:var(--foreground)">Clear</button><button class="btn btn-outline">Refresh containers</button></div>
+</div>
+<table style="border:0;border-radius:0">
+<thead><tr><th style="width:40px"><span role="checkbox" aria-label="Select all containers" aria-checked="mixed" tabindex="0" style="width:16px;height:16px;border:1px solid var(--input);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--primary-foreground);background:var(--primary);border-color:var(--primary)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 12h12"/></svg></span></th><th aria-sort="ascending">Name &#9650;</th><th aria-sort="none">Status</th><th aria-sort="none">Stack</th><th aria-sort="none">Image</th><th>Update</th><th aria-sort="none" style="text-align:right">Size</th></tr></thead>
+<tbody>
+<tr aria-selected="true"><td><span role="checkbox" aria-label="Select api" aria-checked="true" tabindex="0" style="width:16px;height:16px;border:1px solid var(--input);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--primary-foreground);background:var(--primary);border-color:var(--primary)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg></span></td><td class="mono">api</td><td><span class="st running"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Running</span></td><td><span class="hint">media</span></td><td class="mono">nginx:1.27</td><td></td><td class="mono" style="text-align:right">120 MB</td></tr>
+<tr aria-selected="true"><td><span role="checkbox" aria-label="Select db" aria-checked="true" tabindex="0" style="width:16px;height:16px;border:1px solid var(--input);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--primary-foreground);background:var(--primary);border-color:var(--primary)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg></span></td><td class="mono">db</td><td><span class="st running"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Running</span></td><td><span class="hint">media</span></td><td class="mono">postgres:16</td><td><span class="st update" style="--c:var(--status-update)">Minor</span></td><td class="mono" style="text-align:right">2.1 GB</td></tr>
+<tr><td><span role="checkbox" aria-label="Select cache" aria-checked="false" tabindex="0" style="width:16px;height:16px;border:1px solid var(--input);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--primary-foreground)"></span></td><td class="mono">cache</td><td><span class="st running"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Running</span></td><td><span class="hint">&mdash;</span></td><td class="mono">redis:7</td><td></td><td class="mono" style="text-align:right">48 MB</td></tr>
+<tr><td><span role="checkbox" aria-label="Select worker" aria-checked="false" tabindex="0" style="width:16px;height:16px;border:1px solid var(--input);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--primary-foreground)"></span></td><td class="mono">worker</td><td><span class="st stopped"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6"/></svg>Exited</span></td><td><span class="hint">&mdash;</span></td><td class="mono">acme/worker:2</td><td></td><td class="mono" style="text-align:right">310 MB</td></tr>
+</tbody>
+</table>
+</div>
+
 <h2>App shell</h2>
 <div class="shell">
 <nav class="sb" aria-label="Sample sidebar">
@@ -235,7 +253,7 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 </nav>
 <div class="sbody">
 <div class="hdr">Overview <span>›</span> Hosts <span>›</span> Local <span>›</span> <b aria-current="page">Topology</b></div>
-<div class="hbar"><h3>Local</h3><span class="tab on">Topology</span></div>
+<div class="hbar"><h3>Local</h3><span class="tab on">Topology</span><span class="tab">Containers</span><span class="tab">Settings</span></div>
 <div class="empty"></div>
 </div>
 </div>

@@ -4,7 +4,6 @@ import {
   BackgroundVariant,
   Controls,
   MiniMap,
-  Panel,
   ReactFlow,
   useEdgesState,
   useNodesInitialized,
@@ -14,14 +13,12 @@ import {
   type Node,
   type NodeTypes,
 } from '@xyflow/react'
-import { Plus } from 'lucide-react'
 import '@xyflow/react/dist/style.css'
 
 import type { Container } from '../types/containers'
 import type { DeviceDiagram, FocusRequest } from '../types/diagram'
 import { groupDiagram, stackCanvasId } from '../types/diagram'
 import type { ContainerImageVersionCheck } from '../types/imageVersionChecks'
-import { Button } from './ui/button'
 import { ContainerNode, type ContainerNodeType } from './ContainerNode'
 import { StackNode, type StackNodeType } from './StackNode'
 
@@ -180,10 +177,8 @@ type ContainerDiagramProps = {
   versionChecks: readonly ContainerImageVersionCheck[]
   selectedContainerId: string | null
   selectedStackCanvasId: string | null
-  canCreateStack: boolean
   onContainerSelect: (containerId: string | null) => void
   onStackSelect: (stackCanvasId: string | null) => void
-  onCreateStack: () => void
   focusRequest?: FocusRequest
 }
 
@@ -192,10 +187,8 @@ export function ContainerDiagram({
   versionChecks,
   selectedContainerId,
   selectedStackCanvasId,
-  canCreateStack,
   onContainerSelect,
   onStackSelect,
-  onCreateStack,
   focusRequest,
 }: ContainerDiagramProps) {
   const checksByContainerId = useMemo(() => {
@@ -275,22 +268,6 @@ export function ContainerDiagram({
         size={1}
         color="var(--border)"
       />
-      {canCreateStack ? (
-        <Panel position="top-left">
-          <Button
-            type="button"
-            size="icon-sm"
-            variant="outline"
-            aria-label="Create stack"
-            onClick={(event) => {
-              event.stopPropagation()
-              onCreateStack()
-            }}
-          >
-            <Plus />
-          </Button>
-        </Panel>
-      ) : null}
       <FocusController focusRequest={focusRequest} />
       <Controls showInteractive={false} />
       <MiniMap

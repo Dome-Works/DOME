@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/App.tsx": {
-    "mtime": 1796898289.2017386,
-    "seen": 1796898312.842411,
-    "ast_hash": "1a7e025d8b7f76450cacb0dfc81cd4f4",
+    "mtime": 1796900127.8186743,
+    "seen": 1796900176.854293,
+    "ast_hash": "1304cf0fa868454e3aa1a2e98cf287c2",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/api/containers.ts": {
@@ -144,10 +144,10 @@
     "semantic_hash": "51f5cc09698a88577a616883cf21eaa1"
   },
   "src/Dome.Client/src/components/ComposeYamlEditor.tsx": {
-    "mtime": 1793011448.5904534,
-    "seen": 1795016719.304811,
-    "ast_hash": "2209de24e5d093d2633a9077f8e1412c",
-    "semantic_hash": "2209de24e5d093d2633a9077f8e1412c"
+    "mtime": 1796901156.7947493,
+    "seen": 1796901168.249595,
+    "ast_hash": "795b2fb16da23fa4722a77e203425d8b",
+    "semantic_hash": ""
   },
   "src/Dome.Client/src/components/ContainerDetailPane.tsx": {
     "mtime": 1796898426.2128434,
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/ContainerDiagram.tsx": {
-    "mtime": 1796898385.4222853,
-    "seen": 1796898419.6607099,
-    "ast_hash": "f17052410dab29129962eb179b11baa0",
+    "mtime": 1796901470.7109568,
+    "seen": 1796901491.191711,
+    "ast_hash": "4f3af780e9847ecfd171a05c23772716",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/ContainerNode.tsx": {
@@ -282,10 +282,10 @@
     "semantic_hash": "8239c6528de9835f277b4881a4dde06e"
   },
   "src/Dome.Client/src/components/ui/table.tsx": {
-    "mtime": 1793011448.6012564,
-    "seen": 1795016719.3048398,
-    "ast_hash": "5af6efe80913e67455e53ad2fecf7ca2",
-    "semantic_hash": "5af6efe80913e67455e53ad2fecf7ca2"
+    "mtime": 1796900537.2947142,
+    "seen": 1796900620.4800131,
+    "ast_hash": "5f8939f7a0ce1422091865b5aac3c169",
+    "semantic_hash": ""
   },
   "src/Dome.Client/src/components/ui/tooltip.tsx": {
     "mtime": 1793011448.601939,
@@ -306,10 +306,10 @@
     "semantic_hash": "a5a237a179a02e60216dffb2f8d411ac"
   },
   "src/Dome.Client/src/lib/monaco.ts": {
-    "mtime": 1793011448.6034634,
-    "seen": 1795016719.304843,
-    "ast_hash": "e67c2d1ea6e2886421e67253209b1b53",
-    "semantic_hash": "e67c2d1ea6e2886421e67253209b1b53"
+    "mtime": 1796901156.7840633,
+    "seen": 1796901168.249653,
+    "ast_hash": "485f38b82f5ef32813e10b487311e22b",
+    "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/stackProjectName.ts": {
     "mtime": 1793011448.6037693,
@@ -1800,10 +1800,10 @@
     "semantic_hash": "cb56bf002d36bb860c3d320a23bd871a"
   },
   "src/Dome.Client/src/components/ui/checkbox.tsx": {
-    "mtime": 1793179757.450925,
-    "seen": 1795016719.3048298,
-    "ast_hash": "54ae5e3ae9f8c036226e2d9daa0ed28a",
-    "semantic_hash": "54ae5e3ae9f8c036226e2d9daa0ed28a"
+    "mtime": 1796900601.4509373,
+    "seen": 1796900620.4800022,
+    "ast_hash": "815f1c86629c88e95a0874874719c2d1",
+    "semantic_hash": ""
   },
   "src/Dome.Server/Dome.Api/Endpoints/Devices/DeleteDeviceContainerEndpoint.cs": {
     "mtime": 1795014108.3185904,
@@ -2316,15 +2316,15 @@
     "semantic_hash": ""
   },
   "design-system/dome/MASTER.md": {
-    "mtime": 1796899643.3613744,
-    "seen": 1796899647.824129,
-    "ast_hash": "1e3d7d589b0d372c3aef4132f32bf6e5",
+    "mtime": 1796900537.2966204,
+    "seen": 1796900620.480355,
+    "ast_hash": "e8853e42f40d1017b6bf5e4e3bfd09ce",
     "semantic_hash": ""
   },
   "design-system/dome/preview.html": {
-    "mtime": 1796898540.3536935,
-    "seen": 1796899317.2844548,
-    "ast_hash": "366edb3f386a09b9a240c8e7a1fb4f0d",
+    "mtime": 1796900537.2978706,
+    "seen": 1796900620.4803588,
+    "ast_hash": "1aa3283dc3a47b8506b71296adb2ed42",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/api/queryClient.ts": {
@@ -2364,21 +2364,21 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/api/mutations.ts": {
-    "mtime": 1796898722.018012,
-    "seen": 1796899317.2840629,
-    "ast_hash": "14f366d72f050822892b7e3c4bc65767",
+    "mtime": 1796900537.2951655,
+    "seen": 1796900620.479965,
+    "ast_hash": "fb1beee3f5056178dcae9b8c6ed51091",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/breadcrumbs.check.ts": {
-    "mtime": 1796895460.5289247,
-    "seen": 1796895481.205205,
-    "ast_hash": "a60138239ed24725770b67eeda96b513",
+    "mtime": 1796900127.817949,
+    "seen": 1796900176.854357,
+    "ast_hash": "7a73c6b865598fec8b4b916a009715aa",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/breadcrumbs.ts": {
-    "mtime": 1796895460.5286763,
-    "seen": 1796895481.205205,
-    "ast_hash": "df53f427e40d320ffce5d9e3c7966d45",
+    "mtime": 1796900127.8171668,
+    "seen": 1796900176.854358,
+    "ast_hash": "33aaad57c138e77c6faee0a89f66c01b",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/hostStatus.check.ts": {
@@ -2400,9 +2400,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/pages/HostLayout.tsx": {
-    "mtime": 1796895659.650385,
-    "seen": 1796895720.1272068,
-    "ast_hash": "11e6146f34cd887babfdd8cabbfcaf54",
+    "mtime": 1796900127.8191552,
+    "seen": 1796900176.854375,
+    "ast_hash": "63bfc81a0565d48acc18c7bbc4896a5a",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/pages/NotFoundPage.tsx": {
@@ -2502,9 +2502,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/pages/HostTopologyPage.tsx": {
-    "mtime": 1796899277.312051,
-    "seen": 1796899317.28413,
-    "ast_hash": "b6406fc0eb18adac983366521a232bc2",
+    "mtime": 1796901470.711601,
+    "seen": 1796901491.191772,
+    "ast_hash": "78bac00a3133b7e35dc3361a500848af",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/DetailPaneMotion.tsx": {
@@ -2514,9 +2514,39 @@
     "semantic_hash": ""
   },
   "design-system/dome/pages/topology.md": {
-    "mtime": 1796899643.362173,
-    "seen": 1796899647.824131,
-    "ast_hash": "c5f08410557a419aa3f3dae205234aa8",
+    "mtime": 1796901486.9848146,
+    "seen": 1796901491.192093,
+    "ast_hash": "898c39745e6d284618b9fed4084bc35c",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/components/hosts/HostDetailPanel.tsx": {
+    "mtime": 1796900038.9645889,
+    "seen": 1796900071.136852,
+    "ast_hash": "01511e8a1a528f41424b78f334a7d4de",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/lib/containerTable.check.ts": {
+    "mtime": 1796900537.2942913,
+    "seen": 1796900620.480022,
+    "ast_hash": "62b3f40dd94af9cf460f009642a0bae1",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/lib/containerTable.ts": {
+    "mtime": 1796900537.2936246,
+    "seen": 1796900620.4800231,
+    "ast_hash": "03d1f65873e821a2d92bbab0b2caf5e0",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/pages/HostContainersPage.tsx": {
+    "mtime": 1796900543.0800512,
+    "seen": 1796900620.480033,
+    "ast_hash": "290edde137dfbefb9b639118dedc3809",
+    "semantic_hash": ""
+  },
+  "design-system/dome/pages/containers.md": {
+    "mtime": 1796900537.2972493,
+    "seen": 1796900620.480356,
+    "ast_hash": "30fc51f493065ebe7d73c90b4df22ec8",
     "semantic_hash": ""
   }
 }

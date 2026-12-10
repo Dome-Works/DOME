@@ -1,14 +1,17 @@
-import { Link, NavLink, Outlet, useOutletContext, useParams } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useOutletContext, useParams } from 'react-router'
 
 import { useDevices } from '@/api/queries'
+import { HostDetailPanel } from '@/components/hosts/HostDetailPanel'
 import { Button } from '@/components/ui/button'
+import type { HostsOutletContext } from '@/hooks/useDeviceDiagrams'
 import { HOST_TABS } from '@/lib/breadcrumbs'
 import { cn } from '@/lib/utils'
 
 export function HostLayout() {
   const { host = '' } = useParams()
   const devices = useDevices()
-  const outletContext = useOutletContext()
+  const { search } = useLocation()
+  const outletContext = useOutletContext<HostsOutletContext>()
   const isUnknownHost =
     devices.isSuccess &&
     !devices.isFetching &&
@@ -23,7 +26,10 @@ export function HostLayout() {
             {HOST_TABS.map((tab) => (
               <NavLink
                 key={tab.path}
-                to={tab.path}
+                to={{
+                  pathname: tab.path,
+                  search: tab.path === 'settings' ? '' : search,
+                }}
                 className={({ isActive }) =>
                   cn(
                     'relative flex h-full items-center px-2 text-sm font-medium transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary after:opacity-0 focus-visible:outline-1 focus-visible:outline-ring',
@@ -54,6 +60,11 @@ export function HostLayout() {
           <Outlet context={outletContext} />
         </div>
       )}
+      <HostDetailPanel
+        host={host}
+        devicesState={outletContext.devicesState}
+        panelSlot={outletContext.panelSlot}
+      />
     </div>
   )
 }

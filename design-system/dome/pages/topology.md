@@ -15,7 +15,7 @@ Overrides `MASTER.md` where stated. Source: `HostTopologyPage.tsx`, `ContainerDi
 - Nodes are flat: `rounded-lg border bg-card text-card-foreground`, no shadow. Hover: `hover:border-input`.
 - Selection (container or stack): `border-primary ring-2 ring-ring`. Always blue, never green.
 - Edges: `1.5px` stroke `var(--border)`; `var(--primary)` when the edge touches the selected node.
-- Clicking the empty pane clears the selection. A "Create stack" icon button (`Plus`, `size="icon-sm"`, outline, `aria-label`) sits top-left when stacks can be created.
+- Clicking the empty pane clears the selection. The canvas has no buttons of its own. "Create stack" is the primary (default variant, `size="sm"`, `Plus` icon + text) button in the toolbar, right of "Refresh containers", shown when stacks can be created.
 - Controls (no interactive toggle) and MiniMap use tokens through `--xy-*` variables: card background, `--border` borders, muted icons, accent on hover. MiniMap nodes: selected `var(--primary)`, stack `var(--muted-foreground)`, container `var(--input)`; mask is `--canvas` at 70%. The MiniMap is pannable and zoomable.
 
 ### Container node

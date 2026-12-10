@@ -195,7 +195,7 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 
 - Dense rows: `h-8` or `h-9`, `px-3`, `text-sm`
 - Sticky header: `sticky top-0 bg-card border-b`, `text-muted-foreground`
-- Row: `border-b hover:bg-accent transition-colors duration-150`
+- Row: `border-b hover:bg-muted/50 transition-colors duration-150`
 - Numeric, ID and log columns use `font-mono`
 
 ### Data table with row actions (Hosts list)
@@ -204,6 +204,14 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 - Status cell: icon + label in the status colour; a problem state wraps the label in a `Tooltip` (trigger is a focusable `button`) with the explanation. Name is a link (`font-medium hover:underline`); address and version are `font-mono text-xs`
 - Last column (`w-12`, `sr-only` header "Actions"): icon `Button variant="ghost" size="icon"` with `aria-label="Actions for <name>"` opening a `DropdownMenu` (`align="end"`). Navigation items first, then edit actions, the destructive item last with `variant="destructive"` (destructive colour)
 - States: `Skeleton` rows while loading; error line `text-destructive` with an outline Retry button; empty state is a `rounded-lg border border-dashed p-10 text-center` block with an icon, heading and the primary action
+
+### Data table selection, filter chips and bulk bar (Containers)
+
+- Selected row: `data-state="selected"` on `TableRow` gives `bg-primary/20`, `bg-primary/25` on hover (blue, never green); other rows hover with the shared `hover:bg-muted/50`. Rows that open a detail panel use `tabIndex={0}`, `aria-selected`, `cursor-pointer`, and Enter/Space to select; clicking the selected row again does nothing (close via the panel X)
+- Sortable headers: a `button` inside the `th`, which carries `aria-sort` (`ascending`/`descending`/`none`); the active header is `text-primary` with an `ArrowUp`/`ArrowDown` icon; name is the tiebreaker
+- Filter chips: small `Button`s in a `fieldset` with `aria-label`, `aria-pressed` on each. Active is `variant="default"` (blue), others `outline`. Each chip ends with a `font-mono tabular-nums` count
+- Row checkbox: shadcn `Checkbox`, `aria-label="Select <name>"`, stops click/keydown propagation so it never selects the row. Header checkbox selects the visible rows and shows `indeterminate` when only some are checked
+- Bulk bar: appears in the toolbar (right side, before Refresh) when at least one row is checked: `N selected` (`aria-live="polite"`, count in `font-mono tabular-nums`), outline `Start` and `Stop` buttons with `Play`/`Square` icons, ghost `Clear`. Buttons are `disabled` when no checked row applies; while a run is active the running button shows a `motion-safe:animate-spin` `RefreshCw` and all bulk buttons and checkboxes are `disabled`. Actions run sequentially and end in one summary toast
 
 ### Dialog form
 
@@ -224,9 +232,9 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 - Hosts has one sub-item per host linking to `/hosts/:host/topology`, active when the path starts with `/hosts/:host`. Each shows a status icon plus an `sr-only` label: Online `CircleCheck` `text-status-running`, Offline `CircleX` `text-status-error`, key problems (needs pairing, unauthorized, certificate changed) `KeyRound` `text-status-paused`
 - Sub-items load as skeleton rows; on error show muted "Hosts unavailable"; sub-items are hidden when the sidebar is collapsed
 - Header: `h-14 border-b bg-sidebar`, sidebar trigger, then a breadcrumb: Overview › Hosts › host › Tab (or Settings, Not found). The last crumb is the page (`aria-current`), not a link
-- Host page header: `h-11 border-b` bar on `bg-background` with the host name (`font-heading text-sm font-semibold`) and a line tab bar. Tabs are `text-sm font-medium`, muted until hover; the active tab is `text-primary` with a 2px `bg-primary` underline. Tabs are Topology (index) and Settings (`/hosts/:host/settings`)
+- Host page header: `h-11 border-b` bar on `bg-background` with the host name (`font-heading text-sm font-semibold`) and a line tab bar. Tabs are `text-sm font-medium`, muted until hover; the active tab is `text-primary` with a 2px `bg-primary` underline. Tabs are Topology (index), Containers (`/hosts/:host/containers`) and Settings (`/hosts/:host/settings`). The Topology and Containers tab links keep the current `?container=`/`?stack=` search; the Settings link drops it
 - Settings page pattern (e.g. `/hosts/:host/settings`): content column scrolls with `p-6`; inside it `mx-auto flex max-w-2xl flex-col gap-6` stacks `Card`s (General, Connection, Danger zone), each with a `font-heading` `CardTitle`. Forms use Label + Input with inline errors; Save is `disabled` until a value changed and while pending. The Danger zone card is `rounded-xl border border-destructive/50` with a `text-destructive` title and a short consequence description beside a destructive `Button`; the action opens a confirm dialog
-- Services panel: belongs to the whole Hosts section (`/hosts` and every host tab). It is a resizable `bg-sidebar` panel that runs full height beside the content column; the host bar, tabs and toolbar span only the content column. With no `?stack=`/`?container=` selection it shows the service selector (all hosts › stacks › containers; clicking opens that host's topology with the selection). With a selection on Topology it shows the stack or container detail pane; closing the pane clears the selection and brings the selector back
+- Services panel: belongs to the whole Hosts section (`/hosts` and every host tab). It is a resizable `bg-sidebar` panel that runs full height beside the content column; the host bar, tabs and toolbar span only the content column. With no `?stack=`/`?container=` selection it shows the service selector (all hosts › stacks › containers; clicking opens that host's topology with the selection). With a selection on any host tab it shows the stack or container detail pane; closing the pane clears the selection and brings the selector back. The detail panel belongs to the host: `HostLayout` renders it once (`HostDetailPanel`, portalled into the panel), so Topology and Containers share the same pane and actions; tab pages only set the selection
 - URLs: `/hosts/:host/<tab>`; host names are URL-encoded; selection lives in `?stack=<id>` or `?container=<id>` (one at a time, `replace` navigation). `/diagrams` and `/sockets` redirect to `/hosts`
 - Unknown host: inline "Host not found" with a link back to `/hosts`. Unknown route: Not found page with a link to Overview
 - UI copy says "host"; the API says socket/device

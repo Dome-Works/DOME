@@ -19,8 +19,13 @@ assertEqual(labels('/hosts/nas/topology'), [
   'Topology',
 ])
 assertEqual(labels('/hosts/my%20nas'), ['Overview', 'Hosts', 'my nas'])
+assertEqual(labels('/hosts/a/containers'), [
+  'Overview',
+  'Hosts',
+  'a',
+  'Containers',
+])
 assertEqual(labels('/hosts/a/stacks'), ['Overview', 'Not found'])
-assertEqual(labels('/hosts/a/containers'), ['Overview', 'Not found'])
 assertEqual(labels('/hosts/a/settings'), [
   'Overview',
   'Hosts',
