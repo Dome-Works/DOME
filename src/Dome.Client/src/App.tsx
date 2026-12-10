@@ -1,10 +1,13 @@
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Toaster } from '@/components/ui/sonner'
 import { DiagramsPage } from '@/pages/DiagramsPage'
 import { HomePage } from '@/pages/HomePage'
+import { HostLayout } from '@/pages/HostLayout'
+import { HostsLayout } from '@/pages/HostsLayout'
 import { LoginPage } from '@/pages/LoginPage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
 import { OnboardingPage } from '@/pages/OnboardingPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { SocketsPage } from '@/pages/SocketsPage'
@@ -17,9 +20,17 @@ export default function App() {
         <Route path="login" element={<LoginPage />} />
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
-          <Route path="diagrams" element={<DiagramsPage />} />
-          <Route path="sockets" element={<SocketsPage />} />
+          <Route path="hosts" element={<HostsLayout />}>
+            <Route index element={<SocketsPage />} />
+            <Route path=":host" element={<HostLayout />}>
+              <Route index element={<Navigate to="topology" replace />} />
+              <Route path="topology" element={<DiagramsPage />} />
+            </Route>
+          </Route>
           <Route path="settings" element={<SettingsPage />} />
+          <Route path="diagrams" element={<Navigate to="/hosts" replace />} />
+          <Route path="sockets" element={<Navigate to="/hosts" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
       <Toaster theme="dark" />

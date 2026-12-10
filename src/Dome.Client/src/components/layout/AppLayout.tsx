@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Outlet, useNavigate } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
 
-import { fetchAuthStatus } from '@/api/auth'
+import { queryKeys } from '@/api/queryKeys'
+import { useAuthStatus } from '@/api/queries'
 
 import { AppHeader } from '@/components/layout/AppHeader'
 import { AppSidebar } from '@/components/layout/AppSidebar'
@@ -9,34 +11,28 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 
 export function AppLayout() {
   const navigate = useNavigate()
-  const [authenticated, setAuthenticated] = useState(false)
+  const queryClient = useQueryClient()
+  const { data: status, isError } = useAuthStatus()
+  const failed = isError && !status
+
+  const destination = failed
+    ? '/login'
+    : !status
+      ? null
+      : status.setupRequired ||
+          (status.authenticated && !status.onboardingCompleted)
+        ? '/onboarding'
+        : !status.authenticated
+          ? '/login'
+          : null
 
   useEffect(() => {
-    const controller = new AbortController()
-    fetchAuthStatus(controller.signal)
-      .then((status) => {
-        if (
-          status.setupRequired ||
-          (status.authenticated && !status.onboardingCompleted)
-        ) {
-          void navigate('/onboarding', { replace: true })
-          return
-        }
-        if (!status.authenticated) {
-          void navigate('/login', { replace: true })
-          return
-        }
-        setAuthenticated(true)
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          void navigate('/login', { replace: true })
-        }
-      })
-    return () => controller.abort()
-  }, [navigate])
+    if (!destination) return
+    queryClient.removeQueries({ queryKey: queryKeys.auth })
+    void navigate(destination, { replace: true })
+  }, [destination, navigate, queryClient])
 
-  if (!authenticated) return null
+  if (!status || destination) return null
 
   return (
     <SidebarProvider className='h-full min-h-0'>

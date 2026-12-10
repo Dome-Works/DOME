@@ -173,6 +173,19 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 - Active item: `bg-sidebar-primary/15 text-sidebar-primary font-medium` (blue, 5.9:1 contrast); hover stays `bg-sidebar-accent`; collapsed icon-only active item uses the same treatment
 - Items `h-8 px-2 rounded-lg`, icon plus label; icon-only collapsed state needs a tooltip and `aria-label`
 
+### Navigation & shell
+
+- App shell: sidebar and header share the `bg-sidebar` frame; the content column is `bg-background`
+- Sidebar: brand block (DOME / Homelab console, links to `/`); group "Navigate" with Overview (`/`) and Hosts (`/hosts`); footer Settings (`/settings`)
+- Hosts has one sub-item per host linking to `/hosts/:host/topology`, active when the path starts with `/hosts/:host`. Each shows a status icon plus an `sr-only` label: Online `CircleCheck` `text-status-running`, Offline `CircleX` `text-status-error`, key problems (needs pairing, unauthorized, certificate changed) `KeyRound` `text-status-paused`
+- Sub-items load as skeleton rows; on error show muted "Hosts unavailable"; sub-items are hidden when the sidebar is collapsed
+- Header: `h-14 border-b bg-sidebar`, sidebar trigger, then a breadcrumb: Overview › Hosts › host › Tab (or Settings, Not found). The last crumb is the page (`aria-current`), not a link
+- Host page header: `h-11 border-b` bar on `bg-background` with the host name (`font-heading text-sm font-semibold`) and a line tab bar. Tabs are `text-sm font-medium`, muted until hover; the active tab is `text-primary` with a 2px `bg-primary` underline. Only Topology exists today
+- Services panel: belongs to the whole Hosts section (`/hosts` and every host tab). It is a resizable `bg-sidebar` panel that runs full height beside the content column; the host bar, tabs and toolbar span only the content column. With no `?stack=`/`?container=` selection it shows the service selector (all hosts › stacks › containers; clicking opens that host's topology with the selection). With a selection on Topology it shows the stack or container detail pane; closing the pane clears the selection and brings the selector back
+- URLs: `/hosts/:host/<tab>`; host names are URL-encoded; selection lives in `?stack=<id>` or `?container=<id>` (one at a time, `replace` navigation). `/diagrams` and `/sockets` redirect to `/hosts`
+- Unknown host: inline "Host not found" with a link back to `/hosts`. Unknown route: Not found page with a link to Overview
+- UI copy says "host"; the API says socket/device
+
 ---
 
 ## Style Guidelines

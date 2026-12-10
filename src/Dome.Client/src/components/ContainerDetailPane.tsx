@@ -112,7 +112,7 @@ export function ContainerDetailPane({
 
   return (
     <TooltipProvider>
-      <aside className="container-detail-pane">
+      <section className="container-detail-pane" aria-label="Container details">
         <Card className="container-detail-card">
           <CardHeader className="container-detail-header">
             <div className="container-detail-header-row">
@@ -260,7 +260,7 @@ export function ContainerDetailPane({
             )}
           </CardContent>
         </Card>
-      </aside>
+      </section>
     </TooltipProvider>
   )
 }

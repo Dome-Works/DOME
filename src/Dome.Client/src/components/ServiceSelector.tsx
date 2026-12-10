@@ -148,7 +148,7 @@ export function ServiceSelector(props: Readonly<ServiceSelectorProps>) {
   }
 
   return (
-    <aside className="service-selector">
+    <section className="service-selector" aria-label="Services">
       <h2 className="service-selector-title">Services</h2>
       <nav aria-label="Services">
         <ul className="service-selector-list">
@@ -182,6 +182,6 @@ export function ServiceSelector(props: Readonly<ServiceSelectorProps>) {
           })}
         </ul>
       </nav>
-    </aside>
+    </section>
   )
 }

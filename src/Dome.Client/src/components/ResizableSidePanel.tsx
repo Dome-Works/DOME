@@ -7,7 +7,10 @@ const MAX_WIDTH = 640
 const MIN_MAIN_WIDTH = 320
 const KEY_STEP = 16
 
-export function ResizableSidePanel({ children }: Readonly<{ children: ReactNode }>) {
+export function ResizableSidePanel({
+  label,
+  children,
+}: Readonly<{ label: string; children: ReactNode }>) {
   const rootRef = useRef<HTMLElement>(null)
   const dragRef = useRef<{ startX: number; startWidth: number } | null>(null)
   const [width, setWidth] = useState(DEFAULT_WIDTH)
@@ -75,6 +78,7 @@ export function ResizableSidePanel({ children }: Readonly<{ children: ReactNode 
   return (
     <aside
       ref={rootRef}
+      aria-label={label}
       className={dragging ? 'resizable-side-panel resizable-side-panel-dragging' : 'resizable-side-panel'}
     >
       <div

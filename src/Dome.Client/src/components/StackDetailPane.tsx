@@ -120,7 +120,7 @@ export function StackDetailPane({
 
   return (
     <TooltipProvider>
-      <aside className="container-detail-pane">
+      <section className="container-detail-pane" aria-label="Stack details">
         <Card className="container-detail-card">
           <CardHeader className="container-detail-header">
             <div className="container-detail-header-row">
@@ -240,7 +240,7 @@ export function StackDetailPane({
             ) : null}
           </CardContent>
         </Card>
-      </aside>
+      </section>
       {loadState.status === 'ready' ? (
         <ComposeEditorDialog
           open={isEditorOpen}
