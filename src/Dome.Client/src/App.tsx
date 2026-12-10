@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Toaster } from '@/components/ui/sonner'
 import { HostContainersPage } from '@/pages/HostContainersPage'
+import { HostStacksPage } from '@/pages/HostStacksPage'
 import { HostTopologyPage } from '@/pages/HostTopologyPage'
 import { OverviewPage } from '@/pages/OverviewPage'
 import { HostLayout } from '@/pages/HostLayout'
@@ -28,6 +29,7 @@ export default function App() {
               <Route index element={<Navigate to="topology" replace />} />
               <Route path="topology" element={<HostTopologyPage />} />
               <Route path="containers" element={<HostContainersPage />} />
+              <Route path="stacks" element={<HostStacksPage />} />
               <Route path="settings" element={<HostSettingsPage />} />
             </Route>
           </Route>

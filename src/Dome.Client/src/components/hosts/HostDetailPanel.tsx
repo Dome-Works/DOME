@@ -156,8 +156,20 @@ export function HostDetailPanel({ host, devicesState, panelSlot }: HostDetailPan
         key={stackCanvasId(selectedStack)}
         deviceName={host}
         stack={selectedStack}
+        containers={diagram.containers.filter(
+          (container) => container.stack === selectedStack.projectName,
+        )}
         onClose={() => selectStack(null)}
+        onSelectContainer={selectContainer}
         isActionPending={isActionPending || diagramQuery.isFetching}
+        isDeploying={
+          deployStackMutation.isPending &&
+          deployStackMutation.variables?.stackId === selectedStack.id
+        }
+        isDeleting={
+          deleteStackMutation.isPending &&
+          deleteStackMutation.variables?.stack.projectName === selectedStack.projectName
+        }
         onDeploy={() => {
           if (selectedStack.id) {
             void deployStack(selectedStack.id, selectedStack.projectName)

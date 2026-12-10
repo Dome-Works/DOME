@@ -25,7 +25,8 @@ assertEqual(labels('/hosts/a/containers'), [
   'a',
   'Containers',
 ])
-assertEqual(labels('/hosts/a/stacks'), ['Overview', 'Not found'])
+assertEqual(labels('/hosts/a/stacks'), ['Overview', 'Hosts', 'a', 'Stacks'])
+assertEqual(labels('/hosts/a/nope'), ['Overview', 'Not found'])
 assertEqual(labels('/hosts/a/settings'), [
   'Overview',
   'Hosts',

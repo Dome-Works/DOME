@@ -187,6 +187,7 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 ### Badges and Status
 
 - Base: `h-5 px-2 rounded-md text-xs font-medium`
+- Kind badge (stacks): Managed is `variant="outline"`, Read-only is `variant="secondary"`. The filled primary badge is reserved for selection or a primary state, never for kind
 - Status badge: status token as text and tinted background, e.g. `text-status-running bg-status-running/15`
 - Status is always an icon or text label plus colour, never colour alone
 - `Badge variant="update"` (`border-status-update/30 bg-status-update/10 text-foreground`) marks "Update available" (host socket version, pending image updates)
@@ -216,8 +217,33 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 ### Dialog form
 
 - `DialogContent` > `DialogHeader` (title, description) > `form` with `grid gap-4`; each field is `grid gap-2` with a `Label` and `Input` (`aria-invalid` on error); help links sit under the field as a text button
-- Field errors render inline under the field as `p role="alert" text-sm text-destructive`; a request error shows the same way above the footer
+- Field errors render inline under the field as `p role="alert" text-sm text-destructive` (field gets `aria-invalid` and `aria-describedby`); validate on change after the first submit. A request error shows the same way above the footer and is not a toast, because the dialog stays open; results of actions run from the panel still use toasts
+- Wide editor dialogs (compose) use `max-w-3xl`. Editors have an unsaved-changes guard: closing by X, overlay, Escape or Cancel with changes opens a stacked confirm `Dialog` "Discard changes?" with Keep editing / Discard; closing is ignored while a save runs. The draft is seeded only when the dialog opens, so a refetch never overwrites typing
 - Pending: submit and cancel are `disabled`, the submit label changes (e.g. "Saving..."); success closes the dialog and shows a `sonner` toast. Destructive confirms (Delete host) name the host in the description and use the destructive button, no typed confirmation
+
+### Code editor (Monaco)
+
+- `ComposeYamlEditor` wraps Monaco in `overflow-hidden rounded-lg border` so it reads as an input well inside the dialog. Monaco is bundled locally (`lib/monaco.ts`), never from a CDN
+- Font `--font-mono` (JetBrains Mono), 13px size, 20px line height, 8px vertical padding, no minimap, no ligatures, 10px scrollbars, `renderLineHighlight: 'line'`
+- Theme `dome-dark` (`ensureDomeMonacoTheme()`, defined once in `beforeMount`): base `vs-dark`; colours are read from the CSS custom properties at runtime, never hard-coded
+
+| Editor part | Token |
+|-------------|-------|
+| Background | `--background` |
+| Foreground, active line number | `--foreground` |
+| Line numbers | `--muted-foreground` |
+| Current line highlight | `--muted` at 40% |
+| Selection (inactive) | `--primary` at 33% (20%) |
+| Cursor | `--primary` |
+| Indent guides (active) | `--border` (`--input`) |
+| Widgets, suggest, hover | `--popover` bg, `--border` border, `--popover-foreground` text, selected row `--muted` |
+| Scrollbar slider | `--input` at 20% / 40% / 60% |
+| YAML keys | `--primary` |
+| Strings | `--foreground` |
+| Comments | `--muted-foreground`, italic |
+| Numbers, booleans | `--chart-3` |
+
+Green stays reserved for status, so strings are not green.
 
 ### Sidebar
 
@@ -232,9 +258,9 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 - Hosts has one sub-item per host linking to `/hosts/:host/topology`, active when the path starts with `/hosts/:host`. Each shows a status icon plus an `sr-only` label: Online `CircleCheck` `text-status-running`, Offline `CircleX` `text-status-error`, key problems (needs pairing, unauthorized, certificate changed) `KeyRound` `text-status-paused`
 - Sub-items load as skeleton rows; on error show muted "Hosts unavailable"; sub-items are hidden when the sidebar is collapsed
 - Header: `h-14 border-b bg-sidebar`, sidebar trigger, then a breadcrumb: Overview › Hosts › host › Tab (or Settings, Not found). The last crumb is the page (`aria-current`), not a link
-- Host page header: `h-11 border-b` bar on `bg-background` with the host name (`font-heading text-sm font-semibold`) and a line tab bar. Tabs are `text-sm font-medium`, muted until hover; the active tab is `text-primary` with a 2px `bg-primary` underline. Tabs are Topology (index), Containers (`/hosts/:host/containers`) and Settings (`/hosts/:host/settings`). The Topology and Containers tab links keep the current `?container=`/`?stack=` search; the Settings link drops it
+- Host page header: `h-11 border-b` bar on `bg-background` with the host name (`font-heading text-sm font-semibold`) and a line tab bar. Tabs are `text-sm font-medium`, muted until hover; the active tab is `text-primary` with a 2px `bg-primary` underline. Tabs are Topology (index), Containers (`/hosts/:host/containers`), Stacks (`/hosts/:host/stacks`) and Settings (`/hosts/:host/settings`). The Topology, Containers and Stacks tab links keep the current `?container=`/`?stack=` search; the Settings link drops it
 - Settings page pattern (e.g. `/hosts/:host/settings`): content column scrolls with `p-6`; inside it `mx-auto flex max-w-2xl flex-col gap-6` stacks `Card`s (General, Connection, Danger zone), each with a `font-heading` `CardTitle`. Forms use Label + Input with inline errors; Save is `disabled` until a value changed and while pending. The Danger zone card is `rounded-xl border border-destructive/50` with a `text-destructive` title and a short consequence description beside a destructive `Button`; the action opens a confirm dialog
-- Services panel: belongs to the whole Hosts section (`/hosts` and every host tab). It is a resizable `bg-sidebar` panel that runs full height beside the content column; the host bar, tabs and toolbar span only the content column. With no `?stack=`/`?container=` selection it shows the service selector (all hosts › stacks › containers; clicking opens that host's topology with the selection). With a selection on any host tab it shows the stack or container detail pane; closing the pane clears the selection and brings the selector back. The detail panel belongs to the host: `HostLayout` renders it once (`HostDetailPanel`, portalled into the panel), so Topology and Containers share the same pane and actions; tab pages only set the selection
+- Services panel: belongs to the whole Hosts section (`/hosts` and every host tab). It is a resizable `bg-sidebar` panel that runs full height beside the content column; the host bar, tabs and toolbar span only the content column. With no `?stack=`/`?container=` selection it shows the service selector (all hosts › stacks › containers; clicking opens that host's topology with the selection). With a selection on any host tab it shows the stack or container detail pane; closing the pane clears the selection and brings the selector back. The detail panel belongs to the host: `HostLayout` renders it once (`HostDetailPanel`, portalled into the panel), so Topology, Containers and Stacks share the same pane and actions; tab pages only set the selection
 - URLs: `/hosts/:host/<tab>`; host names are URL-encoded; selection lives in `?stack=<id>` or `?container=<id>` (one at a time, `replace` navigation). `/diagrams` and `/sockets` redirect to `/hosts`
 - Unknown host: inline "Host not found" with a link back to `/hosts`. Unknown route: Not found page with a link to Overview
 - UI copy says "host"; the API says socket/device

@@ -1,9 +1,6 @@
-import { useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router'
 import { Plus, RefreshCw } from 'lucide-react'
-import { toast } from 'sonner'
 
-import { useCreateStack } from '@/api/mutations'
 import { useDeviceDiagram, useImageVersionChecks } from '@/api/queries'
 import { ContainerDiagram } from '@/components/ContainerDiagram'
 import { CreateStackDialog } from '@/components/CreateStackDialog'
@@ -12,11 +9,8 @@ import {
   toDiagramState,
   type HostsOutletContext,
 } from '@/hooks/useDeviceDiagrams'
+import { useCreateStackFlow } from '@/hooks/useCreateStackFlow'
 import { useHostSelection } from '@/hooks/useHostSelection'
-import { stackCanvasId } from '@/types/diagram'
-
-const errorMessage = (error: unknown, fallback: string) =>
-  error instanceof Error ? error.message : fallback
 
 export function HostTopologyPage() {
   const { host } = useParams()
@@ -29,7 +23,6 @@ export function HostTopologyPage() {
     selectStack: setSelectedStackCanvasId,
     selectContainer: setSelectedContainerId,
   } = useHostSelection()
-  const [isCreateOpen, setIsCreateOpen] = useState(false)
 
   const knownDeviceName =
     devicesState.status === 'ready' &&
@@ -45,7 +38,7 @@ export function HostTopologyPage() {
   const refresh = () =>
     void Promise.all([diagramQuery.refetch(), checksQuery.refetch()])
 
-  const createStackMutation = useCreateStack()
+  const createFlow = useCreateStackFlow(activeDeviceName)
 
   const statusBanner = (() => {
     if (devicesState.status === 'loading') {
@@ -107,30 +100,6 @@ export function HostTopologyPage() {
   const canRefresh = knownDeviceName !== null
   const canCreateStack = knownDeviceName !== null
 
-  const createStack = async (projectName: string) => {
-    if (!activeDeviceName) {
-      return
-    }
-
-    try {
-      const created = await createStackMutation.mutateAsync({
-        deviceName: activeDeviceName,
-        projectName,
-      })
-      setIsCreateOpen(false)
-      toast.success(`Created ${created.projectName}.`)
-      setSelectedStackCanvasId(
-        stackCanvasId({
-          id: created.id,
-          projectName: created.projectName,
-          kind: 'managed',
-        }),
-      )
-    } catch (error) {
-      toast.error(errorMessage(error, 'Unable to create stack.'))
-    }
-  }
-
   return (
     <div className="app-page">
       <div className="flex shrink-0 items-center justify-end gap-2 border-b px-4 py-2">
@@ -153,7 +122,7 @@ export function HostTopologyPage() {
           Refresh containers
         </Button>
         {canCreateStack ? (
-          <Button type="button" size="sm" onClick={() => setIsCreateOpen(true)}>
+          <Button type="button" size="sm" onClick={() => createFlow.setIsOpen(true)}>
             <Plus aria-hidden="true" />
             Create stack
           </Button>
@@ -193,10 +162,11 @@ export function HostTopologyPage() {
       </section>
 
       <CreateStackDialog
-        open={isCreateOpen}
-        isSaving={createStackMutation.isPending}
-        onOpenChange={setIsCreateOpen}
-        onCreate={createStack}
+        open={createFlow.isOpen}
+        isSaving={createFlow.isSaving}
+        error={createFlow.error}
+        onOpenChange={createFlow.setIsOpen}
+        onCreate={createFlow.create}
       />
     </div>
   )
