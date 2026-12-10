@@ -1,6 +1,7 @@
 import { LayoutDashboard, Server, Settings } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
 
+import { DomeMark } from '@/components/BrandMark'
 import {
   Sidebar,
   SidebarContent,
@@ -38,16 +39,11 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size='lg' asChild>
-              <NavLink to='/'>
-                <div className='flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground'>
-                  <LayoutDashboard className='size-4' />
-                </div>
-                <div className='grid flex-1 text-left text-sm leading-tight'>
-                  <span className='truncate font-semibold'>DOME</span>
-                  <span className='truncate text-xs text-muted-foreground'>
-                    Homelab console
-                  </span>
-                </div>
+              <NavLink to='/' aria-label='DOME home'>
+                <DomeMark className='size-7! group-data-[collapsible=icon]:mx-auto' />
+                <span className='font-mono text-base font-semibold tracking-widest group-data-[collapsible=icon]:hidden'>
+                  DOME
+                </span>
               </NavLink>
             </SidebarMenuButton>
           </SidebarMenuItem>

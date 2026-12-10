@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { LayoutDashboard, LoaderCircle } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 import { useNavigate } from 'react-router'
 
 import { useLogin } from '@/api/mutations'
 import { useAuthStatus } from '@/api/queries'
+import { BrandMark } from '@/components/BrandMark'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -42,12 +43,7 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-full flex-col items-center justify-center gap-6 bg-background p-6">
-      <div className="flex items-center gap-3">
-        <div className="flex aspect-square size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          <LayoutDashboard className="size-5" />
-        </div>
-        <span className="text-2xl font-semibold">DOME</span>
-      </div>
+      <BrandMark />
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Log in to DOME</CardTitle>

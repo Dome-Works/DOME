@@ -251,17 +251,25 @@ Green stays reserved for status, so strings are not green.
 - Active item: `bg-sidebar-primary/15 text-sidebar-primary font-medium` (blue, 5.9:1 contrast); hover stays `bg-sidebar-accent`; collapsed icon-only active item uses the same treatment
 - Items `h-8 px-2 rounded-lg`, icon plus label; icon-only collapsed state needs a tooltip and `aria-label`
 
+### Brand mark
+
+- Logo: custom geodesic-dome line mark (`DomeMark` in `components/BrandMark.tsx`), `stroke currentColor` set to `text-primary`, stroke 1.75, round caps and joins, no filled tile
+- Wordmark: "DOME" in `font-mono text-base font-semibold tracking-widest`; no tagline
+- `<BrandMark />` is mark `size-7` + wordmark (`gap-2.5`); the sidebar header uses the same mark `size-7` and wordmark, and collapsed shows only the centred mark
+- Favicon (`public/favicon.svg`): same paths on a `#070B14` rounded square, `#60A5FA` stroke 2
+- Never use a lucide icon or a filled blue tile as the logo
+
 ### Navigation & shell
 
 - App shell: sidebar and header share the `bg-sidebar` frame; the content column is `bg-background`
-- Sidebar: brand block (DOME / Homelab console, links to `/`); group "Navigate" with Overview (`/`) and Hosts (`/hosts`); footer Settings (`/settings`)
+- Sidebar: brand mark (see Brand mark, links to `/`, collapsed shows only the centred mark); group "Navigate" with Overview (`/`) and Hosts (`/hosts`); footer Settings (`/settings`)
 - Hosts has one sub-item per host linking to `/hosts/:host/topology`, active when the path starts with `/hosts/:host`. Each shows a status icon plus an `sr-only` label: Online `CircleCheck` `text-status-running`, Offline `CircleX` `text-status-error`, key problems (needs pairing, unauthorized, certificate changed) `KeyRound` `text-status-paused`
 - Sub-items load as skeleton rows; on error show muted "Hosts unavailable"; sub-items are hidden when the sidebar is collapsed
 - Header: `h-14 border-b bg-sidebar`, sidebar trigger, then a breadcrumb: Overview › Hosts › host › Tab (or Settings, Not found). The last crumb is the page (`aria-current`), not a link. The global search trigger sits at the right end (`ml-auto`), see Command palette / global search
 - Host page header: `h-11 border-b` bar on `bg-background` with the host name (`font-heading text-sm font-semibold`) and a line tab bar. Tabs are `text-sm font-medium`, muted until hover; the active tab is `text-primary` with a 2px `bg-primary` underline. Tabs are Topology (index), Containers (`/hosts/:host/containers`), Stacks (`/hosts/:host/stacks`) and Settings (`/hosts/:host/settings`). The Topology, Containers and Stacks tab links keep the current `?container=`/`?stack=` search; the Settings link drops it
 - Settings page pattern (e.g. `/hosts/:host/settings`): content column scrolls with `p-6`; inside it `mx-auto flex max-w-2xl flex-col gap-6` stacks `Card`s (General, Connection, Danger zone), each with a `font-heading` `CardTitle`. Forms use Label + Input with inline errors; Save is `disabled` until a value changed and while pending. The Danger zone card is `rounded-xl border border-destructive/50` with a `text-destructive` title and a short consequence description beside a destructive `Button`; the action opens a confirm dialog
 - App Settings (`/settings`) follows the same pattern with `max-w-2xl flex-col gap-4`: an `h1 text-xl font-semibold` plus muted description, then cards Account (signed-in user, outline Log out with busy state), Telemetry (an info callout, then a `Switch` with label and description saved through the settings mutation), Onboarding ("Revisit onboarding" outline button) and About (`dl` of versions, environment, installation ID). The callout is `role="note"` `rounded-md border border-status-update/30 bg-status-update/10 p-3 text-sm` with an `Info` icon and text. Loading shows skeleton cards; a load error shows an inline `role="alert"` message with a Retry button
-- Brand mark outside the shell: login uses a `size-10` `bg-primary` tile with `LayoutDashboard` above the card, onboarding uses the sidebar-style `size-8` `bg-sidebar-primary` tile with DOME / Homelab console; see `pages/login.md`
+- Brand mark outside the shell: login and onboarding render `<BrandMark />` (see Brand mark); see `pages/login.md`
 - Request errors on full-page forms (login, onboarding, settings actions) are inline `p role="alert" text-sm text-destructive` near the submit, not toasts, because the page stays put
 - Services panel: belongs to the whole Hosts section (`/hosts` and every host tab). It is a resizable `bg-sidebar` panel that runs full height beside the content column; the host bar, tabs and toolbar span only the content column. With no `?stack=`/`?container=` selection it shows the service selector (all hosts › stacks › containers; clicking opens that host's topology with the selection). With a selection on any host tab it shows the stack or container detail pane; closing the pane clears the selection and brings the selector back. The detail panel belongs to the host: `HostLayout` renders it once (`HostDetailPanel`, portalled into the panel), so Topology, Containers and Stacks share the same pane and actions; tab pages only set the selection
 - URLs: `/hosts/:host/<tab>`; host names are URL-encoded; selection lives in `?stack=<id>` or `?container=<id>` (one at a time, `replace` navigation). `/diagrams` and `/sockets` redirect to `/hosts`

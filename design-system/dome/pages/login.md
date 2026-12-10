@@ -4,7 +4,7 @@ Overrides `MASTER.md` where stated. Source: `LoginPage.tsx`, `OnboardingPage.tsx
 
 ## Login
 
-- Layout: `flex min-h-full flex-col items-center justify-center gap-6 bg-background p-6`. Brand mark above the card: `size-10` `rounded-lg bg-primary text-primary-foreground` tile with the `LayoutDashboard` icon (`size-5`) beside the `text-2xl font-semibold` wordmark "DOME".
+- Layout: `flex min-h-full flex-col items-center justify-center gap-6 bg-background p-6`. `<BrandMark />` above the card (dome line mark plus "DOME" wordmark, see `MASTER.md` Brand mark).
 - Card: `Card w-full max-w-sm`; `CardTitle` "Log in to DOME", `CardDescription` "Sign in with your admin account."
 - Form `space-y-4`; each field is `space-y-2` with a visible `Label` and `Input`: Username (`autoComplete="username"`, focused on mount through a ref effect) and Password (`type="password"`, `autoComplete="current-password"`). Both `required`.
 - Request error: `p role="alert" text-sm text-destructive` directly above the submit button, text from the error or "Failed to log in". Never a toast.
@@ -14,7 +14,7 @@ Overrides `MASTER.md` where stated. Source: `LoginPage.tsx`, `OnboardingPage.tsx
 ## Onboarding
 
 - Layout: scrolling `flex h-full flex-col items-center overflow-auto bg-background p-6`; inside a column `flex w-full max-w-2xl flex-1 flex-col gap-6 py-10`. While auth status loads: one `Skeleton` (`h-64 w-full max-w-2xl`); a load error shows below it as `p role="alert"`.
-- Brand mark (top of the column): `size-8` `rounded-lg bg-sidebar-primary text-sidebar-primary-foreground` tile with `LayoutDashboard` (`size-4`), then "DOME" (`font-semibold`) over "Homelab console" (`text-xs text-muted-foreground`), same markup as the sidebar brand.
+- Brand mark (top of the column): `<BrandMark />`, same as login; no tagline.
 - Stepper: visible text `Step n of N` (`text-sm font-medium text-muted-foreground`) above segmented bars (`flex gap-2`, `aria-hidden`); each segment `h-1.5 flex-1 rounded-full`: done and current `bg-primary`, upcoming `bg-muted`.
 - Step header: icon tile `size-14 rounded-xl bg-primary/10 text-primary` with a `size-7` icon; `h1 text-2xl font-semibold`; description `space-y-3 text-muted-foreground` (may hold several paragraphs and links; links are `font-medium text-primary underline underline-offset-4`).
 - Content: step content sits in a `Card` or a plain form below the description; the account form is `max-w-sm space-y-4 self-center` with the same Label + Input pattern as login. Field errors are inline under the field (`text-sm text-destructive`, `aria-invalid` + `aria-describedby`); the password hint doubles as its error (`text-muted-foreground`, `text-destructive` when invalid). Minimum password length 12.

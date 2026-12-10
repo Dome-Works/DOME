@@ -71,14 +71,17 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 .dialog .row{justify-content:flex-end;margin-top:16px}
 .shell{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--border);border-radius:12px;overflow:hidden;height:280px}
 .sb{background:var(--sidebar);color:var(--sidebar-foreground);border-right:1px solid var(--sidebar-border);padding:8px;display:flex;flex-direction:column;gap:2px;font-size:14px}
-.sb .brand{display:flex;align-items:center;gap:8px;padding:4px 8px 12px}
-.sb .logo{width:32px;height:32px;border-radius:8px;background:var(--sidebar-primary);color:var(--sidebar-primary-foreground);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:600}
-.sb .brand small{display:block;font-size:12px;color:var(--muted-foreground)}
+.sb .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 12px}
+.wm{font-family:var(--font-mono);font-size:16px;font-weight:600;letter-spacing:.1em}
+.bmk{display:flex;align-items:center;gap:10px}
+.bmk svg{flex-shrink:0}
+.bsm{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:16px;background:var(--card);border:1px solid var(--border);border-radius:12px}
 .sb .it{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;border-radius:var(--radius)}
 .sb .it:hover{background:var(--sidebar-accent)}
 .sb .sub{margin-left:16px;padding-left:8px;border-left:1px solid var(--sidebar-border);height:28px;font-size:13px}
 .sb .on{background:color-mix(in srgb,var(--sidebar-primary) 15%,transparent);color:var(--sidebar-primary);font-weight:500}
 .sb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sb .brand svg.dm{width:28px;height:28px;stroke:var(--primary);stroke-width:1.75}
 .sb .ok{color:var(--status-running)}.sb .key{color:var(--status-paused)}
 .sbody{display:flex;flex-direction:column;min-width:0}
 .hdr{height:56px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--sidebar);border-bottom:1px solid var(--border);font-size:14px;color:var(--muted-foreground)}
@@ -135,10 +138,6 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 .cp .ci.x svg{color:var(--destructive)}
 .cp .gs{height:1px;background:var(--border);margin:4px 0}
 .lg{background:var(--background);border:1px solid var(--border);border-radius:12px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px}
-.lg .bm{display:flex;align-items:center;gap:12px}
-.lg .bm i{width:40px;height:40px;border-radius:8px;background:var(--primary);color:var(--primary-foreground);display:flex;align-items:center;justify-content:center}
-.lg .bm svg,.ob .ic svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.lg .bm svg{width:20px;height:20px}.lg .bm b{font-size:24px;font-weight:600}
 .lg .card{width:100%;max-width:384px;padding:16px}.lg form{display:flex;flex-direction:column;gap:16px;margin-top:16px}
 .lg .err{color:var(--destructive);font-size:14px}
 .lg .btn{width:100%}
@@ -146,7 +145,7 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 .ob .seg{display:flex;gap:8px;margin-top:8px}.ob .seg i{flex:1;height:6px;border-radius:9999px;background:var(--muted)}.ob .seg i.on{background:var(--primary)}
 .ob .stp{font-size:14px;font-weight:500}
 .ob .ic{width:56px;height:56px;border-radius:12px;background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--primary);display:flex;align-items:center;justify-content:center}
-.ob .ic svg{width:28px;height:28px}
+.ob .ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ob h3{font-size:24px;font-weight:600;color:var(--foreground);margin-bottom:8px}
 .ob .ft{margin-top:auto;display:flex;justify-content:space-between}
 </style>
@@ -305,10 +304,13 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 <div><span class="ln">7</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">read_only</span>: <span class="n">true</span></span></div>
 </div>
 
+<h2>Brand mark</h2>
+<div class="bsm"><svg class="dm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></svg><svg class="dm" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></svg><svg class="dm" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></svg><svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-label="Favicon"><rect width="24" height="24" rx="5" fill="#070B14"/><g stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></g></svg><div class="bmk"><svg class="dm" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></svg><span class="wm">DOME</span></div></div>
+
 <h2>App shell</h2>
 <div class="shell">
 <nav class="sb" aria-label="Sample sidebar">
-<div class="brand"><span class="logo">D</span><span>DOME<small>Homelab console</small></span></div>
+<div class="brand"><svg class="dm" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></svg><span class="wm">DOME</span></div>
 <div class="it"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Overview</div>
 <div class="it"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/></svg>Hosts</div>
 <div class="it sub on"><svg class="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Local<span class="sr">Online</span></div>
@@ -369,7 +371,7 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 
 <h2>Login</h2>
 <div class="lg">
-<div class="bm"><i><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></i><b>DOME</b></div>
+<div class="bmk"><svg class="dm" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></svg><span class="wm">DOME</span></div>
 <div class="card">
 <h3>Log in to DOME</h3>
 <p>Sign in with your admin account.</p>
@@ -384,6 +386,7 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 
 <h2>Onboarding stepper</h2>
 <div class="ob">
+<div class="bmk"><svg class="dm" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></svg><span class="wm">DOME</span></div>
 <div><p class="stp">Step 2 of 4</p><div class="seg" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
 <div class="ic"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3"/></svg></div>
 <div><h3>Create admin account</h3><p>This account protects your DOME. You will use it to sign in.</p></div>

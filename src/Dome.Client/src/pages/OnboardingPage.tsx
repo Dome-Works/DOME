@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import {
   CircleCheckBig,
   KeyRound,
-  LayoutDashboard,
   PartyPopper,
   ShieldCheck,
   type LucideIcon,
@@ -11,6 +10,7 @@ import { useNavigate } from 'react-router'
 
 import { useAuthStatus } from '@/api/queries'
 import { useSetupAdmin, useUpdateSettings } from '@/api/mutations'
+import { BrandMark } from '@/components/BrandMark'
 import { TelemetryStep } from '@/components/onboarding/TelemetryStep'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -286,17 +286,7 @@ export function OnboardingPage() {
   return (
     <div className="flex h-full flex-col items-center overflow-auto bg-background p-6">
       <div className="flex w-full max-w-2xl flex-1 flex-col gap-6 py-10">
-        <div className="flex items-center gap-3">
-          <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-            <LayoutDashboard className="size-4" />
-          </div>
-          <div className="grid flex-1 text-left text-sm leading-tight">
-            <span className="truncate font-semibold">DOME</span>
-            <span className="truncate text-xs text-muted-foreground">
-              Homelab console
-            </span>
-          </div>
-        </div>
+        <BrandMark />
 
         <div className="space-y-2">
           <p className="text-sm font-medium text-muted-foreground">
