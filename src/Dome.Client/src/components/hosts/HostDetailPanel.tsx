@@ -1,24 +1,13 @@
+import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { toast } from 'sonner'
 
-import {
-  useDeleteContainer,
-  useDeleteStack,
-  useDeployStack,
-  useStartContainer,
-  useStopContainer,
-} from '@/api/mutations'
 import { useDeviceDiagram, useImageVersionChecks } from '@/api/queries'
 import { ContainerDetailPane } from '@/components/ContainerDetailPane'
 import { StackDetailPane } from '@/components/StackDetailPane'
 import type { DevicesState } from '@/hooks/useDeviceDiagrams'
+import { useHostActions } from '@/hooks/useHostActions'
 import { useHostSelection } from '@/hooks/useHostSelection'
-import type { Container } from '@/types/containers'
-import type { DiagramStack } from '@/types/diagram'
 import { stackCanvasId } from '@/types/diagram'
-
-const errorMessage = (error: unknown, fallback: string) =>
-  error instanceof Error ? error.message : fallback
 
 type HostDetailPanelProps = {
   host: string
@@ -32,7 +21,14 @@ export function HostDetailPanel({ host, devicesState, panelSlot }: HostDetailPan
     selectedStackId,
     selectStack,
     selectContainer,
+    dialog,
+    setDialog,
   } = useHostSelection()
+
+  useEffect(() => {
+    if (dialog) setDialog(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const knownDeviceName =
     devicesState.status === 'ready' &&
@@ -42,17 +38,14 @@ export function HostDetailPanel({ host, devicesState, panelSlot }: HostDetailPan
   const diagramQuery = useDeviceDiagram(knownDeviceName)
   const checksQuery = useImageVersionChecks(knownDeviceName)
 
-  const startContainer = useStartContainer()
-  const stopContainer = useStopContainer()
-  const deleteContainer = useDeleteContainer()
-  const deployStackMutation = useDeployStack()
-  const deleteStackMutation = useDeleteStack()
-  const isActionPending =
-    startContainer.isPending ||
-    stopContainer.isPending ||
-    deleteContainer.isPending ||
-    deployStackMutation.isPending ||
-    deleteStackMutation.isPending
+  const {
+    isActionPending,
+    runContainerAction,
+    deployStack,
+    deleteStack,
+    deployingStackIds,
+    deletingProjectNames,
+  } = useHostActions(host)
 
   const diagram =
     (knownDeviceName ? diagramQuery.data : undefined) ?? {
@@ -70,64 +63,6 @@ export function HostDetailPanel({ host, devicesState, panelSlot }: HostDetailPan
       ? null
       : diagram.stacks.find((stack) => stackCanvasId(stack) === selectedStackId) ??
         null
-
-  const runContainerAction = async (
-    action: 'start' | 'stop' | 'delete',
-    container: Container,
-    removeVolumes = false,
-  ) => {
-    if (!host) {
-      return
-    }
-
-    const variables = { deviceName: host, containerId: container.id }
-    try {
-      if (action === 'start') {
-        await startContainer.mutateAsync(variables)
-        toast.success(`Started ${container.name}.`)
-      } else if (action === 'stop') {
-        await stopContainer.mutateAsync(variables)
-        toast.success(`Stopped ${container.name}.`)
-      } else {
-        await deleteContainer.mutateAsync({ ...variables, removeVolumes })
-        toast.success(`Deleted ${container.name}.`)
-        selectContainer(null)
-      }
-    } catch (error) {
-      toast.error(errorMessage(error, `Unable to ${action} container.`))
-    }
-  }
-
-  const deployStack = async (stackId: string, projectName: string) => {
-    if (!host) {
-      return
-    }
-
-    try {
-      await deployStackMutation.mutateAsync({ deviceName: host, stackId })
-      toast.success(`Deployed ${projectName}.`)
-    } catch (error) {
-      toast.error(errorMessage(error, 'Unable to deploy stack.'))
-    }
-  }
-
-  const deleteStack = async (stack: DiagramStack, removeVolumes: boolean) => {
-    if (!host) {
-      return
-    }
-
-    try {
-      await deleteStackMutation.mutateAsync({
-        deviceName: host,
-        stack,
-        removeVolumes,
-      })
-      toast.success(`Deleted ${stack.projectName}.`)
-      selectStack(null)
-    } catch (error) {
-      toast.error(errorMessage(error, 'Unable to delete stack.'))
-    }
-  }
 
   const detailPane =
     selectedContainer ? (
@@ -163,13 +98,9 @@ export function HostDetailPanel({ host, devicesState, panelSlot }: HostDetailPan
         onSelectContainer={selectContainer}
         isActionPending={isActionPending || diagramQuery.isFetching}
         isDeploying={
-          deployStackMutation.isPending &&
-          deployStackMutation.variables?.stackId === selectedStack.id
+          selectedStack.id !== null && deployingStackIds.includes(selectedStack.id)
         }
-        isDeleting={
-          deleteStackMutation.isPending &&
-          deleteStackMutation.variables?.stack.projectName === selectedStack.projectName
-        }
+        isDeleting={deletingProjectNames.includes(selectedStack.projectName)}
         onDeploy={() => {
           if (selectedStack.id) {
             void deployStack(selectedStack.id, selectedStack.projectName)

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Pencil, RefreshCw, Rocket, Trash2, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -11,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { useHostSelection } from '@/hooks/useHostSelection'
 import { formatBytes } from '@/lib/bytes'
 import { containerStateView } from '@/lib/containerState'
 import type { Container } from '@/types/containers'
@@ -26,7 +26,7 @@ type StackDetailPaneProps = {
   isDeploying: boolean
   isDeleting: boolean
   onDeploy: () => void
-  onDelete: (removeVolumes: boolean) => Promise<void>
+  onDelete: (removeVolumes: boolean) => Promise<boolean>
 }
 
 export function StackDetailPane({
@@ -41,14 +41,20 @@ export function StackDetailPane({
   onDeploy,
   onDelete,
 }: StackDetailPaneProps) {
-  const [isEditorOpen, setIsEditorOpen] = useState(false)
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const { dialog, setDialog } = useHostSelection()
+  const isEditorOpen = dialog === 'compose'
+  const isDeleteOpen = dialog === 'delete'
   const isManaged = stack.kind === 'managed' && stack.id !== null
   const stackQuery = useDeviceStack(deviceName, isManaged ? stack.id : null)
   const updateStack = useUpdateStack()
   const loaded = stackQuery.data
   const isSaving = updateStack.isPending
   const isBusy = isActionPending || isSaving
+  const setIsDeleteOpen = (open: boolean) => setDialog(open ? 'delete' : null)
+  const setIsEditorOpen = (open: boolean) => {
+    if (!open) updateStack.reset()
+    setDialog(open ? 'compose' : null)
+  }
 
   async function saveCompose(composeYaml: string) {
     if (!loaded) {
@@ -111,10 +117,7 @@ export function StackDetailPane({
                     variant="outline"
                     size="icon-sm"
                     disabled={isBusy || !canEditOrDeploy || stackQuery.isFetching}
-                    onClick={() => {
-                      updateStack.reset()
-                      setIsEditorOpen(true)
-                    }}
+                    onClick={() => setIsEditorOpen(true)}
                     aria-label="Edit compose file"
                   >
                     <Pencil />
@@ -174,8 +177,7 @@ export function StackDetailPane({
             }
             isPending={isBusy}
             onConfirm={async (removeVolumes) => {
-              await onDelete(removeVolumes)
-              setIsDeleteOpen(false)
+              if (!(await onDelete(removeVolumes))) setIsDeleteOpen(false)
             }}
           />
         </div>

@@ -13,6 +13,7 @@ export function useHostSelection() {
         const next = new URLSearchParams(current)
         next.delete('stack')
         next.delete('container')
+        next.delete('dialog')
         if (key && id) {
           next.set(key, id)
         }
@@ -23,7 +24,23 @@ export function useHostSelection() {
     [setSearchParams],
   )
 
+  const setDialog = useCallback(
+    (dialog: 'delete' | 'compose' | null) =>
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          if (dialog) next.set('dialog', dialog)
+          else next.delete('dialog')
+          return next
+        },
+        { replace: true },
+      ),
+    [setSearchParams],
+  )
+
   return {
+    dialog: searchParams.get('dialog'),
+    setDialog,
     selectedStackId: searchParams.get('stack'),
     selectedContainerId: searchParams.get('container'),
     selectStack: useCallback((id: string | null) => select('stack', id), [select]),

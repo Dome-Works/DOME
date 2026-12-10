@@ -146,6 +146,7 @@ export function useUpdateStack() {
 export function useDeployStack() {
   const queryClient = useQueryClient()
   return useMutation({
+    mutationKey: ['deployStack'],
     mutationFn: ({
       deviceName,
       stackId,
@@ -179,6 +180,7 @@ export function stackDeleteRequest(
 export function useDeleteStack() {
   const queryClient = useQueryClient()
   return useMutation({
+    mutationKey: ['deleteStack'],
     mutationFn: ({
       deviceName,
       stack,

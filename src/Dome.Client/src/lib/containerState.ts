@@ -31,3 +31,13 @@ export function containerStateView(state: string): ContainerStateView {
   const label = key ? key[0].toUpperCase() + key.slice(1) : 'Unknown'
   return { key: key || 'unknown', label, ...view }
 }
+
+export function canStartContainer(state: string): boolean {
+  const key = state.trim().toLowerCase()
+  return key !== 'running' && key !== 'paused' && key !== 'restarting' && key !== 'removing'
+}
+
+export function canStopContainer(state: string): boolean {
+  const key = state.trim().toLowerCase()
+  return key === 'running' || key === 'paused'
+}

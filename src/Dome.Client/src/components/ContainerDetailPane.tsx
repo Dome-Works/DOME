@@ -1,11 +1,11 @@
-import { useState } from 'react'
 import { Lock, Pencil, Play, Square, Trash2, XIcon } from 'lucide-react'
 
+import { useHostSelection } from '@/hooks/useHostSelection'
 import type { Container, ContainerVolume } from '@/types/containers'
 import type { ContainerImageVersionCheck } from '@/types/imageVersionChecks'
 import { ImageVersionCheckIcon } from './ImageVersionCheckIcon'
 import { imageVersionCheckDescription, isVisibleImageVersionCheck } from '@/lib/imageVersionChecks'
-import { containerStateView } from '@/lib/containerState'
+import { canStartContainer, canStopContainer, containerStateView } from '@/lib/containerState'
 import { formatBytes } from '@/lib/bytes'
 import { ConfirmDeleteDialog } from './ConfirmDeleteDialog'
 import { DetailPaneMotion } from './DetailPaneMotion'
@@ -27,27 +27,8 @@ type ContainerDetailPaneProps = {
   onClose: () => void
   onStart: () => void
   onStop: () => void
-  onDelete: (removeVolumes: boolean) => Promise<void>
+  onDelete: (removeVolumes: boolean) => Promise<boolean>
   isActionPending: boolean
-}
-
-function normalizedState(state: string): string {
-  return state.trim().toLowerCase()
-}
-
-function canStart(state: string): boolean {
-  const normalized = normalizedState(state)
-  return (
-    normalized !== 'running' &&
-    normalized !== 'paused' &&
-    normalized !== 'restarting' &&
-    normalized !== 'removing'
-  )
-}
-
-function canStop(state: string): boolean {
-  const normalized = normalizedState(state)
-  return normalized === 'running' || normalized === 'paused'
 }
 
 function volumeName(volume: ContainerVolume): string {
@@ -80,7 +61,9 @@ export function ContainerDetailPane({
   onDelete,
   isActionPending,
 }: Readonly<ContainerDetailPaneProps>) {
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const { dialog, setDialog } = useHostSelection()
+  const isDeleteOpen = dialog === 'delete'
+  const setIsDeleteOpen = (open: boolean) => setDialog(open ? 'delete' : null)
   const state = containerStateView(container.state)
   const StateIcon = state.icon
 
@@ -134,7 +117,7 @@ export function ContainerDetailPane({
                 type="button"
                 variant="outline"
                 size="icon-sm"
-                disabled={isActionPending || !canStart(container.state)}
+                disabled={isActionPending || !canStartContainer(container.state)}
                 onClick={onStart}
                 aria-label="Start container"
               >
@@ -149,7 +132,7 @@ export function ContainerDetailPane({
                 type="button"
                 variant="outline"
                 size="icon-sm"
-                disabled={isActionPending || !canStop(container.state)}
+                disabled={isActionPending || !canStopContainer(container.state)}
                 onClick={onStop}
                 aria-label="Stop container"
               >
@@ -181,8 +164,7 @@ export function ContainerDetailPane({
             volumesLabel="Also delete anonymous volumes"
             isPending={isActionPending}
             onConfirm={async (removeVolumes) => {
-              await onDelete(removeVolumes)
-              setIsDeleteOpen(false)
+              if (!(await onDelete(removeVolumes))) setIsDeleteOpen(false)
             }}
           />
         </div>

@@ -119,6 +119,21 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 .code div{display:flex;gap:16px;padding:0 12px}.code .ln{width:20px;text-align:right;color:var(--muted-foreground);user-select:none}
 .code .k{color:var(--primary)}.code .c{color:var(--muted-foreground);font-style:italic}.code .n{color:var(--chart-3)}
 .code .hl{background:color-mix(in srgb,var(--muted) 40%,transparent)}.code .hl .ln{color:var(--foreground)}
+.srch{margin-left:auto;width:256px;justify-content:flex-start;display:inline-flex;align-items:center;gap:8px;color:var(--muted-foreground)}
+.srch svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.srch kbd{margin-left:auto;font:12px var(--font-mono);color:var(--muted-foreground)}
+.cp{width:100%;max-width:512px;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 10px 15px -3px rgba(0,0,0,.4)}
+.cp .in{display:flex;align-items:center;gap:8px;height:48px;padding:0 12px;border-bottom:1px solid var(--border)}
+.cp .in svg,.cp .ci svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cp .in input{flex:1;background:transparent;border:0;outline:0;color:var(--foreground);font-size:14px}
+.cp .in input::placeholder{color:var(--muted-foreground)}
+.cp .gh{padding:8px 12px 4px;font-size:12px;font-weight:500;color:var(--muted-foreground)}
+.cp .ci{display:flex;align-items:center;gap:8px;height:32px;margin:0 4px;padding:0 8px;border-radius:var(--radius);font-size:14px}
+.cp .ci.on{background:var(--accent);color:var(--accent-foreground)}
+.cp .ci .d{margin-left:auto;font-size:12px;color:var(--muted-foreground);white-space:nowrap}
+.cp .ci .s{font-size:12px;color:var(--muted-foreground)}
+.cp .ci.x svg{color:var(--destructive)}
+.cp .gs{height:1px;background:var(--border);margin:4px 0}
 </style>
 </head>
 <body>
@@ -285,9 +300,29 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 <div class="it sub"><svg class="key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3"/></svg>nas<span class="sr">Needs pairing</span></div>
 </nav>
 <div class="sbody">
-<div class="hdr">Overview <span>›</span> Hosts <span>›</span> Local <span>›</span> <b aria-current="page">Topology</b></div>
+<div class="hdr">Overview <span>›</span> Hosts <span>›</span> Local <span>›</span> <b aria-current="page">Topology</b><button class="btn btn-outline srch" aria-label="Search (⌘K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search…</span><kbd>⌘K</kbd></button></div>
 <div class="hbar"><h3>Local</h3><span class="tab on">Topology</span><span class="tab">Containers</span><span class="tab">Stacks</span><span class="tab">Settings</span></div>
 <div class="empty"></div>
+</div>
+</div>
+
+<h2>Command palette</h2>
+<div class="overlay">
+<div class="cp" role="dialog" aria-label="Search">
+<div class="in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input aria-label="Search" placeholder="Search…" value="a"></div>
+<div role="listbox">
+<div class="gh">Actions</div>
+<div class="ci on" role="option"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><span>Start</span><span class="d">api</span></div>
+<div class="ci " role="option"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><span>Stop</span><span class="d">api</span></div>
+<div class="ci x" role="option"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><span>Delete…</span><span class="d">api</span></div>
+<div class="gs"></div>
+<div class="gh">Pages</div>
+<div class="ci " role="option"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg><span>Overview</span><span class="d"></span></div>
+<div class="gs"></div>
+<div class="gh">Containers</div>
+<div class="ci " role="option"><svg class="st running" style="color:var(--status-running)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>api</span><span class="s">Running</span><span class="d">Local</span></div>
+<div class="ci " role="option"><svg style="color:var(--status-stopped)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6"/></svg><span>worker</span><span class="s">Exited</span><span class="d">nas</span></div>
+</div>
 </div>
 </div>
 
