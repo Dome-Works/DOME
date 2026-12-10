@@ -57,6 +57,14 @@ table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);
 th{position:sticky;top:0;background:var(--card);color:var(--muted-foreground);text-align:left;font-weight:500;border-bottom:1px solid var(--border)}
 th,td{height:32px;padding:0 12px}
 tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms}tbody tr:last-child{border-bottom:0}tbody tr:hover{background:var(--accent)}tbody tr[aria-selected=true]{background:color-mix(in srgb,var(--primary) 15%,transparent);box-shadow:inset 2px 0 0 var(--primary)}
+.hc{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit}
+.hc .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hc .st{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--c)}
+.hc .st svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hc .meta{font-family:var(--font-mono);font-size:12px;color:var(--muted-foreground)}
+.hc .bar{height:4px;border-radius:9999px;background:var(--muted);overflow:hidden}.hc .bar i{display:block;height:100%;background:var(--status-running)}
+.hc .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.badge.outline{background:transparent;border:1px solid var(--border);color:var(--foreground)}
 .overlay{background:rgba(0,0,0,.6);border-radius:16px;padding:24px;display:flex;justify-content:center}
 .dialog{background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 10px 15px -3px rgba(0,0,0,.4),0 4px 6px -4px rgba(0,0,0,.4);max-width:32rem;width:90%}
 .dialog h3{font-size:16px;margin-bottom:4px}
@@ -149,6 +157,22 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 <span class="badge stopped"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg>Stopped</span>
 <span class="badge error"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Error</span>
 <span class="badge update"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Update available</span>
+</div>
+
+<h2>Host cards</h2>
+<div class="cols">
+<div class="card link hc" tabindex="0">
+<div class="top"><h3>build-01</h3><span class="st running"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Online</span></div>
+<div class="meta">192.168.1.20 &middot; v0.7.1</div>
+<div><span class="num">5 / 6</span> running <span class="meta" style="float:right"><span class="num">1</span> stopped or other</span></div>
+<div class="bar" aria-hidden="true"><i style="width:83%"></i></div>
+<span class="badge outline" style="width:fit-content"><span class="num" style="color:var(--status-update)">2</span>&nbsp;updates</span>
+</div>
+<div class="card link hc" tabindex="0">
+<div class="top"><h3>edge-02</h3><span class="st paused"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Needs pairing</span></div>
+<div class="meta">192.168.1.31 &middot; v0.7.0</div>
+<p>Needs pairing. Fix in host settings</p>
+</div>
 </div>
 
 <h2>Dense table</h2>

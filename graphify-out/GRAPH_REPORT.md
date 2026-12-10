@@ -1,53 +1,53 @@
 # Graph Report - DOME  (2026-12-10)
 
 ## Corpus Check
-- 391 files · ~77,735 words
+- 395 files · ~79,116 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 22 file(s) not represented in the graph (top: (none) 8, .xml 6, .css 3)
 
 ## Summary
-- 2908 nodes · 7072 edges · 138 communities (118 shown, 20 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 529 edges (avg confidence: 0.87)
+- 2939 nodes · 7164 edges · 149 communities (126 shown, 23 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 535 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `12a6cdaa`
+- Built from commit: `cdcbd1c5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- SocketsPage.tsx
+- ContainerDetailPane.tsx
 - ImageReference
 - .DeleteUnmanagedAsync
 - Client Auth and Routing
-- Container Diagram Client
-- Dome.Business.Settings
+- react
+- Endpoint
 - ContainerMapperProperties
 - Design System Recipes
-- SystemSettingsResponse
+- CancellationToken
 - IStackRepository
-- ContainerDetailPane.tsx
+- Fact
 - Component Specs
 - Design System Page
-- Fact
+- DockerComposeClient
 - .LoadOrCreate
 - Customization & Theming
 - OciRegistryProvider
 - Solution and Packages
 - Build Workflow
-- SocketService
-- microsoft_extensions_configuration
-- Dome.Business.Stacks
+- Task
+- Dome.Domain.Settings
+- .AddDomeBusiness
 - .Classify
 - hostStatus.check.ts
-- ScriptedHttpMessageHandler
+- SystemSettingsResponse
 - Dome.Socket.Api.Docker.Clients
 - EF Core Migrations
 - Docker Workflow
 - Dev Compose Config
 - Scorecard Workflow
-- SocketState
-- DomeSocketApiFactoryTests
+- OciTokenResponse
+- fleetSummary.check.ts
 - StackViewModel
 - Socket
 - .GetDiagramAsync
@@ -58,27 +58,27 @@
 - shadcn Composition Rules
 - Design System Verification
 - Compose Sample Config
-- Task
-- IReadOnlyCollection
-- fastendpoints
+- Stack
+- Post
+- DomeSocketApiFactory
 - Zizmor Workflow Config
 - ContainerDto
 - Base vs Radix Rules
-- IDeviceContainerCommandService
+- ImageVersionCache
 - TypeScript App Config
 - DeleteContainerResult
 - Release Documentation Skill
 - Tools
-- Dome.Domain.Settings
 - Docker/DependencyInjection.cs
+- Regex
 - ImageVersionCache
 - package.json
-- PairRequest
+- DomeSocketApiFactoryTests
 - ContainerVolumeDto
 - shadcn Registry
-- DeviceImageVersionCheckerTests.cs
+- Dome.Business.Images
 - TypeScript Node Config
-- ContainerViewModel
+- .Compute
 - Dome.Socket.Contracts.Images
 - shadcn CLI Commands
 - shadcn Skill Docs Index
@@ -86,76 +86,87 @@
 - DeviceDiagramDto
 - Oxlint Config
 - ImageVersionCheckResponse
-- .CreateService
+- Dome.Domain.Settings
 - CheckImageVersionsRequest
-- ImageVersionCheckDto
-- SocketApiKeys
+- ContainerImageVersionCheckViewModel
+- .AddDomeSocket
 - Client Dependencies
-- GhcrRegistryProvider
+- SocketApiKeys
 - DOME Architecture Rules
 - Client Dev Dependencies
 - Chat Component Mapping
 - shadcn CLI Reference
 - shadcn Component Rules
 - RecordingProcessRunner
-- DatabaseInitializerTests.cs
+- DatabaseInitializerTests
 - Dependabot Config
 - Dependency Review Workflow
 - shadcn Skill Principles
 - Changelog Releases
-- AppHeader.tsx
+- PairEndpoint
 - DeleteDeviceUnmanagedStackRequest
-- ComposeDownRequest
-- GetContainersResponse
+- hostStatus.ts
+- DeviceContainerLifecycleRequest
 - sidebar.tsx
-- IReadOnlyList
+- main.tsx
 - DomeDbContext
 - Dev Compose Services
 - Release Workflow
 - .AddDomeDomain
-- queries.ts
+- ContainerViewModel
 - components.json
 - Socket Key Security
-- .AddDomeBusiness
-- IDeviceStackDeployService
+- IReadOnlyList
+- DeleteDeviceContainerEndpoint
 - Release Image Publishing
 - showcase-coverage.mjs
-- GetDeviceContainersEndpoint
+- .TryMap
 - README Operations
 - Publish Workflow Attestations
-- Dome.Api.Endpoints.Devices
-- Guid
+- DeleteDeviceStackRequest
+- Endpoint
 - CI Build Pipeline
 - GitHub Release Changelog Config
 - Tag and Env Workflow Steps
 - Docker Image Matrix
-- GetDeviceDiagramResponse
+- Overview page
 - Chat & Messaging
-- mutations.ts
-- main.tsx
-- DomeSocketApiFactory
+- GetDeviceDiagramResponse
+- SocketsPage.tsx
+- DockerEndpointOptions
+- .Validate
+- ScriptedHttpMessageHandler
 - AGENTS.md Guidelines
 - Graphify Rules
-- DockerEngineClient.cs
+- .Hash
+- RegistryVersionInfo
 - Dome.Business.Auth
 - shadcn Logo Images
 - Supply Chain Scans
 - Docker Env Variables
 - MCP Server Config
+- Socket
 - TypeScript Project References
 - Dependabot Grouping
 - License Allowlist
 - Graphify Skill
 - Release Notes Categories
 - Favicon Icon
+- GetDeviceDiagramEndpoint
+- .TryParse
 - DockerHubRegistryProvider
+- AuthStatusResponse
+- DeviceDiagramService
+- SetupAdminRequest
+- fastendpoints
 - DeviceContainerCommandResult
+- AuthSignIn
 - ComposeYamlEditor.tsx
 - scripts
 - overrides
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 108 edges
+1. `cn()` - 110 edges
 2. `Socket` - 64 edges
 3. `IDomeSocketApi` - 54 edges
 4. `Button()` - 50 edges
@@ -171,12 +182,12 @@
   .agents/skills/shadcn/rules/chat.md → src/Dome.Client/src/components/ui/badge.tsx
 - `Button / trigger as non-button element (base only)` --references--> `Button()`  [INFERRED]
   .agents/skills/shadcn/rules/base-vs-radix.md → src/Dome.Client/src/components/ui/button.tsx
-- `Option sets (2–7 choices) use ToggleGroup` --references--> `Button()`  [INFERRED]
-  .agents/skills/shadcn/rules/forms.md → src/Dome.Client/src/components/ui/button.tsx
-- `Icons → [icons.md](./rules/icons.md)` --references--> `Button()`  [INFERRED]
-  .agents/skills/shadcn/SKILL.md → src/Dome.Client/src/components/ui/button.tsx
+- `Stat tile` --references--> `Card()`  [INFERRED]
+  design-system/dome/MASTER.md → src/Dome.Client/src/components/ui/card.tsx
 - `Cards` --references--> `CardTitle()`  [INFERRED]
   design-system/dome/MASTER.md → src/Dome.Client/src/components/ui/card.tsx
+- `Card structure` --references--> `CardContent()`  [INFERRED]
+  .agents/skills/shadcn/rules/composition.md → src/Dome.Client/src/components/ui/card.tsx
 
 ## Import Cycles
 - None detected.
@@ -190,75 +201,75 @@
 - **CI/CD supply-chain security checks** — _github_workflows_dependency_review_workflow, _github_workflows_scorecard_workflow, _github_workflows_zizmor_workflow, _github_dependabot_config, _github_workflows_release_build_provenance_attestation [INFERRED 0.85]
 - **Socket authentication and pairing** — readme_socket_key, readme_certificate_pinning, changelog_unreleased_encrypted_socket_traffic, docker_compose_socket_data_volume [INFERRED 0.85]
 
-## Communities (138 total, 20 thin omitted)
+## Communities (149 total, 23 thin omitted)
 
-### Community 0 - "SocketsPage.tsx"
-Cohesion: 0.08
-Nodes (48): Step 5: Map Component Recipes to Variants, Buttons inside inputs use InputGroup + InputGroupAddon, Contents, Field validation and disabled states, FieldSet + FieldLegend for grouping related fields, Forms & Inputs, Forms use FieldGroup + Field, InputGroup requires InputGroupInput/InputGroupTextarea (+40 more)
+### Community 0 - "ContainerDetailPane.tsx"
+Cohesion: 0.10
+Nodes (47): Composition: asChild (radix) vs render (base), lucide-react, AccessIcon(), canStart(), canStop(), ContainerDetailPane(), ContainerDetailPaneProps, normalizedState() (+39 more)
 
 ### Community 1 - "ImageReference"
 Cohesion: 0.15
-Nodes (10): IRegistryProvider, RegistryVersionInfo, RemoteDigest, Tags, ImageReference, Canonical, Digest, Host (+2 more)
+Nodes (11): GhcrRegistryProvider, DefaultTokenRealm, DefaultTokenService, RegistryApiHost, ImageReference, Canonical, Digest, Host (+3 more)
 
 ### Community 2 - ".DeleteUnmanagedAsync"
-Cohesion: 0.15
-Nodes (10): DeviceStackDeployResult, Error, IsDeviceNotFound, IsFailed, IsStackNotFound, IsSuccess, DeviceStackDeployService, IDomeSocketApiFactory (+2 more)
+Cohesion: 0.12
+Nodes (11): DeviceStackDeployResult, Error, IsDeviceNotFound, IsFailed, IsStackNotFound, IsSuccess, DeviceStackDeployService, IDeviceStackDeployService (+3 more)
 
 ### Community 3 - "Client Auth and Routing"
-Cohesion: 0.16
-Nodes (32): Component Structure → [composition.md](./rules/composition.md), react-router, sonner, fetchAuthStatus(), useDevices(), fetchSettings(), updateSettings(), App() (+24 more)
+Cohesion: 0.10
+Nodes (51): Host card, Host card states, react-router, sonner, fetchAuthStatus(), fetchDeviceContainers(), fetchDeviceDiagram(), useDeviceContainers() (+43 more)
 
-### Community 4 - "Container Diagram Client"
-Cohesion: 0.08
-Nodes (40): @xyflow/react, fetchDevices(), fetchDeviceImageVersionChecks(), ContainerDiagram(), ContainerDiagramProps, DiagramNode, FocusController(), groupWidth() (+32 more)
+### Community 4 - "react"
+Cohesion: 0.07
+Nodes (46): @xyflow/react, fetchDevices(), fetchDeviceImageVersionChecks(), ContainerDiagram(), ContainerDiagramProps, DiagramNode, FocusController(), groupWidth() (+38 more)
 
-### Community 5 - "Dome.Business.Settings"
-Cohesion: 0.18
-Nodes (6): Dome.Business.Settings, Dome.Business, Dome.Business.Tests.Settings, Dome.Api.Endpoints.Settings, Dome.Api.Telemetry, DependencyInjection
+### Community 5 - "Endpoint"
+Cohesion: 0.13
+Nodes (9): IDockerComposeClient, DownComposeEndpoint, UpComposeEndpoint, ContainerLifecycleRequest, Id, StartContainerEndpoint, StopContainerEndpoint, ComposeCommandErrorResponse (+1 more)
 
 ### Community 6 - "ContainerMapperProperties"
 Cohesion: 0.05
 Nodes (24): Dome.Socket.Tests.Docker.Clients, ContainerMapper, ImageDigestMapper, ContainerResponse, Digest, Id, Image, ImageId (+16 more)
 
 ### Community 7 - "Design System Recipes"
-Cohesion: 0.13
-Nodes (35): Known traps, Assistant activity uses Trace, Modals, ComposeEditorDialog(), ComposeEditorDialogProps, ComposeYamlEditor, ConfirmDeleteDialog(), ConfirmDeleteDialogProps (+27 more)
+Cohesion: 0.08
+Nodes (58): Coverage check, Known traps, Step 5: Map Component Recipes to Variants, Step 6: Build the Design System Page, Assistant activity uses Trace, Buttons inside inputs use InputGroup + InputGroupAddon, Contents, Field validation and disabled states (+50 more)
 
-### Community 8 - "SystemSettingsResponse"
+### Community 8 - "CancellationToken"
 Cohesion: 0.06
-Nodes (20): Dome.Socket.Api, Dome.Shared.Settings, UpdateSystemSettingsEndpoint, TelemetryBuildInfo, Environment, AssemblyApplicationVersion, Current, IApplicationVersion (+12 more)
+Nodes (11): TelemetryReporter, ImageVersionCacheRepository, DockerContainerLifecycleResult, NotFound, Succeeded, DockerEngineClient, IDockerEngineClient, DeleteContainersEndpoint (+3 more)
 
 ### Community 9 - "IStackRepository"
-Cohesion: 0.09
-Nodes (17): StackMutationResult, Error, IsConflict, IsNotFound, IsSuccess, Stack, StackService, IStackRepository (+9 more)
+Cohesion: 0.08
+Nodes (17): IStackService, StackMutationResult, Error, IsConflict, IsNotFound, IsSuccess, Stack, StackService (+9 more)
 
-### Community 10 - "ContainerDetailPane.tsx"
-Cohesion: 0.19
-Nodes (24): No manual z-index on overlay components, AccessIcon(), canStart(), canStop(), ContainerDetailPane(), ContainerDetailPaneProps, normalizedState(), stateBadgeClassName() (+16 more)
+### Community 10 - "Fact"
+Cohesion: 0.25
+Nodes (4): SocketHealthResponse, DockerReachable, Version, SocketServiceTests
 
 ### Community 11 - "Component Specs"
 Cohesion: 0.08
-Nodes (23): Additional Forbidden Patterns, Anti-Patterns (Do NOT Use), Badges and Status, Buttons, Cards, Color Palette, Component Specs, Design System Master File (+15 more)
+Nodes (24): Additional Forbidden Patterns, Anti-Patterns (Do NOT Use), Badges and Status, Buttons, Cards, Color Palette, Component Specs, Design System Master File (+16 more)
 
 ### Community 12 - "Design System Page"
 Cohesion: 0.06
 Nodes (38): DESIGN.md, Design System Page, Color Roles Contrast Pairs, ColorPair, Component Tiers, Do and Don't Pairs, preview-states.css data-preview Variants, previewState (+30 more)
 
-### Community 13 - "Fact"
-Cohesion: 0.23
-Nodes (4): SocketHealthResponse, DockerReachable, Version, SocketServiceTests
+### Community 13 - "DockerComposeClient"
+Cohesion: 0.16
+Nodes (9): DockerComposeClient, DockerComposeResult, Error, IsInvalid, Succeeded, ProcessRunResult, ExitCode, StandardError (+1 more)
 
 ### Community 14 - ".LoadOrCreate"
 Cohesion: 0.06
-Nodes (15): Dome.Socket.Tests.Security, Dome.Socket.Api.Security, ApiKeyMiddleware, DependencyInjection, PrivateFile, SocketCertificate, SocketKey, IsConfigured (+7 more)
+Nodes (12): ApiKeyMiddleware, PrivateFile, SocketCertificate, SocketKey, IsConfigured, IsPaired, KeyPath, Value (+4 more)
 
 ### Community 15 - "Customization & Theming"
-Cohesion: 0.05
+Cohesion: 0.06
 Nodes (39): --radius Border Radius, Semantic CSS Variable Tokens, Adding Custom Colors (Tailwind v3/v4), cva Variants, Dark Mode (.dark class, next-themes), OKLCH Color Format, DESIGN.md Role to shadcn Variable Mapping, Styling & Customization Rules (+31 more)
 
 ### Community 16 - "OciRegistryProvider"
-Cohesion: 0.13
-Nodes (6): StackProjectName, ComposeProjectName, OciRegistryProvider, DefaultTokenRealm, DefaultTokenService, RegistryApiHost
+Cohesion: 0.24
+Nodes (4): OciRegistryProvider, DefaultTokenRealm, DefaultTokenService, RegistryApiHost
 
 ### Community 17 - "Solution and Packages"
 Cohesion: 0.05
@@ -268,13 +279,17 @@ Nodes (37): Docker.DotNet.Enhanced, FakeItEasy, FsCheck, FsCheck.Xunit.v3, Micro
 Cohesion: 0.05
 Nodes (39): concurrency, cancel-in-progress, group, name, needs, permissions, uses, jobs (+31 more)
 
-### Community 19 - "SocketService"
-Cohesion: 0.08
-Nodes (10): ISocketApiKeys, SocketMutationResult, Error, IsConflict, IsNotFound, IsSuccess, Socket, SocketService (+2 more)
+### Community 19 - "Task"
+Cohesion: 0.07
+Nodes (16): GetAuthStatusEndpoint, LoginEndpoint, SetupAdminEndpoint, GetSystemSettingsEndpoint, AdminAccountService, AdminSetupResult, Error, IsConflict (+8 more)
 
-### Community 20 - "microsoft_extensions_configuration"
-Cohesion: 0.22
-Nodes (6): Dome.Domain.Tests.Sockets, Dome.Domain.Tests.Settings, Dome.Domain.Tests.Sqlite, Dome.Domain.Sqlite, DomeDataDirectory, SystemSettingRepositoryTests
+### Community 20 - "Dome.Domain.Settings"
+Cohesion: 0.09
+Nodes (11): Dome.Domain.Seeding, Dome.Business, Dome.Domain.Tests.Sockets, Dome.Domain.Tests.Settings, Dome.Domain.Tests.Seeding, Dome.Domain.Tests.Sqlite, Dome.Domain.Sqlite, Dome.Socket.Api.Docker (+3 more)
+
+### Community 21 - ".AddDomeBusiness"
+Cohesion: 0.16
+Nodes (9): AssemblyApplicationVersion, Current, DependencyInjection, DeviceQueryService, IDeviceQueryService, IApplicationVersion, Current, IDomeSocketApiFactory (+1 more)
 
 ### Community 22 - ".Classify"
 Cohesion: 0.09
@@ -284,13 +299,13 @@ Nodes (18): ImageTagParser, ImageTagVersion, Major, Minor, Original, Patch, Suff
 Cohesion: 0.27
 Nodes (7): crumbs, labels(), Crumb, decode(), getBreadcrumbs(), HOST_TABS, overview
 
-### Community 24 - "ScriptedHttpMessageHandler"
-Cohesion: 0.24
-Nodes (4): OciAuthenticatedResponse, Response, Token, ScriptedHttpMessageHandler
+### Community 24 - "SystemSettingsResponse"
+Cohesion: 0.06
+Nodes (20): Dome.Business.Settings, Dome.Socket.Api, Dome.Business.Tests.Settings, Dome.Shared.Settings, Dome.Api.Endpoints.Settings, Dome.Api.Telemetry, UpdateSystemSettingsEndpoint, TelemetryBuildInfo (+12 more)
 
 ### Community 25 - "Dome.Socket.Api.Docker.Clients"
-Cohesion: 0.09
-Nodes (12): Dome.Socket.Api.Endpoints.Health, Dome.Socket.Api.Endpoints.Containers, Dome.Socket.Tests.Docker.Images, Dome.Socket.Api.Docker.Clients, Dome.Socket.Contracts.Containers, DockerContainerLifecycleExceptionMapper, SystemDataUsageResponse, SystemDataUsageVolumeResponse (+4 more)
+Cohesion: 0.08
+Nodes (13): Dome.Socket.Api.Endpoints.Health, Dome.Socket.Api.Endpoints.Containers, Dome.Socket.Tests.Docker.Images, Dome.Socket.Api.Docker.Clients, Dome.Socket.Contracts.Health, Dome.Socket.Contracts.Containers, DockerContainerLifecycleExceptionMapper, SystemDataUsageResponse (+5 more)
 
 ### Community 26 - "EF Core Migrations"
 Cohesion: 0.11
@@ -308,21 +323,29 @@ Nodes (29): build, environment, image, ports, restart, volumes, context, dockerf
 Cohesion: 0.07
 Nodes (29): name, permissions, runs-on, steps, jobs, analysis, name, permissions (+21 more)
 
-### Community 30 - "SocketState"
+### Community 30 - "OciTokenResponse"
 Cohesion: 0.12
-Nodes (14): GetSocketStatusesResponse, Statuses, SocketState, CertificateChanged, NeedsPairing, Offline, Online, Unauthorized (+6 more)
+Nodes (11): SocketState, CertificateChanged, NeedsPairing, Offline, Online, Unauthorized, OciTagListResponse, Tags (+3 more)
+
+### Community 31 - "fleetSummary.check.ts"
+Cohesion: 0.15
+Nodes (8): alpha, broken, hosts, off, outdated, pending, t, zed
 
 ### Community 32 - "StackViewModel"
-Cohesion: 0.08
-Nodes (21): CreateDeviceStackEndpoint, GetDeviceStackEndpoint, GetDeviceStacksEndpoint, GetDeviceStacksRequest, SocketName, GetDeviceStacksResponse, Stacks, StackViewModel (+13 more)
+Cohesion: 0.04
+Nodes (35): Dome.Business.Stacks, Dome.Api.Endpoints.Devices, Dome.Shared.Stacks, CreateDeviceStackEndpoint, CreateDeviceStackRequest, ProjectName, SocketName, DeployDeviceStackEndpoint (+27 more)
 
 ### Community 33 - "Socket"
+Cohesion: 0.11
+Nodes (11): Dome.Socket.Contracts, Dome.Business.Devices, Dome.Shared.Containers, Dome.Domain.Stacks, Dome.Business.Tests.Devices, Dome.Business.Tests.Stacks, Dome.Domain.Sockets, Dome.Shared.Devices (+3 more)
+
+### Community 35 - "DomeSocketApiFactory.cs"
 Cohesion: 0.10
-Nodes (22): Dome.Socket.Contracts.Compose, Dome.Socket.Contracts, Dome.Domain.Stacks, Dome.Business.Tests.Devices, Dome.Business.Tests.Stacks, Dome.Domain.Sockets, Dome.Socket.Contracts.Health, Socket (+14 more)
+Nodes (6): Dome.Socket.Tests.Security, Dome.Socket.Contracts.Pairing, Dome.Socket.Api.Endpoints.Pairing, Dome.Business.Tests.Sockets, Dome.Socket.Api.Security, DependencyInjection
 
 ### Community 37 - "InlineData"
-Cohesion: 0.09
-Nodes (9): PasswordHasher, SocketAddressValidator, DockerEndpointValidator, ImageReferenceParser, PasswordHasherTests, SystemSettingsServiceTests, SocketAddressValidatorTests, DockerEndpointValidatorTests (+1 more)
+Cohesion: 0.20
+Nodes (4): SocketAddressValidator, SystemSettingsServiceTests, SocketAddressValidatorTests, ImageReferenceParserTests
 
 ### Community 39 - "shadcn Composition Rules"
 Cohesion: 0.15
@@ -330,47 +353,43 @@ Nodes (10): Component Composition Rules, Alert for Callouts, Avatar Requires Ava
 
 ### Community 40 - "Design System Verification"
 Cohesion: 0.08
-Nodes (24): Elevation Shadow Overrides, Focus Treatment Mapping, Fonts via Fontsource Substitutes, Showcase Known Traps, Design System Verification, Contents, Coverage check, Dark mode (+16 more)
+Nodes (23): Elevation Shadow Overrides, Focus Treatment Mapping, Fonts via Fontsource Substitutes, Showcase Known Traps, Design System Verification, cn() Utility, Contents, Dark mode (+15 more)
 
 ### Community 41 - "Compose Sample Config"
 Cohesion: 0.09
 Nodes (23): environment, image, ports, restart, volumes, depends_on, image, ports (+15 more)
 
-### Community 42 - "Task"
-Cohesion: 0.08
-Nodes (13): GetAuthStatusEndpoint, LoginEndpoint, LogoutEndpoint, SetupAdminEndpoint, GetSystemSettingsEndpoint, AdminAccountService, IAdminAccountService, ISystemSettingsService (+5 more)
+### Community 42 - "Stack"
+Cohesion: 0.16
+Nodes (9): Stack, ComposeYaml, CreatedAt, Id, ProjectName, Socket, SocketId, UpdatedAt (+1 more)
 
-### Community 43 - "IReadOnlyCollection"
-Cohesion: 0.07
-Nodes (12): DockerContainerLifecycleResult, NotFound, Succeeded, DockerEngineClient, IDockerEngineClient, ContainerLifecycleRequest, Id, GetContainersEndpoint (+4 more)
-
-### Community 44 - "fastendpoints"
-Cohesion: 0.19
-Nodes (7): Dome.Shared.Sockets, Dome.Business.Sockets, Dome.Api.Endpoints.Sockets, CreateSocketRequest, Address, Key, Name
+### Community 43 - "Post"
+Cohesion: 0.14
+Nodes (6): ComposeDownRequest, ProjectName, RemoveVolumes, ComposeUpRequest, ComposeYaml, ProjectName
 
 ### Community 45 - "Zizmor Workflow Config"
 Cohesion: 0.09
 Nodes (21): jobs, zizmor, name, permissions, actions, contents, security-events, paths (+13 more)
 
 ### Community 46 - "ContainerDto"
-Cohesion: 0.15
+Cohesion: 0.18
 Nodes (10): ContainerDto, Digest, Id, Image, ImageId, Name, Stack, State (+2 more)
 
 ### Community 47 - "Base vs Radix Rules"
 Cohesion: 0.10
 Nodes (20): Accordion type and defaultValue, asChild (radix) vs render (base), nativeButton={false}, Select Base vs Radix Differences, Slider Scalar vs Array, ToggleGroup type vs multiple, Forms & Inputs Rules, Choosing Form Controls (+12 more)
 
-### Community 48 - "IDeviceContainerCommandService"
-Cohesion: 0.18
-Nodes (6): DeviceContainerLifecycleRequest, ContainerId, Name, StartDeviceContainerEndpoint, StopDeviceContainerEndpoint, IDeviceContainerCommandService
+### Community 48 - "ImageVersionCache"
+Cohesion: 0.16
+Nodes (11): DeviceImageVersionChecker, IImageVersionCacheRepository, ImageVersionCache, CheckedAt, Id, ImageReference, LastError, RemoteDigest (+3 more)
 
 ### Community 49 - "TypeScript App Config"
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowArbitraryExtensions, allowImportingTsExtensions, erasableSyntaxOnly, jsx, lib, module, moduleDetection (+12 more)
 
 ### Community 50 - "DeleteContainerResult"
-Cohesion: 0.12
-Nodes (14): DeleteContainersEndpoint, DeleteContainerResult, ContainerId, Error, Status, DeleteContainersRequest, ContainerIds, RemoveVolumes (+6 more)
+Cohesion: 0.14
+Nodes (12): DeleteContainerResult, ContainerId, Error, Status, DeleteContainersResponse, Results, DeleteContainerStatus, Deleted (+4 more)
 
 ### Community 51 - "Release Documentation Skill"
 Cohesion: 0.15
@@ -380,25 +399,17 @@ Nodes (15): document-release Skill, Directory.Build.props Version, Dome.Client p
 Cohesion: 0.13
 Nodes (14): search Command, Configuring Registries in components.json, shadcn MCP Tools (search/list/view/examples/add/audit), Configuring Registries, Setup, `shadcn:get_add_command_for_items`, `shadcn:get_audit_checklist`, `shadcn:get_item_examples_from_registries` (+6 more)
 
-### Community 53 - "Dome.Domain.Settings"
-Cohesion: 0.18
-Nodes (4): Dome.Domain.Settings, Dome.Domain.Images, DependencyInjection, SystemSettingKeys
-
-### Community 54 - "Docker/DependencyInjection.cs"
-Cohesion: 0.17
-Nodes (5): Dome.Socket.Api.Endpoints.Compose, Dome.Socket.Tests.Docker.Configuration, Dome.Socket.Api.Docker.Configuration, Dome.Socket.Api.Docker.Compose, Dome.Socket.Api.Docker
+### Community 53 - "Docker/DependencyInjection.cs"
+Cohesion: 0.16
+Nodes (7): Dome.Socket.Contracts.Compose, Dome.Socket.Api.Endpoints.Compose, Dome.Socket.Tests.Docker.Configuration, Dome.Socket.Tests.Docker.Compose, Dome.Socket.Api.Docker.Processes, Dome.Socket.Api.Docker.Configuration, Dome.Socket.Api.Docker.Compose
 
 ### Community 55 - "ImageVersionCache"
-Cohesion: 0.10
-Nodes (15): ImageVersionCache, CheckedAt, Id, ImageReference, LastError, RemoteDigest, RemoteTags, Unsupported (+7 more)
+Cohesion: 0.15
+Nodes (7): ImageVersionCacheConfiguration, SystemSetting, Key, Value, SystemSettingConfiguration, SocketConfiguration, StackConfiguration
 
 ### Community 56 - "package.json"
 Cohesion: 0.10
 Nodes (20): clsx, cmdk, cn, @fontsource-variable/ibm-plex-sans, @fontsource-variable/jetbrains-mono, oxlint, shadcn, @shadcn/lint (+12 more)
-
-### Community 57 - "PairRequest"
-Cohesion: 0.13
-Nodes (10): Dome.Socket.Contracts.Pairing, Dome.Socket.Api.Endpoints.Pairing, Dome.Socket.Tests.Pairing, PairEndpoint, PairingProof, PairRequest, Nonce, PairResponse (+2 more)
 
 ### Community 58 - "ContainerVolumeDto"
 Cohesion: 0.12
@@ -408,21 +419,21 @@ Nodes (14): ContainerVolumeViewModel, Destination, Name, ReadOnly, SizeBytes, So
 Cohesion: 0.15
 Nodes (16): build Command, Registry Address Schemes, Built Registry, include Field, Registry Item Definitions, registry.json, Source Registry, Address Schemes (+8 more)
 
-### Community 60 - "DeviceImageVersionCheckerTests.cs"
-Cohesion: 0.29
-Nodes (4): Dome.Business.Images, Dome.Shared.Images, Dome.Business.Tests.Images, ImageVersionKind
+### Community 60 - "Dome.Business.Images"
+Cohesion: 0.10
+Nodes (10): Dome.Business.Images, Dome.Shared.Images, Dome.Business.Tests.Images, GetDeviceImageVersionChecksEndpoint, GetDeviceImageVersionChecksRequest, SocketName, GetDeviceImageVersionChecksResponse, Checks (+2 more)
 
 ### Community 61 - "TypeScript Node Config"
 Cohesion: 0.12
 Nodes (16): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, lib, module, moduleDetection, noEmit, noFallthroughCasesInSwitch (+8 more)
 
-### Community 62 - "ContainerViewModel"
-Cohesion: 0.18
-Nodes (10): ContainerViewModel, Digest, Id, Image, ImageId, Name, Stack, State (+2 more)
+### Community 62 - ".Compute"
+Cohesion: 0.36
+Nodes (3): Dome.Socket.Tests.Pairing, PairingProof, PairingProofTests
 
 ### Community 63 - "Dome.Socket.Contracts.Images"
-Cohesion: 0.11
-Nodes (10): Dome.Socket.Tests.Docker.Registries, Dome.Socket.Api.Docker.Images, Dome.Socket.Api.Endpoints.Images, Dome.Socket.Api.Docker.Registries, Dome.Socket.Contracts.Images, OciTagListResponse, Tags, OciTokenResponse (+2 more)
+Cohesion: 0.21
+Nodes (5): Dome.Socket.Tests.Docker.Registries, Dome.Socket.Api.Docker.Images, Dome.Socket.Api.Endpoints.Images, Dome.Socket.Api.Docker.Registries, Dome.Socket.Contracts.Images
 
 ### Community 64 - "shadcn CLI Commands"
 Cohesion: 0.08
@@ -437,7 +448,7 @@ Cohesion: 0.12
 Nodes (16): with, build-args, context, file, images, labels, password, persist-credentials (+8 more)
 
 ### Community 67 - "DeviceDiagramDto"
-Cohesion: 0.20
+Cohesion: 0.22
 Nodes (8): DeviceDiagramDto, Containers, Stacks, DiagramStackDto, Id, Kind, ProjectName, TotalBytes
 
 ### Community 68 - "Oxlint Config"
@@ -448,21 +459,29 @@ Nodes (15): categories, correctness, jsPlugins, overrides, plugins, rules, react
 Cohesion: 0.22
 Nodes (8): ImageVersionCheckResponse, Error, Image, ImageId, LocalDigest, RemoteDigest, Tags, Unsupported
 
+### Community 70 - "Dome.Domain.Settings"
+Cohesion: 0.18
+Nodes (4): Dome.Domain.Settings, Dome.Domain.Images, DependencyInjection, SystemSettingKeys
+
 ### Community 71 - "CheckImageVersionsRequest"
-Cohesion: 0.17
+Cohesion: 0.16
 Nodes (11): IImageVersionCheckService, ImageVersionCheckService, CheckImageVersionsEndpoint, CheckImageVersionsRequest, Images, CheckImageVersionsResponse, Results, ImageVersionCheckRequestItem (+3 more)
 
-### Community 72 - "ImageVersionCheckDto"
-Cohesion: 0.09
-Nodes (19): ContainerImageVersionCheckViewModel, CheckedAt, ContainerId, CurrentTag, Image, Kind, NewestTag, GetDeviceImageVersionChecksEndpoint (+11 more)
+### Community 72 - "ContainerImageVersionCheckViewModel"
+Cohesion: 0.12
+Nodes (14): ContainerImageVersionCheckViewModel, CheckedAt, ContainerId, CurrentTag, Image, Kind, NewestTag, ImageVersionCheckDto (+6 more)
+
+### Community 73 - ".AddDomeSocket"
+Cohesion: 0.18
+Nodes (7): DockerComposeOptions, DockerCliPath, WorkingRoot, DependencyInjection, IProcessRunner, ProcessRunner, IRegistryProvider
 
 ### Community 74 - "Client Dependencies"
 Cohesion: 0.11
 Nodes (19): dependencies, class-variance-authority, clsx, cmdk, cn, @fontsource-variable/ibm-plex-sans, @fontsource-variable/jetbrains-mono, lucide-react (+11 more)
 
-### Community 75 - "GhcrRegistryProvider"
-Cohesion: 0.32
-Nodes (5): GhcrRegistryProvider, DefaultTokenRealm, DefaultTokenService, RegistryApiHost, GhcrRegistryProviderTests
+### Community 75 - "SocketApiKeys"
+Cohesion: 0.36
+Nodes (3): ISocketApiKeys, SocketApiKeys, SocketApiKeysTests
 
 ### Community 76 - "DOME Architecture Rules"
 Cohesion: 0.19
@@ -485,12 +504,12 @@ Cohesion: 0.17
 Nodes (12): Avatar always needs AvatarFallback, Button has no isPending or isLoading prop, Callouts use Alert, Card structure, Choosing between overlay components, Component Composition, Contents, Dialog, Sheet, and Drawer always need a Title (+4 more)
 
 ### Community 81 - "RecordingProcessRunner"
-Cohesion: 0.05
-Nodes (33): Dome.Socket.Tests.Docker.Compose, Dome.Socket.Api.Docker.Processes, DockerComposeClient, DockerComposeResult, Error, IsInvalid, Succeeded, IDockerComposeClient (+25 more)
+Cohesion: 0.21
+Nodes (9): DockerComposeClientTests, RecordingProcessRunner, Arguments, CallCount, Environment, Exception, FileName, Result (+1 more)
 
-### Community 82 - "DatabaseInitializerTests.cs"
-Cohesion: 0.22
-Nodes (5): Dome.Domain.Seeding, Dome.Domain.Tests.Seeding, DatabaseInitializer, IDatabaseInitializer, DatabaseInitializerTests
+### Community 82 - "DatabaseInitializerTests"
+Cohesion: 0.27
+Nodes (3): DatabaseInitializer, IDatabaseInitializer, DatabaseInitializerTests
 
 ### Community 83 - "Dependabot Config"
 Cohesion: 0.17
@@ -508,33 +527,33 @@ Nodes (11): Component Docs, Examples, and Usage, Current Project Context, Design
 Cohesion: 0.20
 Nodes (11): DOME Changelog, Unreleased: Sign-in and admin account, Unreleased: Encrypted Server-to-Socket HTTPS with certificate pinning, v0.1.0 First public release (HomelabDocs), v0.3.0 Rename HomelabDocs to DOME, v0.3.1 Create/edit/deploy Compose stacks, v0.4.0 Socket version and image update icons, v0.5.0 Delete containers and stacks (+3 more)
 
-### Community 87 - "AppHeader.tsx"
-Cohesion: 0.15
-Nodes (20): Composition: asChild (radix) vs render (base), System notes and dividers use Marker, Chat & Messaging → [chat.md](./rules/chat.md), CLI, Critical Rules, Forms & Inputs → [forms.md](./rules/forms.md), Icons → [icons.md](./rules/icons.md), Styling & Tailwind → [styling.md](./rules/styling.md) (+12 more)
+### Community 87 - "PairEndpoint"
+Cohesion: 0.28
+Nodes (5): PairEndpoint, PairRequest, Nonce, PairResponse, Proof
 
 ### Community 88 - "DeleteDeviceUnmanagedStackRequest"
-Cohesion: 0.40
-Nodes (4): DeleteDeviceUnmanagedStackRequest, ProjectName, RemoveVolumes, SocketName
-
-### Community 89 - "ComposeDownRequest"
 Cohesion: 0.25
-Nodes (4): DownComposeEndpoint, ComposeDownRequest, ProjectName, RemoveVolumes
+Nodes (5): DeleteDeviceUnmanagedStackEndpoint, DeleteDeviceUnmanagedStackRequest, ProjectName, RemoveVolumes, SocketName
 
-### Community 90 - "GetContainersResponse"
-Cohesion: 0.40
-Nodes (3): GetContainersResponse, Containers, DeviceQueryServiceTests
+### Community 89 - "hostStatus.ts"
+Cohesion: 0.23
+Nodes (9): hosts, sockets, statuses, isHostPath(), isHostsPath(), segments(), views, SocketState (+1 more)
+
+### Community 90 - "DeviceContainerLifecycleRequest"
+Cohesion: 0.20
+Nodes (5): DeviceContainerLifecycleRequest, ContainerId, Name, StartDeviceContainerEndpoint, StopDeviceContainerEndpoint
 
 ### Community 91 - "sidebar.tsx"
 Cohesion: 0.07
-Nodes (59): Items always inside their Group component, Implementation conventions, class-variance-authority, lucide-react, useSockets(), useSocketStatuses(), AppSidebar(), CardAction() (+51 more)
+Nodes (66): Items always inside their Group component, Component Structure → [composition.md](./rules/composition.md), Implementation conventions, class-variance-authority, radix-ui, react, @tanstack/react-query, useAuthStatus() (+58 more)
 
-### Community 92 - "IReadOnlyList"
-Cohesion: 0.16
-Nodes (5): GetDevicesEndpoint, DeviceResponse, Name, GetDevicesResponse, Devices
+### Community 92 - "main.tsx"
+Cohesion: 0.33
+Nodes (4): motion, react-dom, queryClient, originalFetch
 
 ### Community 93 - "DomeDbContext"
 Cohesion: 0.18
-Nodes (7): DomeDbContext, ImageVersionCaches, Sockets, Stacks, SystemSettings, DomeDbContextFactory, ImageVersionCacheRepository
+Nodes (6): DomeDbContext, ImageVersionCaches, Sockets, Stacks, SystemSettings, DomeDbContextFactory
 
 ### Community 94 - "Dev Compose Services"
 Cohesion: 0.27
@@ -544,9 +563,9 @@ Nodes (10): api service (local build), client service (local build), dome-data v
 Cohesion: 0.20
 Nodes (9): concurrency, cancel-in-progress, group, jobs, name, permissions, types, True (+1 more)
 
-### Community 97 - "queries.ts"
-Cohesion: 0.19
-Nodes (14): fetchDeviceContainers(), fetchDeviceDiagram(), useAuthStatus(), useDeviceContainers(), useDeviceDiagram(), useDeviceStack(), useImageVersionChecks(), useSettings() (+6 more)
+### Community 97 - "ContainerViewModel"
+Cohesion: 0.18
+Nodes (10): ContainerViewModel, Digest, Id, Image, ImageId, Name, Stack, State (+2 more)
 
 ### Community 98 - "components.json"
 Cohesion: 0.11
@@ -556,13 +575,13 @@ Nodes (17): aliases, components, hooks, lib, ui, utils, iconLibrary, rsc (+9 mor
 Cohesion: 0.25
 Nodes (7): Unreleased: Socket keys, socket-data volume, socket service (ghcr image), Socket key (socket.key / DOME_SOCKET_KEY), Security scope (in/out), Security Policy, Private vulnerability reporting via GitHub Security Advisories
 
-### Community 100 - ".AddDomeBusiness"
-Cohesion: 0.10
-Nodes (11): GetDeviceDiagramEndpoint, GetDeviceDiagramRequest, SocketName, TelemetryReporter, DeviceDiagramService, DeviceQueryService, IDeviceDiagramService, IDeviceQueryService (+3 more)
+### Community 100 - "IReadOnlyList"
+Cohesion: 0.06
+Nodes (18): LogoutEndpoint, GetDevicesEndpoint, GetSocketsEndpoint, GetSocketStatusesEndpoint, DeviceResponse, Name, GetDevicesResponse, Devices (+10 more)
 
-### Community 101 - "IDeviceStackDeployService"
-Cohesion: 0.14
-Nodes (10): DeleteDeviceStackEndpoint, DeleteDeviceStackRequest, RemoveVolumes, SocketName, StackId, DeployDeviceStackEndpoint, GetDeviceStackRequest, SocketName (+2 more)
+### Community 101 - "DeleteDeviceContainerEndpoint"
+Cohesion: 0.25
+Nodes (5): DeleteDeviceContainerEndpoint, DeleteDeviceContainerRequest, ContainerId, Name, RemoveVolumes
 
 ### Community 102 - "Release Image Publishing"
 Cohesion: 0.25
@@ -572,10 +591,6 @@ Nodes (8): Build provenance attestation, DOME_ENVIRONMENT=Release build-arg, GHC
 Cohesion: 0.13
 Nodes (11): components, missing, source, [uiArg, ...roots], uiDir, walk(), @tailwindcss/vite, vite (+3 more)
 
-### Community 104 - "GetDeviceContainersEndpoint"
-Cohesion: 0.28
-Nodes (5): GetDeviceContainersEndpoint, GetDeviceContainersRequest, Name, GetDeviceContainersResponse, Containers
-
 ### Community 105 - "README Operations"
 Cohesion: 0.25
 Nodes (8): dome-data volume, Configuration settings, Current limitations, DOME README, Codebase knowledge graph (graphify), Connect multiple Docker hosts, Persistence and backups (dome-data volume), Troubleshooting
@@ -584,13 +599,13 @@ Nodes (8): dome-data volume, Configuration settings, Current limitations, DOME R
 Cohesion: 0.25
 Nodes (8): publish, attestations, contents, id-token, packages, name, permissions, runs-on
 
-### Community 107 - "Dome.Api.Endpoints.Devices"
-Cohesion: 0.08
-Nodes (14): Dome.Business.Devices, Dome.Shared.Containers, Dome.Api.Endpoints.Devices, Dome.Shared.Devices, Dome.Shared.Diagrams, CreateDeviceStackRequest, ProjectName, SocketName (+6 more)
+### Community 107 - "DeleteDeviceStackRequest"
+Cohesion: 0.25
+Nodes (5): DeleteDeviceStackEndpoint, DeleteDeviceStackRequest, RemoveVolumes, SocketName, StackId
 
-### Community 108 - "Guid"
+### Community 108 - "Endpoint"
 Cohesion: 0.06
-Nodes (25): DeleteDeviceUnmanagedStackEndpoint, CreateSocketEndpoint, DeleteSocketEndpoint, GetSocketEndpoint, GetSocketsEndpoint, GetSocketStatusesEndpoint, SetSocketKeyEndpoint, UpdateSocketEndpoint (+17 more)
+Nodes (28): CreateSocketEndpoint, DeleteSocketEndpoint, GetSocketEndpoint, SetSocketKeyEndpoint, UpdateSocketEndpoint, ISocketService, SocketMutationResult, Error (+20 more)
 
 ### Community 109 - "CI Build Pipeline"
 Cohesion: 0.33
@@ -608,29 +623,37 @@ Nodes (7): TAG, steps, env, id, name, run, uses
 Cohesion: 0.29
 Nodes (7): context, file, image, include, strategy, fail-fast, matrix
 
-### Community 113 - "GetDeviceDiagramResponse"
+### Community 113 - "Overview page"
+Cohesion: 0.40
+Nodes (4): Empty and error, Layout, Overview page, Sort
+
+### Community 114 - "Chat & Messaging"
+Cohesion: 0.20
+Nodes (10): Attachments use Attachment, Chat & Messaging, Code and tool output use CodeBlock, Contents, Escape hatch: the scroller hooks, Message rows use Message, Message surfaces use Bubble, Scrollable threads use MessageScroller (+2 more)
+
+### Community 115 - "GetDeviceDiagramResponse"
 Cohesion: 0.20
 Nodes (8): DiagramStackViewModel, Id, Kind, ProjectName, TotalBytes, GetDeviceDiagramResponse, Containers, Stacks
 
-### Community 114 - "Chat & Messaging"
-Cohesion: 0.22
-Nodes (9): Attachments use Attachment, Chat & Messaging, Code and tool output use CodeBlock, Contents, Escape hatch: the scroller hooks, Message rows use Message, Message surfaces use Bubble, Scrollable threads use MessageScroller (+1 more)
+### Community 116 - "SocketsPage.tsx"
+Cohesion: 0.08
+Nodes (52): login(), logout(), postAuth(), setupAdmin(), deleteDeviceContainer(), postContainerLifecycle(), startDeviceContainer(), stopDeviceContainer() (+44 more)
 
-### Community 116 - "mutations.ts"
-Cohesion: 0.09
-Nodes (46): login(), logout(), postAuth(), setupAdmin(), deleteDeviceContainer(), postContainerLifecycle(), startDeviceContainer(), stopDeviceContainer() (+38 more)
+### Community 117 - "DockerEndpointOptions"
+Cohesion: 0.33
+Nodes (3): DockerEndpointOptions, Endpoint, DockerEndpointOptionsTests
 
-### Community 117 - "main.tsx"
-Cohesion: 0.32
-Nodes (5): motion, react-dom, @tanstack/react-query, queryClient, originalFetch
+### Community 119 - "ScriptedHttpMessageHandler"
+Cohesion: 0.23
+Nodes (4): OciAuthenticatedResponse, Response, Token, ScriptedHttpMessageHandler
 
-### Community 119 - "DomeSocketApiFactory"
-Cohesion: 0.17
-Nodes (3): ClientKey, DomeSocketApiFactory, DependencyInjection
+### Community 123 - "RegistryVersionInfo"
+Cohesion: 0.50
+Nodes (3): RegistryVersionInfo, RemoteDigest, Tags
 
 ### Community 124 - "Dome.Business.Auth"
-Cohesion: 0.05
-Nodes (22): Dome.Business.Auth, Dome.Api.Endpoints.Auth, Dome.Api.Auth, Dome.Shared.Auth, Dome.Business.Tests.Auth, DependencyInjection, AuthSignIn, AdminSetupResult (+14 more)
+Cohesion: 0.12
+Nodes (8): Dome.Business.Auth, Dome.Api.Endpoints.Auth, Dome.Api.Auth, Dome.Shared.Auth, Dome.Business.Tests.Auth, LoginRequest, Password, Username
 
 ### Community 125 - "shadcn Logo Images"
 Cohesion: 0.67
@@ -644,13 +667,33 @@ Nodes (3): SARIF upload to code-scanning, OpenSSF Scorecard workflow, Zizmor Git
 Cohesion: 0.67
 Nodes (3): env, PLATFORMS, REGISTRY
 
+### Community 129 - "Socket"
+Cohesion: 0.15
+Nodes (9): Socket, Address, CertificateFingerprint, CreatedAt, Id, Name, ProtectedApiKey, SocketRepository (+1 more)
+
+### Community 137 - "GetDeviceDiagramEndpoint"
+Cohesion: 0.33
+Nodes (3): GetDeviceDiagramEndpoint, GetDeviceDiagramRequest, SocketName
+
 ### Community 139 - "DockerHubRegistryProvider"
 Cohesion: 0.33
 Nodes (5): DockerHubRegistryProvider, DefaultTokenRealm, DefaultTokenService, RegistryApiHost, DockerHubRegistryProviderTests
 
+### Community 140 - "AuthStatusResponse"
+Cohesion: 0.40
+Nodes (5): AuthStatusResponse, Authenticated, OnboardingCompleted, SetupRequired, Username
+
+### Community 142 - "SetupAdminRequest"
+Cohesion: 0.50
+Nodes (3): SetupAdminRequest, Password, Username
+
+### Community 143 - "fastendpoints"
+Cohesion: 0.17
+Nodes (7): Dome.Shared.Sockets, Dome.Business.Sockets, Dome.Api.Endpoints.Sockets, CreateSocketRequest, Address, Key, Name
+
 ### Community 144 - "DeviceContainerCommandResult"
-Cohesion: 0.19
-Nodes (6): DeviceContainerCommandResult, IsContainerNotFound, IsDeviceNotFound, IsSuccess, DeviceContainerCommandService, DeviceContainerCommandServiceTests
+Cohesion: 0.16
+Nodes (7): DeviceContainerCommandResult, IsContainerNotFound, IsDeviceNotFound, IsSuccess, DeviceContainerCommandService, IDeviceContainerCommandService, DeviceContainerCommandServiceTests
 
 ### Community 146 - "ComposeYamlEditor.tsx"
 Cohesion: 0.40
@@ -666,22 +709,22 @@ Nodes (3): dompurify, overrides, monaco-editor
 
 ## Knowledge Gaps
 - **409 isolated node(s):** `npm`, `@fontsource-variable/ibm-plex-sans`, `@fontsource-variable/jetbrains-mono`, `cn`, `@shadcn/lint` (+404 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 989 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1007 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Socket` connect `Socket` to `.DeleteUnmanagedAsync`, `IStackRepository`, `Fact`, `DeviceContainerCommandResult`, `SocketService`, `Dome.Business.Stacks`, `EF Core Migrations`, `SocketState`, `DomeSocketApiFactoryTests`, `.GetDiagramAsync`, `DomeSocketApiFactory.cs`, `IDomeSocketApi`, `Release Documentation Skill`, `ImageVersionCache`, `DeviceImageVersionCheckerTests.cs`, `.CreateService`, `IReadOnlyList`, `DomeDbContext`, `.AddDomeBusiness`, `Guid`, `DomeSocketApiFactory`?**
+- **Why does `shadcn Skill` connect `shadcn CLI Commands` to `components.json`, `shadcn Composition Rules`, `Design System Verification`, `Design System Recipes`, `Design System Page`, `Chat Component Mapping`, `Customization & Theming`, `Base vs Radix Rules`, `shadcn Registry`?**
   _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `cn()` (e.g. with `Helpers` and `Type scale`) actually correct?**
   _`cn()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `npm`, `@fontsource-variable/ibm-plex-sans`, `@fontsource-variable/jetbrains-mono` to the rest of the system?**
   _409 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `SocketsPage.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.07597895967270601 - nodes in this community are weakly interconnected._
-- **Why does `shadcn Skill` connect `shadcn CLI Commands` to `components.json`, `shadcn Composition Rules`, `Design System Verification`, `Design System Page`, `Chat Component Mapping`, `Customization & Theming`, `Base vs Radix Rules`, `AppHeader.tsx`, `shadcn Registry`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
+- **Should `ContainerDetailPane.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.09935064935064936 - nodes in this community are weakly interconnected._
+- **Why does `cn()` connect `sidebar.tsx` to `ContainerDetailPane.tsx`, `Client Auth and Routing`, `react`, `Design System Recipes`, `Design System Verification`, `Design System Page`, `Customization & Theming`?**
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `Socket` (e.g. with `CHANGELOG.md` and `.CreateHttpClient()`) actually correct?**
   _`Socket` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Should `ImageReference` be split into smaller, more focused modules?**

@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Toaster } from '@/components/ui/sonner'
 import { DiagramsPage } from '@/pages/DiagramsPage'
-import { HomePage } from '@/pages/HomePage'
+import { OverviewPage } from '@/pages/OverviewPage'
 import { HostLayout } from '@/pages/HostLayout'
 import { HostsLayout } from '@/pages/HostsLayout'
 import { LoginPage } from '@/pages/LoginPage'
@@ -19,7 +19,7 @@ export default function App() {
         <Route path="onboarding" element={<OnboardingPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route element={<AppLayout />}>
-          <Route index element={<HomePage />} />
+          <Route index element={<OverviewPage />} />
           <Route path="hosts" element={<HostsLayout />}>
             <Route index element={<SocketsPage />} />
             <Route path=":host" element={<HostLayout />}>

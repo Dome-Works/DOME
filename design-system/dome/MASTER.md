@@ -154,6 +154,18 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 - `DialogTitle` uses `font-heading`; footer actions right-aligned, primary last
 - Never a white or light surface
 
+### Host card
+
+- Whole card is a link to the host (Interactive card rules, `focus-visible:ring-2 ring-ring`); `Card` > header (name in `font-heading`, truncated, status icon + label right) > content with `gap-3`
+- Meta line: `font-mono text-xs text-muted-foreground` (address, version), optional outline `Badge` for a pending socket update
+- Container stat: `font-mono tabular-nums` count + "running" label; thin bar `h-1 rounded-full bg-muted` with `bg-status-running` fill, `aria-hidden` (numbers carry the meaning)
+- Update count: outline `Badge`, count in `font-mono tabular-nums text-status-update`
+- Loading uses `Skeleton` placeholders, never a spinner
+
+### Stat tile
+
+- `Card` with `text-xs text-muted-foreground` label above a `font-mono text-2xl font-semibold tabular-nums` value; tiles sit in a wrapping row (`flex flex-wrap gap-4`, `flex-1 basis-40`)
+
 ### Badges and Status
 
 - Base: `h-5 px-2 rounded-md text-xs font-medium`
