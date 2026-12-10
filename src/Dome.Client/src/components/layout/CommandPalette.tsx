@@ -31,6 +31,7 @@ import {
   CommandList,
 } from '@/components/ui/command'
 import { useHostActions } from '@/hooks/useHostActions'
+import { usePendingContainers } from '@/hooks/usePendingContainers'
 import { useHostSelection } from '@/hooks/useHostSelection'
 import {
   buildActionItems,
@@ -88,6 +89,7 @@ export function CommandPalette({
   const host = matchPath('/hosts/:host/*', pathname)?.params.host ?? null
   const { selectedContainerId, selectedStackId } = useHostSelection()
   const { isActionPending, runContainerAction, deployStack } = useHostActions(host)
+  const pendingOf = usePendingContainers()
   const diagram = host ? diagrams[host] : undefined
   const items = [
     ...(host
@@ -96,6 +98,7 @@ export function CommandPalette({
           host,
           { container: selectedContainerId, stack: selectedStackId },
           diagram,
+          (target) => pendingOf(host, target),
         )
       : []),
     ...buildCommandItems(devices ?? [], diagrams),
@@ -142,7 +145,12 @@ export function CommandPalette({
           return (
             <CommandGroup key={group} heading={group}>
               {groupItems.map((item) => {
-                const state = item.state ? containerStateView(item.state) : null
+                const state = item.container
+                  ? containerStateView(
+                      item.container.container,
+                      pendingOf(item.container.deviceName, item.container.container),
+                    )
+                  : null
                 const ItemIcon = state?.icon ?? actionIcons[item.id] ?? Icon
                 return (
                   <CommandItem
@@ -151,7 +159,13 @@ export function CommandPalette({
                     disabled={item.action !== undefined && isActionPending}
                     onSelect={() => run(item)}
                   >
-                    <ItemIcon className={cn(state?.className, item.destructive && 'text-destructive')} />
+                    <ItemIcon
+                      className={cn(
+                        state?.className,
+                        state?.iconClassName,
+                        item.destructive && 'text-destructive',
+                      )}
+                    />
                     <span className="truncate">{item.label}</span>
                     {state && (
                       <span className="text-xs text-muted-foreground">

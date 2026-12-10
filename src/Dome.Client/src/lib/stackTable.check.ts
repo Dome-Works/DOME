@@ -29,6 +29,9 @@ const c = (
   digest: null,
   totalBytes,
   volumes: [],
+  startedAt: null,
+  exitCode: null,
+  health: null,
 })
 
 const rows = buildStackRows(

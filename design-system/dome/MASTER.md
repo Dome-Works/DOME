@@ -70,7 +70,7 @@ Exposed through `@theme inline` as `--color-status-*`, used as `text-status-runn
 
 ### Container Status Mapping
 
-Source: `src/Dome.Client/src/lib/containerState.ts` (`containerStateView(state)`). The state is trimmed and lower-cased; the label is the capitalised state ("Unknown" when empty). Icons are lucide, shown with the label, never colour alone.
+Source: `src/Dome.Client/src/lib/containerState.ts` (`containerStateView(container, pending)`). The state is trimmed and lower-cased; the label is the capitalised state ("Unknown" when empty). Exited and dead add the exit code when known ("Exited (137)"), keeping their colour. Icons are lucide, shown with the label, never colour alone.
 
 | State | Icon | Token class |
 |-------|------|-------------|
@@ -80,6 +80,8 @@ Source: `src/Dome.Client/src/lib/containerState.ts` (`containerStateView(state)`
 | created | `CircleDot` | `text-status-created` |
 | exited, stopped | `CircleStop` | `text-status-stopped` |
 | dead | `CircleX` | `text-status-error` |
+| running + health `unhealthy` ("Unhealthy") | `CircleAlert` | `text-status-error` |
+| In progress: `removing` ("Removing"), running + health `starting` ("Starting"), or a DOME action in flight ("Starting…", "Stopping…", "Deleting…", "Deploying…"; overrides everything) | `LoaderCircle` with `motion-safe:animate-spin` | `text-status-restarting` |
 | anything else | `CircleX` | `text-muted-foreground` |
 
 ### Busy buttons

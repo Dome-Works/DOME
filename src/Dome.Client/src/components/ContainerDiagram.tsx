@@ -19,6 +19,8 @@ import type { Container } from '../types/containers'
 import type { DeviceDiagram, FocusRequest } from '../types/diagram'
 import { groupDiagram, stackCanvasId } from '../types/diagram'
 import type { ContainerImageVersionCheck } from '../types/imageVersionChecks'
+import { usePendingContainers } from '../hooks/usePendingContainers'
+import type { PendingAction } from '../lib/containerState'
 import { ContainerNode, type ContainerNodeType } from './ContainerNode'
 import { StackNode, type StackNodeType } from './StackNode'
 
@@ -50,6 +52,7 @@ function groupWidth(memberCount: number): number {
 function toGraph(
   diagram: DeviceDiagram,
   checksByContainerId: ReadonlyMap<string, ContainerImageVersionCheck>,
+  pendingOf: (container: Container) => PendingAction | null,
 ): {
   nodes: DiagramNode[]
   edges: Edge[]
@@ -71,6 +74,9 @@ function toGraph(
       data: {
         name: container.name,
         state: container.state,
+        health: container.health ?? null,
+        exitCode: container.exitCode ?? null,
+        pending: pendingOf(container),
         totalBytes: container.totalBytes,
         versionKind: check?.kind,
         currentTag: check?.currentTag,
@@ -173,6 +179,7 @@ function FocusController({ focusRequest }: { focusRequest?: FocusRequest }) {
 }
 
 type ContainerDiagramProps = {
+  deviceName: string
   diagram: DeviceDiagram
   versionChecks: readonly ContainerImageVersionCheck[]
   selectedContainerId: string | null
@@ -183,6 +190,7 @@ type ContainerDiagramProps = {
 }
 
 export function ContainerDiagram({
+  deviceName,
   diagram,
   versionChecks,
   selectedContainerId,
@@ -191,6 +199,7 @@ export function ContainerDiagram({
   onStackSelect,
   focusRequest,
 }: ContainerDiagramProps) {
+  const pendingByHost = usePendingContainers()
   const checksByContainerId = useMemo(() => {
     const checks = new Map<string, ContainerImageVersionCheck>()
     for (const check of versionChecks) {
@@ -200,22 +209,28 @@ export function ContainerDiagram({
     return checks
   }, [versionChecks])
   const graph = useMemo(
-    () => toGraph(diagram, checksByContainerId),
-    [diagram, checksByContainerId],
+    () =>
+      toGraph(diagram, checksByContainerId, (container) =>
+        pendingByHost(deviceName, container),
+      ),
+    [diagram, checksByContainerId, pendingByHost, deviceName],
   )
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([])
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([])
 
   useEffect(() => {
-    setNodes(
-      graph.nodes.map((node) => ({
+    setNodes((current) => {
+      const previous = new Map(current.map((node) => [node.id, node]))
+      return graph.nodes.map((node) => ({
+        ...previous.get(node.id),
         ...node,
+        position: previous.get(node.id)?.position ?? node.position,
         selected:
           node.type === 'container'
             ? node.id === selectedContainerId
             : node.id === selectedStackCanvasId,
-      })),
-    )
+      }))
+    })
     const selectedId = selectedContainerId ?? selectedStackCanvasId
     setEdges(
       graph.edges.map((edge) => ({

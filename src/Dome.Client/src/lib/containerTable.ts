@@ -1,4 +1,4 @@
-import { containerStateView } from './containerState'
+import { containerStateView, type PendingAction } from './containerState'
 import { isVisibleImageVersionCheck } from './imageVersionChecks'
 import type { Container } from '../types/containers'
 import type {
@@ -7,7 +7,7 @@ import type {
 } from '../types/imageVersionChecks'
 
 export type StateFilter = 'all' | 'running' | 'stopped' | 'other'
-export type SortKey = 'name' | 'state' | 'stack' | 'image' | 'size'
+export type SortKey = 'name' | 'state' | 'stack' | 'image' | 'uptime' | 'size'
 export type SortDir = 'asc' | 'desc'
 
 export type ContainerRow = {
@@ -17,6 +17,10 @@ export type ContainerRow = {
   stack: string | null
   image: string
   totalBytes: number
+  health: string | null
+  exitCode: number | null
+  startedAt: string | null
+  pending: PendingAction | null
   update: {
     kind: ImageVersionKind
     currentTag: string | null
@@ -34,6 +38,7 @@ export function stateGroup(stateKey: string): Exclude<StateFilter, 'all'> {
 export function buildRows(
   containers: Container[],
   checks: ContainerImageVersionCheck[],
+  pendingOf: (container: Container) => PendingAction | null = () => null,
 ): ContainerRow[] {
   const checkById = new Map(checks.map((check) => [check.containerId, check]))
   return containers.map((container) => {
@@ -45,6 +50,10 @@ export function buildRows(
       stack: container.stack || null,
       image: container.image,
       totalBytes: container.totalBytes,
+      health: container.health ?? null,
+      exitCode: container.exitCode ?? null,
+      startedAt: container.startedAt ?? null,
+      pending: pendingOf(container),
       update:
         check && isVisibleImageVersionCheck(check.kind)
           ? {
@@ -79,6 +88,11 @@ export function stateCounts(rows: ContainerRow[]): Record<StateFilter, number> {
   return counts
 }
 
+const uptimeSortValue = (row: ContainerRow) => {
+  const started = row.stateKey === 'running' && row.startedAt ? Date.parse(row.startedAt) : NaN
+  return Number.isNaN(started) ? Infinity : started
+}
+
 const byName = (a: ContainerRow, b: ContainerRow) =>
   a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
 
@@ -92,6 +106,8 @@ function compare(a: ContainerRow, b: ContainerRow, key: SortKey): number {
       })
     case 'image':
       return a.image.localeCompare(b.image, undefined, { sensitivity: 'base' })
+    case 'uptime':
+      return uptimeSortValue(b) - uptimeSortValue(a)
     case 'size':
       return a.totalBytes - b.totalBytes
     default:
@@ -112,7 +128,7 @@ export function planBulk(
   rows: ContainerRow[],
   checked: ReadonlySet<string>,
 ): { start: string[]; stop: string[] } {
-  const picked = rows.filter((row) => checked.has(row.id))
+  const picked = rows.filter((row) => checked.has(row.id) && !row.pending)
   return {
     start: picked
       .filter((row) => row.stateKey !== 'running' && row.stateKey !== 'paused')

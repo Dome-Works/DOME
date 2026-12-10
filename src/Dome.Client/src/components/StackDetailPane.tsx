@@ -11,8 +11,10 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useHostSelection } from '@/hooks/useHostSelection'
+import { usePendingContainers } from '@/hooks/usePendingContainers'
 import { formatBytes } from '@/lib/bytes'
 import { containerStateView } from '@/lib/containerState'
+import { cn } from '@/lib/utils'
 import type { Container } from '@/types/containers'
 import type { DiagramStack } from '@/types/diagram'
 
@@ -41,6 +43,7 @@ export function StackDetailPane({
   onDeploy,
   onDelete,
 }: StackDetailPaneProps) {
+  const pendingOf = usePendingContainers()
   const { dialog, setDialog } = useHostSelection()
   const isEditorOpen = dialog === 'compose'
   const isDeleteOpen = dialog === 'delete'
@@ -220,7 +223,7 @@ export function StackDetailPane({
           {containers.length > 0 ? (
             <ul className="flex flex-col">
               {containers.map((container) => {
-                const state = containerStateView(container.state)
+                const state = containerStateView(container, pendingOf(deviceName, container))
                 const StateIcon = state.icon
                 return (
                   <li key={container.id}>
@@ -231,7 +234,7 @@ export function StackDetailPane({
                     >
                       <span className="min-w-0 truncate font-mono">{container.name}</span>
                       <span className={`inline-flex shrink-0 items-center gap-1.5 ${state.className}`}>
-                        <StateIcon className="size-3.5" aria-hidden="true" />
+                        <StateIcon className={cn('size-3.5', state.iconClassName)} aria-hidden="true" />
                         {state.label}
                       </span>
                     </button>

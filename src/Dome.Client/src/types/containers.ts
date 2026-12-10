@@ -8,6 +8,9 @@ export type Container = {
   digest: string | null
   totalBytes: number
   volumes: ContainerVolume[]
+  startedAt: string | null
+  exitCode: number | null
+  health: string | null
 }
 
 export type ContainerVolume = {

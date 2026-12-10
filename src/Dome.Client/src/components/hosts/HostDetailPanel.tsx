@@ -7,6 +7,7 @@ import { StackDetailPane } from '@/components/StackDetailPane'
 import type { DevicesState } from '@/hooks/useDeviceDiagrams'
 import { useHostActions } from '@/hooks/useHostActions'
 import { useHostSelection } from '@/hooks/useHostSelection'
+import { usePendingContainers } from '@/hooks/usePendingContainers'
 import { stackCanvasId } from '@/types/diagram'
 
 type HostDetailPanelProps = {
@@ -46,6 +47,7 @@ export function HostDetailPanel({ host, devicesState, panelSlot }: HostDetailPan
     deployingStackIds,
     deletingProjectNames,
   } = useHostActions(host)
+  const pendingOf = usePendingContainers()
 
   const diagram =
     (knownDeviceName ? diagramQuery.data : undefined) ?? {
@@ -75,6 +77,8 @@ export function HostDetailPanel({ host, devicesState, panelSlot }: HostDetailPan
           ) ?? null
         }
         onClose={() => selectContainer(null)}
+        pending={pendingOf(host, selectedContainer)}
+        now={diagramQuery.dataUpdatedAt}
         isActionPending={isActionPending || diagramQuery.isFetching}
         onStart={() => {
           void runContainerAction('start', selectedContainer)

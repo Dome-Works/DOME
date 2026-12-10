@@ -164,6 +164,7 @@ export function HostTopologyPage() {
         {activeDeviceName ? (
           <ContainerDiagram
             key={activeDeviceName}
+            deviceName={activeDeviceName}
             diagram={diagram}
             versionChecks={versionChecks}
             selectedContainerId={selectedContainerId}

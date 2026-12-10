@@ -48,6 +48,7 @@ type ContainerVariables = { deviceName: string; containerId: string }
 export function useStartContainer() {
   const queryClient = useQueryClient()
   return useMutation({
+    mutationKey: ['startContainer'],
     mutationFn: ({ deviceName, containerId }: ContainerVariables) =>
       startDeviceContainer(deviceName, containerId),
     onSettled: (_data, _error, { deviceName }) =>
@@ -58,6 +59,7 @@ export function useStartContainer() {
 export function useBulkContainerAction() {
   const queryClient = useQueryClient()
   return useMutation({
+    mutationKey: ['bulkContainerAction'],
     mutationFn: async ({
       deviceName,
       containerIds,
@@ -90,6 +92,7 @@ export function useBulkContainerAction() {
 export function useStopContainer() {
   const queryClient = useQueryClient()
   return useMutation({
+    mutationKey: ['stopContainer'],
     mutationFn: ({ deviceName, containerId }: ContainerVariables) =>
       stopDeviceContainer(deviceName, containerId),
     onSettled: (_data, _error, { deviceName }) =>
@@ -100,6 +103,7 @@ export function useStopContainer() {
 export function useDeleteContainer() {
   const queryClient = useQueryClient()
   return useMutation({
+    mutationKey: ['deleteContainer'],
     mutationFn: ({
       deviceName,
       containerId,
@@ -153,6 +157,7 @@ export function useDeployStack() {
     }: {
       deviceName: string
       stackId: string
+      projectName: string
     }) => deployDeviceStack(deviceName, stackId),
     onSettled: (_data, _error, { deviceName }) =>
       invalidateDevice(queryClient, deviceName),

@@ -28,6 +28,36 @@ internal static class ContainerMapper
         };
     }
 
+    public static ContainerResponse ApplyInspect(
+        ContainerResponse container,
+        ContainerInspectResponse? inspect)
+    {
+        var state = inspect?.State;
+        if (state is null)
+        {
+            return container;
+        }
+
+        var running = container.State is "running" or "paused" or "restarting";
+        var finished = container.State is "exited" or "dead";
+        var health = !running ? null : state.Health?.Status?.Trim().ToLowerInvariant();
+
+        return container with
+        {
+            StartedAt = running
+                && DateTimeOffset.TryParse(
+                    state.StartedAt,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AssumeUniversal,
+                    out var startedAt)
+                && startedAt.Year > 1
+                    ? startedAt.ToUniversalTime()
+                    : null,
+            ExitCode = finished ? (int)state.ExitCode : null,
+            Health = health is "starting" or "healthy" or "unhealthy" ? health : null,
+        };
+    }
+
     public static string? ResolveDigest(string? image)
     {
         if (string.IsNullOrWhiteSpace(image))

@@ -11,8 +11,8 @@ Overrides `MASTER.md` where stated. Source: `HostContainersPage.tsx`, `lib/conta
 
 ## Table
 
-- Columns: checkbox (`w-10`), Name (`font-mono`), Status (icon + label in the status colour), Stack (muted, "—" when none), Image (`font-mono`, `max-w-64 truncate`, full value in `title`), Update (`ImageVersionCheckIcon` + kind, `text-status-update`, only when a check is visible), Size (`font-mono tabular-nums`, right-aligned).
-- Sorting: headers are `button`s inside `th` with `aria-sort`; Name, Status, Stack, Image, Size are sortable (Update is not). Clicking the active header flips direction; default is Name ascending; Name is always the tiebreaker. Active header is `text-primary` with an arrow icon.
+- Columns: checkbox (`w-10`), Name (`font-mono`), Status (icon + label in the status colour; while a DOME action is in flight the pending label with a spinning `LoaderCircle`, e.g. "Starting…"; bulk rows stay pending until the whole run ends), Uptime (muted, "n minutes/hours/days/weeks/months/years" for running containers, "—" otherwise), Stack (muted, "—" when none), Image (`font-mono`, `max-w-64 truncate`, full value in `title`), Update (`ImageVersionCheckIcon` + kind, `text-status-update`, only when a check is visible), Size (`font-mono tabular-nums`, right-aligned).
+- Sorting: headers are `button`s inside `th` with `aria-sort`; Name, Status, Uptime, Stack, Image, Size are sortable (Update is not). Clicking the active header flips direction; default is Name ascending; Name is always the tiebreaker. Active header is `text-primary` with an arrow icon.
 
 ## Selection and detail panel
 
@@ -22,7 +22,7 @@ Overrides `MASTER.md` where stated. Source: `HostContainersPage.tsx`, `lib/conta
 
 - Row checkbox: `aria-label="Select <name>"`, never selects the row. Header checkbox "Select all containers" checks the visible (filtered) rows; `indeterminate` when only some are checked.
 - With at least one row checked the toolbar shows `N selected` (`aria-live="polite"`), outline `Start` (`Play`) and `Stop` (`Square`), and ghost `Clear`.
-- Bulk acts only on visible checked rows; rows hidden by a filter are unchecked. Start applies to checked rows that are not running and not paused (paused is skipped); Stop applies to running rows. A button is `disabled` when no checked row applies.
+- Bulk acts only on visible checked rows; rows hidden by a filter are unchecked. Start applies to checked rows that are not running and not paused (paused is skipped); Stop applies to running rows. Rows with a DOME action in flight are skipped. A button is `disabled` when no checked row applies.
 - Runs sequentially. While running, the active button shows a spinning `RefreshCw` and all bulk buttons and checkboxes are `disabled`. Ends with one summary toast: "Started 3 containers" / "Stopped 2, 1 failed" (error toast, first error message as description). Succeeded rows are unchecked. The checked set resets when the host changes and drops ids that disappear.
 
 ## States

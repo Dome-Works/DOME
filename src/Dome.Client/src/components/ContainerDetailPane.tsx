@@ -5,8 +5,15 @@ import type { Container, ContainerVolume } from '@/types/containers'
 import type { ContainerImageVersionCheck } from '@/types/imageVersionChecks'
 import { ImageVersionCheckIcon } from './ImageVersionCheckIcon'
 import { imageVersionCheckDescription, isVisibleImageVersionCheck } from '@/lib/imageVersionChecks'
-import { canStartContainer, canStopContainer, containerStateView } from '@/lib/containerState'
+import {
+  canStartContainer,
+  canStopContainer,
+  containerStateView,
+  type PendingAction,
+} from '@/lib/containerState'
 import { formatBytes } from '@/lib/bytes'
+import { formatUptime } from '@/lib/uptime'
+import { cn } from '@/lib/utils'
 import { ConfirmDeleteDialog } from './ConfirmDeleteDialog'
 import { DetailPaneMotion } from './DetailPaneMotion'
 import { Badge } from './ui/badge'
@@ -25,6 +32,8 @@ type ContainerDetailPaneProps = {
   container: Container
   versionCheck?: ContainerImageVersionCheck | null
   onClose: () => void
+  pending: PendingAction | null
+  now: number
   onStart: () => void
   onStop: () => void
   onDelete: (removeVolumes: boolean) => Promise<string | null>
@@ -59,6 +68,8 @@ export function ContainerDetailPane({
   container,
   versionCheck = null,
   onClose,
+  pending,
+  now,
   onStart,
   onStop,
   onDelete,
@@ -67,7 +78,10 @@ export function ContainerDetailPane({
   const { dialog, setDialog } = useHostSelection()
   const isDeleteOpen = dialog === 'delete'
   const setIsDeleteOpen = (open: boolean) => setDialog(open ? 'delete' : null)
-  const state = containerStateView(container.state)
+  const state = containerStateView(container, pending)
+  const uptime =
+    state.key === 'running' ? formatUptime(container.startedAt, now) : null
+  const health = container.health?.trim().toLowerCase()
   const StateIcon = state.icon
 
   return (
@@ -90,14 +104,21 @@ export function ContainerDetailPane({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className={`inline-flex items-center gap-1.5 text-sm ${state.className}`}>
-            <StateIcon className="size-4" aria-hidden="true" />
+          <span className={cn('inline-flex items-center gap-1.5 text-sm', state.className)}>
+            <StateIcon className={cn('size-4', state.iconClassName)} aria-hidden="true" />
             {state.label}
           </span>
+          {uptime ? <span className="text-sm text-muted-foreground">Up {uptime}</span> : null}
           <Badge variant="outline">
             <span className="font-mono tabular-nums">{formatBytes(container.totalBytes)}</span>
           </Badge>
         </div>
+
+        {health ? (
+          <p className="text-sm text-muted-foreground">
+            Health check: <span className="capitalize">{health}</span>
+          </p>
+        ) : null}
 
         {container.image ? (
           <p className="font-mono text-xs break-all text-muted-foreground">{container.image}</p>
@@ -120,7 +141,7 @@ export function ContainerDetailPane({
                 type="button"
                 variant="outline"
                 size="icon-sm"
-                disabled={isActionPending || !canStartContainer(container.state)}
+                disabled={isActionPending || !canStartContainer(container.state, pending)}
                 onClick={onStart}
                 aria-label="Start container"
               >
@@ -135,7 +156,7 @@ export function ContainerDetailPane({
                 type="button"
                 variant="outline"
                 size="icon-sm"
-                disabled={isActionPending || !canStopContainer(container.state)}
+                disabled={isActionPending || !canStopContainer(container.state, pending)}
                 onClick={onStop}
                 aria-label="Stop container"
               >
@@ -150,7 +171,7 @@ export function ContainerDetailPane({
                 type="button"
                 variant="destructive"
                 size="icon-sm"
-                disabled={isActionPending}
+                disabled={isActionPending || pending !== null}
                 onClick={() => setIsDeleteOpen(true)}
                 aria-label="Delete container"
               >
@@ -165,7 +186,7 @@ export function ContainerDetailPane({
             title="Delete container?"
             description={`This permanently deletes ${container.name}. Running containers are force-stopped. This action cannot be undone.`}
             volumesLabel="Also delete anonymous volumes"
-            isPending={isActionPending}
+            isPending={isActionPending || pending !== null}
             onConfirm={onDelete}
           />
         </div>

@@ -20,6 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { useHostSelection } from '@/hooks/useHostSelection'
+import { usePendingContainers } from '@/hooks/usePendingContainers'
 import { formatBytes } from '@/lib/bytes'
 import { containerStateView } from '@/lib/containerState'
 import {
@@ -34,6 +35,7 @@ import {
   type SortKey,
   type StateFilter,
 } from '@/lib/containerTable'
+import { formatUptime } from '@/lib/uptime'
 import { cn } from '@/lib/utils'
 
 const CHIPS: { value: StateFilter; label: string }[] = [
@@ -46,6 +48,7 @@ const CHIPS: { value: StateFilter; label: string }[] = [
 const COLUMNS: { key: SortKey; label: string; className?: string }[] = [
   { key: 'name', label: 'Name' },
   { key: 'state', label: 'Status' },
+  { key: 'uptime', label: 'Uptime' },
   { key: 'stack', label: 'Stack' },
   { key: 'image', label: 'Image' },
   { key: 'size', label: 'Size', className: 'text-right' },
@@ -65,9 +68,13 @@ export function HostContainersPage() {
 
   const containers = diagramQuery.data?.containers
   const checks = checksQuery.data?.checks
+  const pendingOf = usePendingContainers()
   const rows = useMemo(
-    () => buildRows(containers ?? [], checks ?? []),
-    [containers, checks],
+    () =>
+      buildRows(containers ?? [], checks ?? [], (container) =>
+        pendingOf(host, container),
+      ),
+    [containers, checks, pendingOf, host],
   )
   const counts = useMemo(() => stateCounts(rows), [rows])
   const visible = useMemo(
@@ -134,6 +141,7 @@ export function HostContainersPage() {
       dir: current.key === key && current.dir === 'asc' ? 'desc' : 'asc',
     }))
 
+  const now = diagramQuery.dataUpdatedAt
   const isLoading = !diagramQuery.data && !diagramQuery.isError
   const isError = !diagramQuery.data && diagramQuery.isError
 
@@ -293,7 +301,12 @@ export function HostContainersPage() {
             </TableHeader>
             <TableBody>
               {visible.map((row) => {
-                const view = containerStateView(row.stateKey)
+                const view = containerStateView(
+                  { state: row.stateKey, health: row.health, exitCode: row.exitCode },
+                  row.pending,
+                )
+                const uptime =
+                  row.stateKey === 'running' ? formatUptime(row.startedAt, now) : null
                 const StateIcon = view.icon
                 const selected = row.id === selectedContainerId
                 const open = () => {
@@ -331,9 +344,15 @@ export function HostContainersPage() {
                     </TableCell>
                     <TableCell>
                       <span className={cn('inline-flex items-center gap-1.5', view.className)}>
-                        <StateIcon aria-hidden="true" className="size-3.5" />
+                        <StateIcon
+                          aria-hidden="true"
+                          className={cn('size-3.5', view.iconClassName)}
+                        />
                         {view.label}
                       </span>
+                    </TableCell>
+                    <TableCell>
+                      <span className="text-muted-foreground">{uptime ?? '—'}</span>
                     </TableCell>
                     <TableCell>
                       <span className="text-muted-foreground">{row.stack ?? '—'}</span>

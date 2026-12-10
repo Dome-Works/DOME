@@ -2,7 +2,7 @@ import { Handle, Position, type Node, type NodeProps } from '@xyflow/react'
 import { Badge } from './ui/badge'
 import { ImageVersionCheckIcon } from './ImageVersionCheckIcon'
 import { cn } from '../lib/utils'
-import { containerStateView } from '../lib/containerState'
+import { containerStateView, type PendingAction } from '../lib/containerState'
 import { formatBytes } from '../lib/bytes'
 import { isVisibleImageVersionCheck } from '../lib/imageVersionChecks'
 import type { ImageVersionKind } from '../types/imageVersionChecks'
@@ -10,6 +10,9 @@ import type { ImageVersionKind } from '../types/imageVersionChecks'
 export type ContainerNodeData = {
   name: string
   state: string
+  health: string | null
+  exitCode: number | null
+  pending: PendingAction | null
   totalBytes: number
   versionKind?: ImageVersionKind
   currentTag?: string | null
@@ -20,7 +23,7 @@ export type ContainerNodeType = Node<ContainerNodeData, 'container'>
 
 export function ContainerNode({ data, selected }: NodeProps<ContainerNodeType>) {
   const totalBytesLabel = formatBytes(data.totalBytes)
-  const state = containerStateView(data.state)
+  const state = containerStateView(data, data.pending)
   const StateIcon = state.icon
 
   return (
@@ -45,7 +48,7 @@ export function ContainerNode({ data, selected }: NodeProps<ContainerNodeType>) 
               />
             ) : null}
             <span className={cn('flex items-center gap-1 text-xs', state.className)}>
-              <StateIcon className="size-3.5" aria-hidden="true" />
+              <StateIcon className={cn('size-3.5', state.iconClassName)} aria-hidden="true" />
               {state.label}
             </span>
           </span>

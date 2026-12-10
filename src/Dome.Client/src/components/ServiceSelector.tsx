@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { usePendingContainers } from '@/hooks/usePendingContainers'
 import { containerStateView } from '@/lib/containerState'
 import { cn } from '@/lib/utils'
 import type { Container } from '@/types/containers'
@@ -66,6 +67,7 @@ export function ServiceSelector(props: Readonly<ServiceSelectorProps>) {
     onRetry,
   } = props
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
+  const pendingOf = usePendingContainers()
 
   const toggle = (key: string) =>
     setCollapsed((current) => {
@@ -74,7 +76,9 @@ export function ServiceSelector(props: Readonly<ServiceSelectorProps>) {
       return next
     })
 
-  const renderContainer = (deviceName: string, container: Container, active: boolean) => (
+  const renderContainer = (deviceName: string, container: Container, active: boolean) => {
+    const view = containerStateView(container, pendingOf(deviceName, container))
+    return (
     <li key={container.id}>
       <div
         className={cn(ROW, 'pl-5')}
@@ -82,8 +86,10 @@ export function ServiceSelector(props: Readonly<ServiceSelectorProps>) {
       >
         <span
           className={cn(
-            'size-2 flex-none rounded-full bg-status-stopped',
-            container.state.trim().toLowerCase() === 'running' && 'bg-status-running',
+            'size-2 flex-none rounded-full',
+            view.busy || view.key === 'running'
+              ? cn('bg-current', view.className)
+              : 'bg-status-stopped',
           )}
           aria-hidden="true"
         />
@@ -93,11 +99,12 @@ export function ServiceSelector(props: Readonly<ServiceSelectorProps>) {
           onClick={() => onSelectContainer(deviceName, container)}
         >
           {container.name}
-          <span className="sr-only">, {containerStateView(container.state).label}</span>
+          <span className="sr-only">, {view.label}</span>
         </button>
       </div>
     </li>
-  )
+    )
+  }
 
   const renderTree = (deviceName: string, diagram: DeviceDiagram, active: boolean) => (
     <ul className={cn(LIST, 'pl-4')}>

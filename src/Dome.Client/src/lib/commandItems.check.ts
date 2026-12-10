@@ -52,6 +52,14 @@ equal(running[3].destructive, true)
 
 const exited = { ...diagram, containers: [{ ...diagram.containers[0], state: 'exited' }] }
 equal(buildActionItems(path, 'alpha', { container: 'c1', stack: null }, exited)[0].action, 'start')
+equal(
+  ids(buildActionItems(path, 'alpha', { container: 'c1', stack: null }, diagram, () => 'stopping')),
+  'action:topology,action:containers',
+)
+equal(
+  ids(buildActionItems(path, 'alpha', { container: null, stack: 'stack:s1' }, diagram, (t) => (t.stack === 'web' ? 'deploying' : null))),
+  'action:topology,action:stacks',
+)
 
 const managed = buildActionItems(path, 'alpha', { container: null, stack: 'stack:s1' }, diagram)
 equal(ids(managed), 'action:deploy,action:compose,action:topology,action:stacks,action:delete')

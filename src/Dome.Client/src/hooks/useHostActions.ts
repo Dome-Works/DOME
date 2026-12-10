@@ -70,7 +70,7 @@ export function useHostActions(host: string | null) {
     }
 
     try {
-      await deployStackMutation.mutateAsync({ deviceName: host, stackId })
+      await deployStackMutation.mutateAsync({ deviceName: host, stackId, projectName })
       toast.success(`Deployed ${projectName}.`)
       return true
     } catch (error) {

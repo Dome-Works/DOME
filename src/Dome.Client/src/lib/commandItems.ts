@@ -1,5 +1,6 @@
+import type { Container } from '../types/containers'
 import type { Device } from '../types/devices'
-import { canStartContainer, canStopContainer } from './containerState'
+import { canStartContainer, canStopContainer, type PendingAction } from './containerState'
 import { stackCanvasId, type DeviceDiagram } from '../types/diagram'
 
 export type CommandGroup = 'Actions' | 'Pages' | 'Hosts' | 'Stacks' | 'Containers' | 'Volumes'
@@ -11,7 +12,7 @@ export type CommandItem = {
   detail: string
   keywords: string[]
   to: string
-  state?: string
+  container?: { deviceName: string; container: Container }
   action?: 'start' | 'stop' | 'deploy'
   destructive?: boolean
   replace?: boolean
@@ -74,7 +75,7 @@ export function buildCommandItems(
         detail: name,
         keywords: [name, container.image, container.state],
         to,
-        state: container.state,
+        container: { deviceName: name, container },
       })
       for (const volume of container.volumes) {
         items.push({
@@ -96,6 +97,7 @@ export function buildActionItems(
   host: string,
   selection: { container: string | null; stack: string | null },
   diagram: DeviceDiagram | undefined,
+  pendingOf: (target: { id: string; stack: string | null }) => PendingAction | null = () => null,
 ): CommandItem[] {
   const base = `/hosts/${encodeURIComponent(host)}`
   const item = (id: string, label: string, to: string, extra: Partial<CommandItem> = {}) =>
@@ -103,20 +105,25 @@ export function buildActionItems(
 
   const container = diagram?.containers.find((c) => c.id === selection.container)
   if (container) {
+    const pending = pendingOf(container)
     const query = `?container=${encodeURIComponent(container.id)}`
     return [
-      ...(canStartContainer(container.state)
+      ...(canStartContainer(container.state, pending)
         ? [item('start', `Start ${container.name}`, '', { action: 'start' })]
         : []),
-      ...(canStopContainer(container.state)
+      ...(canStopContainer(container.state, pending)
         ? [item('stop', `Stop ${container.name}`, '', { action: 'stop' })]
         : []),
       item('topology', 'Open in topology', `${base}/topology${query}`),
       item('containers', 'Open in containers', `${base}/containers${query}`),
-      item('delete', `Delete ${container.name}…`, `${pathname}${query}&dialog=delete`, {
-        destructive: true,
-        replace: true,
-      }),
+      ...(pending
+        ? []
+        : [
+            item('delete', `Delete ${container.name}…`, `${pathname}${query}&dialog=delete`, {
+              destructive: true,
+              replace: true,
+            }),
+          ]),
     ]
   }
 
@@ -124,8 +131,9 @@ export function buildActionItems(
   if (stack) {
     const query = `?stack=${encodeURIComponent(stackCanvasId(stack))}`
     const managed = stack.kind === 'managed' && stack.id !== null
+    const pending = pendingOf({ id: '', stack: stack.projectName }) !== null
     return [
-      ...(managed
+      ...(managed && !pending
         ? [
             item('deploy', `Deploy ${stack.projectName}`, '', { action: 'deploy' }),
             item('compose', 'Edit compose…', `${pathname}${query}&dialog=compose`, {
@@ -135,10 +143,14 @@ export function buildActionItems(
         : []),
       item('topology', 'Open in topology', `${base}/topology${query}`),
       item('stacks', 'Open in stacks', `${base}/stacks${query}`),
-      item('delete', `Delete ${stack.projectName}…`, `${pathname}${query}&dialog=delete`, {
-        destructive: true,
-        replace: true,
-      }),
+      ...(pending
+        ? []
+        : [
+            item('delete', `Delete ${stack.projectName}…`, `${pathname}${query}&dialog=delete`, {
+              destructive: true,
+              replace: true,
+            }),
+          ]),
     ]
   }
 
