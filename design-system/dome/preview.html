@@ -90,6 +90,11 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 .sbody .empty{flex:1;background:var(--background)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.dz{border-color:color-mix(in srgb,var(--destructive) 50%,transparent)}.dz h3{color:var(--destructive)}
+.dz .row{justify-content:space-between;flex-wrap:nowrap}
+.hint{font-size:12px;color:var(--muted-foreground);margin-top:2px}
+.st{display:inline-flex;align-items:center;gap:6px;color:var(--c)}.st svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.notice{display:flex;gap:12px;align-items:flex-start;padding:16px;margin-bottom:16px;border-radius:var(--radius);font-size:14px;--c:var(--status-paused);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent)}.notice>svg{width:16px;height:16px;margin-top:2px;flex:none;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.notice p{margin:0}.notice .muted{color:var(--muted-foreground)}.notice a{color:var(--primary);font-size:12px}
 </style>
 </head>
 <body>
@@ -199,6 +204,23 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 <div class="hbar"><h3>Local</h3><span class="tab on">Topology</span></div>
 <div class="empty"></div>
 </div>
+</div>
+
+<h2>Hosts table</h2>
+<div class="notice" role="status"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M17 6l3 3M15 8l2 2"/></svg><div><p><b>1 host needs a key</b></p><p class="muted">Copy the key from each host's logs and enter it with Change key in that host's actions menu. <a href="#">Where do I find the key?</a></p></div></div>
+<table>
+<thead><tr><th>Status</th><th>Name</th><th>Address</th><th>Version</th><th><span class="sr">Actions</span></th></tr></thead>
+<tbody>
+<tr><td><span class="st running"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Online</span></td><td>build-01</td><td class="mono">192.168.1.20</td><td class="mono">v0.7.1</td><td><button class="btn btn-outline btn-icon" aria-label="Actions for build-01">&#8943;</button></td></tr>
+<tr><td><span class="st paused"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M17 6l3 3M15 8l2 2"/></svg>Needs pairing</span><div class="hint">Enter the host key to pair this host.</div></td><td>edge-02</td><td class="mono">192.168.1.31</td><td class="mono">v0.7.0</td><td><button class="btn btn-outline btn-icon" aria-label="Actions for edge-02">&#8943;</button></td></tr>
+<tr><td><span class="st running"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Online</span></td><td>nas</td><td class="mono">192.168.1.40</td><td><span class="mono">v0.6.2</span> <span class="badge update"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Update available</span></td><td><button class="btn btn-outline btn-icon" aria-label="Actions for nas">&#8943;</button></td></tr>
+</tbody>
+</table>
+
+<h2>Danger zone</h2>
+<div class="card dz" style="max-width:42rem">
+<h3>Danger zone</h3>
+<div class="row"><p>Deleting this host removes it from DOME. Its containers keep running.</p><button class="btn btn-destructive">Delete host</button></div>
 </div>
 
 <h2>Dialog</h2>

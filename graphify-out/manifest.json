@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/App.tsx": {
-    "mtime": 1796892147.4450827,
-    "seen": 1796892154.21304,
-    "ast_hash": "b5bfffff97cf0118c241233e2a498b28",
+    "mtime": 1796895460.5282023,
+    "seen": 1796895481.205148,
+    "ast_hash": "09d7182cf2d2d8f8873ad99a5f78fdc1",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/api/containers.ts": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/ui/badge.tsx": {
-    "mtime": 1796829891.7995315,
-    "seen": 1796829899.615577,
-    "ast_hash": "a8ae2e6695ec1b9a07006f44f57f3b3d",
+    "mtime": 1796895402.6392987,
+    "seen": 1796895414.104901,
+    "ast_hash": "85e7712f757c7996057921462c5d0be9",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/ui/breadcrumb.tsx": {
@@ -333,12 +333,6 @@
     "mtime": 1796891321.5586355,
     "seen": 1796891359.0539289,
     "ast_hash": "59c88ac7b17d0dd5edc7b69a70f1da35",
-    "semantic_hash": ""
-  },
-  "src/Dome.Client/src/pages/SocketsPage.tsx": {
-    "mtime": 1796829762.3969367,
-    "seen": 1796829768.104265,
-    "ast_hash": "2db9ee9a20ed729bba0a645f9ff19180",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/types/containers.ts": {
@@ -2328,15 +2322,15 @@
     "semantic_hash": ""
   },
   "design-system/dome/MASTER.md": {
-    "mtime": 1796892216.1140163,
-    "seen": 1796892271.2000692,
-    "ast_hash": "bde5b42aa68cb0bf996dc52097cf3326",
+    "mtime": 1796895539.5621538,
+    "seen": 1796895720.1275148,
+    "ast_hash": "d2d4206e8820346c163941dfa8a39498",
     "semantic_hash": ""
   },
   "design-system/dome/preview.html": {
-    "mtime": 1796892216.1206946,
-    "seen": 1796892271.2000709,
-    "ast_hash": "62cb20a4085606e76f81418cd4461725",
+    "mtime": 1796895716.3392937,
+    "seen": 1796895720.127517,
+    "ast_hash": "d4b8e9454d8d1e08f746e16febfff46e",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/api/queryClient.ts": {
@@ -2376,21 +2370,21 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/api/mutations.ts": {
-    "mtime": 1796833737.0460382,
-    "seen": 1796890203.7672808,
-    "ast_hash": "4700aa68d80638d1fb09df716c9bb5a2",
+    "mtime": 1796895659.649778,
+    "seen": 1796895720.1271439,
+    "ast_hash": "06cba125624fde99847ba17b16dd95f9",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/breadcrumbs.check.ts": {
-    "mtime": 1796890443.1742523,
-    "seen": 1796890452.432777,
-    "ast_hash": "72fcafdb356c36aa0125760f59bba612",
+    "mtime": 1796895460.5289247,
+    "seen": 1796895481.205205,
+    "ast_hash": "a60138239ed24725770b67eeda96b513",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/breadcrumbs.ts": {
-    "mtime": 1796890443.173887,
-    "seen": 1796890452.432778,
-    "ast_hash": "a7f073cb132da4cb2f9f0c7d60f863e5",
+    "mtime": 1796895460.5286763,
+    "seen": 1796895481.205205,
+    "ast_hash": "df53f427e40d320ffce5d9e3c7966d45",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/hostStatus.check.ts": {
@@ -2412,9 +2406,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/pages/HostLayout.tsx": {
-    "mtime": 1796891292.7751298,
-    "seen": 1796891359.053931,
-    "ast_hash": "05a407266706965a0741b968db5d2c09",
+    "mtime": 1796895659.650385,
+    "seen": 1796895720.1272068,
+    "ast_hash": "11e6146f34cd887babfdd8cabbfcaf54",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/pages/NotFoundPage.tsx": {
@@ -2424,21 +2418,21 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/hooks/useDeviceDiagrams.ts": {
-    "mtime": 1796891716.0224113,
-    "seen": 1796891736.726075,
-    "ast_hash": "494c85f4977e3dd3e2750dbb8f334b0b",
+    "mtime": 1796895659.6507907,
+    "seen": 1796895720.127192,
+    "ast_hash": "056c86549c6a6eb5231feb6a59cec742",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/pages/HostsLayout.tsx": {
-    "mtime": 1796891706.9236124,
-    "seen": 1796891736.726094,
-    "ast_hash": "ba8f4c47086421aa5876176b422f9568",
+    "mtime": 1796895335.4680202,
+    "seen": 1796895414.104938,
+    "ast_hash": "aac735f54398027aa20b56bf3dd920cf",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/overview/HostCard.tsx": {
-    "mtime": 1796895043.20315,
-    "seen": 1796895056.939942,
-    "ast_hash": "27b34d02f68ce3691ed7a6be1492bc69",
+    "mtime": 1796895460.5293932,
+    "seen": 1796895481.205183,
+    "ast_hash": "c839c3fb4199f8c215061688adfced4a",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/fleetSummary.check.ts": {
@@ -2460,9 +2454,45 @@
     "semantic_hash": ""
   },
   "design-system/dome/pages/overview.md": {
-    "mtime": 1796895049.552121,
-    "seen": 1796895056.94028,
-    "ast_hash": "94c995c65a7b34a3f1d5e0ad5d213405",
+    "mtime": 1796895060.8363461,
+    "seen": 1796895414.1052659,
+    "ast_hash": "95c9bffd968aa909475e54370e409730",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/components/hosts/AddHostDialog.tsx": {
+    "mtime": 1796895402.6377242,
+    "seen": 1796895414.104892,
+    "ast_hash": "09264faf611fbc3628ed4f2362ef1ec0",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/components/hosts/ChangeKeyDialog.tsx": {
+    "mtime": 1796895402.638241,
+    "seen": 1796895414.104893,
+    "ast_hash": "51bea5fa67c6bffe9513e8c4789794a3",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/components/hosts/DeleteHostDialog.tsx": {
+    "mtime": 1796895361.5425293,
+    "seen": 1796895414.104894,
+    "ast_hash": "3bdebf5465d4061f3f96d6df75583bd4",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/components/hosts/hostStatusDetails.ts": {
+    "mtime": 1796895361.50082,
+    "seen": 1796895414.104894,
+    "ast_hash": "b4601cd804dc0ab8ed540028f5c9e259",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/pages/HostsPage.tsx": {
+    "mtime": 1796895672.7278907,
+    "seen": 1796895720.12721,
+    "ast_hash": "3ab61298bdcb69d17847232a767168da",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/pages/HostSettingsPage.tsx": {
+    "mtime": 1796895688.7308369,
+    "seen": 1796895720.127208,
+    "ast_hash": "a9318577ab13ee1e2c227a28a562d774",
     "semantic_hash": ""
   }
 }

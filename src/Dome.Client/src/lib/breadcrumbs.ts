@@ -1,6 +1,9 @@
 export type Crumb = { label: string; to?: string }
 
-export const HOST_TABS = [{ path: 'topology', label: 'Topology' }]
+export const HOST_TABS = [
+  { path: 'topology', label: 'Topology' },
+  { path: 'settings', label: 'Settings' },
+]
 
 const overview: Crumb = { label: 'Overview', to: '/' }
 

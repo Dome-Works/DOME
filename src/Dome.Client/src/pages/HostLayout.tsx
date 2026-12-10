@@ -11,6 +11,7 @@ export function HostLayout() {
   const outletContext = useOutletContext()
   const isUnknownHost =
     devices.isSuccess &&
+    !devices.isFetching &&
     !(devices.data.devices ?? []).some((device) => device.name === host)
 
   return (

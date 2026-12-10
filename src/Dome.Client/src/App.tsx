@@ -10,7 +10,8 @@ import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { OnboardingPage } from '@/pages/OnboardingPage'
 import { SettingsPage } from '@/pages/SettingsPage'
-import { SocketsPage } from '@/pages/SocketsPage'
+import { HostSettingsPage } from '@/pages/HostSettingsPage'
+import { HostsPage } from '@/pages/HostsPage'
 
 export default function App() {
   return (
@@ -21,10 +22,11 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route index element={<OverviewPage />} />
           <Route path="hosts" element={<HostsLayout />}>
-            <Route index element={<SocketsPage />} />
+            <Route index element={<HostsPage />} />
             <Route path=":host" element={<HostLayout />}>
               <Route index element={<Navigate to="topology" replace />} />
               <Route path="topology" element={<DiagramsPage />} />
+              <Route path="settings" element={<HostSettingsPage />} />
             </Route>
           </Route>
           <Route path="settings" element={<SettingsPage />} />

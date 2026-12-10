@@ -24,6 +24,7 @@ export function HostCard({
 }) {
   const view = host.status ? hostStatusView(host.status.state) : null
   const Icon = view?.icon
+  const needsKeyFix = !!host.status && fixInSettings.has(host.status.state)
   const { containers } = host
   const percent =
     containers && containers.total > 0
@@ -37,7 +38,7 @@ export function HostCard({
 
   return (
     <Link
-      to={`/hosts/${encodeURIComponent(host.name)}/topology`}
+      to={`/hosts/${encodeURIComponent(host.name)}/${needsKeyFix ? 'settings' : 'topology'}`}
       className="block rounded-xl transition-colors duration-150 hover:*:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <Card>
@@ -111,7 +112,7 @@ export function HostCard({
               </p>
             ) : host.status && host.status.state !== 'Online' ? (
               <p className="text-sm text-muted-foreground">
-                {host.status && fixInSettings.has(host.status.state)
+                {needsKeyFix
                   ? 'Fix in host settings'
                   : 'Host is not reachable'}
               </p>

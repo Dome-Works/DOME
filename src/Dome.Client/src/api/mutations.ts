@@ -172,6 +172,7 @@ export function useDeleteStack() {
 function invalidateSocketLists(queryClient: ReturnType<typeof useQueryClient>) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: queryKeys.sockets }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.socketStatuses }),
     queryClient.invalidateQueries({ queryKey: queryKeys.devices }),
   ])
 }
@@ -197,7 +198,7 @@ export function useUpdateSocket() {
       if (name !== previousName) {
         queryClient.removeQueries({ queryKey: queryKeys.device(previousName) })
       }
-      return invalidateSocketLists(queryClient)
+      void invalidateSocketLists(queryClient)
     },
   })
 }
@@ -216,7 +217,7 @@ export function useDeleteSocket() {
     mutationFn: ({ id }: { id: string; name: string }) => deleteSocket(id),
     onSuccess: (_data, { name }) => {
       queryClient.removeQueries({ queryKey: queryKeys.device(name) })
-      return invalidateSocketLists(queryClient)
+      void invalidateSocketLists(queryClient)
     },
   })
 }

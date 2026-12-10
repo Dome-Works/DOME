@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { useDevices } from '@/api/queries'
+
 import { fetchDeviceDiagram } from '@/api/containers'
-import { fetchDevices } from '@/api/devices'
 import { fetchDeviceImageVersionChecks } from '@/api/imageVersionChecks'
 import type { Device } from '@/types/devices'
 import type { DeviceDiagramState, FocusRequest } from '@/types/diagram'
@@ -18,10 +19,8 @@ export type HostsOutletContext = ReturnType<typeof useDeviceDiagrams> & {
   panelSlot: HTMLElement | null
 }
 
-export function useDeviceDiagrams(reloadKey: unknown) {
-  const [devicesState, setDevicesState] = useState<DevicesState>({
-    status: 'loading',
-  })
+export function useDeviceDiagrams() {
+  const devicesQuery = useDevices()
   const [diagrams, setDiagrams] = useState<Record<string, DeviceDiagramState>>(
     {},
   )
@@ -89,63 +88,49 @@ export function useDeviceDiagrams(reloadKey: unknown) {
   )
 
   const requestedRef = useRef(new Set<string>())
-  const [reloadCount, setReloadCount] = useState(0)
+  const devices = devicesQuery.data?.devices
 
   useEffect(() => {
-    const controller = new AbortController()
+    if (!devices) {
+      return
+    }
 
-    void (async () => {
-      try {
-        const response = await fetchDevices(controller.signal)
-        const devices = response.devices ?? []
+    const names = new Set(devices.map((device) => device.name))
+    for (const name of requestedRef.current) {
+      if (!names.has(name)) {
+        requestedRef.current.delete(name)
+      }
+    }
+    for (const name of names) {
+      if (!requestedRef.current.has(name)) {
+        requestedRef.current.add(name)
+        void loadDiagram(name)
+      }
+    }
+  }, [devices, loadDiagram])
 
-        if (controller.signal.aborted) {
-          return
-        }
-
-        const names = new Set(devices.map((device) => device.name))
-        setDiagrams((current) =>
-          Object.fromEntries(
-            Object.entries(current).filter(([name]) => names.has(name)),
-          ),
-        )
-        for (const name of requestedRef.current) {
-          if (!names.has(name)) {
-            requestedRef.current.delete(name)
-          }
-        }
-
-        if (devices.length === 0) {
-          setDevicesState({ status: 'empty' })
-          return
-        }
-
-        setDevicesState({ status: 'ready', devices })
-        for (const name of names) {
-          if (!requestedRef.current.has(name)) {
-            requestedRef.current.add(name)
-            void loadDiagram(name)
-          }
-        }
-      } catch {
-        if (controller.signal.aborted) {
-          return
-        }
-
-        setDevicesState({
+  const devicesState: DevicesState = devicesQuery.isError
+    ? devicesQuery.isFetching
+      ? { status: 'loading' }
+      : {
           status: 'error',
           message: 'Unable to load devices. Confirm that the API is running.',
-        })
-      }
-    })()
+        }
+    : !devices
+      ? { status: 'loading' }
+      : devices.length === 0
+        ? { status: 'empty' }
+        : { status: 'ready', devices }
 
-    return () => controller.abort()
-  }, [loadDiagram, reloadKey, reloadCount])
+  const reloadDevices = () => void devicesQuery.refetch()
 
-  const reloadDevices = () => {
-    setDevicesState({ status: 'loading' })
-    setReloadCount((count) => count + 1)
-  }
+  const liveDiagrams = devices
+    ? Object.fromEntries(
+        Object.entries(diagrams).filter(([name]) =>
+          devices.some((device) => device.name === name),
+        ),
+      )
+    : diagrams
 
-  return { devicesState, diagrams, loadDiagram, reloadDevices }
+  return { devicesState, diagrams: liveDiagrams, loadDiagram, reloadDevices }
 }

@@ -12,7 +12,7 @@ export function HostsLayout() {
   const activeDeviceName = useMatch('/hosts/:host/*')?.params.host ?? null
   const selection = useHostSelection()
   const selectedNodeId = selection.selectedContainerId ?? selection.selectedStackId
-  const deviceDiagrams = useDeviceDiagrams(activeDeviceName === null)
+  const deviceDiagrams = useDeviceDiagrams()
   const [panelSlot, setPanelSlot] = useState<HTMLElement | null>(null)
   const [focusRequest, setFocusRequest] = useState<FocusRequest>(() => ({
     nodeId: selectedNodeId,
