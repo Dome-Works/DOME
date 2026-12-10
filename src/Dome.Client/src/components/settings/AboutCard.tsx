@@ -10,7 +10,7 @@ const clientVersion = __APP_VERSION__
 
 export function AboutCard({ settings }: { settings: SystemSettings }) {
   return (
-    <Card className="w-full max-w-2xl">
+    <Card className="w-full">
       <CardHeader>
         <CardTitle>About</CardTitle>
       </CardHeader>

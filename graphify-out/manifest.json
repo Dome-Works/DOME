@@ -1980,9 +1980,9 @@
     "semantic_hash": "c3e9c3bb0a6ebde681550ded00bcc99b"
   },
   "src/Dome.Client/src/pages/SettingsPage.tsx": {
-    "mtime": 1796829762.3961055,
-    "seen": 1796829768.104264,
-    "ast_hash": "ecb4fdeb6534eea4e254978b1c4b662c",
+    "mtime": 1796906767.1689284,
+    "seen": 1796906775.257359,
+    "ast_hash": "2761ac6234697302aad535ab4750f070",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/types/settings.ts": {
@@ -2016,22 +2016,22 @@
     "semantic_hash": "4118380671ebbf9f68d5921a1d639425"
   },
   "src/Dome.Client/src/components/settings/AboutCard.tsx": {
-    "mtime": 1793204818.6434512,
-    "seen": 1795016719.304825,
-    "ast_hash": "51a2b24e15faa7b2ad4677eb29b1cb87",
-    "semantic_hash": "51a2b24e15faa7b2ad4677eb29b1cb87"
+    "mtime": 1796906529.7934544,
+    "seen": 1796906540.833567,
+    "ast_hash": "6e7ec182b3f37ed8672178d6b1c3b251",
+    "semantic_hash": ""
   },
   "src/Dome.Client/src/components/settings/TelemetryToggle.tsx": {
-    "mtime": 1793204818.646131,
-    "seen": 1795016719.304826,
-    "ast_hash": "7cb63d57bacfe5a7b6270af2f36a7b44",
-    "semantic_hash": "7cb63d57bacfe5a7b6270af2f36a7b44"
+    "mtime": 1796906784.4484859,
+    "seen": 1796906793.1043599,
+    "ast_hash": "6ce22af107918b11cbd965859e679349",
+    "semantic_hash": ""
   },
   "src/Dome.Client/src/pages/OnboardingPage.tsx": {
-    "mtime": 1795014803.3886168,
-    "seen": 1795016719.3048499,
-    "ast_hash": "03bdb4f936d11f4607817cef5dc26977",
-    "semantic_hash": "03bdb4f936d11f4607817cef5dc26977"
+    "mtime": 1796906784.4816253,
+    "seen": 1796906793.104415,
+    "ast_hash": "c9979c5de9a8adf365632be9a2395edb",
+    "semantic_hash": ""
   },
   "src/Dome.Client/src/vite-env.d.ts": {
     "mtime": 1793204818.658556,
@@ -2052,10 +2052,10 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/pages/LoginPage.tsx": {
-    "mtime": 1795014108.2803028,
-    "seen": 1795016719.304849,
-    "ast_hash": "da76699f33e635e3aa22b61026478496",
-    "semantic_hash": "da76699f33e635e3aa22b61026478496"
+    "mtime": 1796906767.1696846,
+    "seen": 1796906775.257355,
+    "ast_hash": "6abb798fb4a667e1ecd15bbfeb2489f7",
+    "semantic_hash": ""
   },
   "src/Dome.Client/src/types/auth.ts": {
     "mtime": 1795014108.2943335,
@@ -2316,15 +2316,15 @@
     "semantic_hash": ""
   },
   "design-system/dome/MASTER.md": {
-    "mtime": 1796903181.1240547,
-    "seen": 1796903620.136281,
-    "ast_hash": "ebcace2b47f332c33d37802674c36e97",
+    "mtime": 1796906618.495287,
+    "seen": 1796906775.257679,
+    "ast_hash": "284642ebe719e41cd5c6cd917da64d5b",
     "semantic_hash": ""
   },
   "design-system/dome/preview.html": {
-    "mtime": 1796903181.1260653,
-    "seen": 1796903620.136286,
-    "ast_hash": "a7741f004be26e941b272cd98ddbc27d",
+    "mtime": 1796906618.4960122,
+    "seen": 1796906775.257686,
+    "ast_hash": "cbc5279d472a6da0d993c53fec7b42fa",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/api/queryClient.ts": {
@@ -2520,8 +2520,8 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/hosts/HostDetailPanel.tsx": {
-    "mtime": 1796903595.1188953,
-    "seen": 1796903620.1359098,
+    "mtime": 1796903629.7376013,
+    "seen": 1796906540.833558,
     "ast_hash": "e257b0d6081d5048bde71371e67a35a8",
     "semantic_hash": ""
   },
@@ -2601,6 +2601,18 @@
     "mtime": 1796903595.1101463,
     "seen": 1796903620.135937,
     "ast_hash": "a850b09f915986495324c901931da268",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/components/onboarding/TelemetryStep.tsx": {
+    "mtime": 1796906784.4342203,
+    "seen": 1796906793.104356,
+    "ast_hash": "0803288d60c7d3c31d66c5d05fee0080",
+    "semantic_hash": ""
+  },
+  "design-system/dome/pages/login.md": {
+    "mtime": 1796906618.45885,
+    "seen": 1796906775.257681,
+    "ast_hash": "2f9a877062edc4070e34e6db8cd619ae",
     "semantic_hash": ""
   }
 }

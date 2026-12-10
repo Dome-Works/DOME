@@ -134,6 +134,21 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 .cp .ci .s{font-size:12px;color:var(--muted-foreground)}
 .cp .ci.x svg{color:var(--destructive)}
 .cp .gs{height:1px;background:var(--border);margin:4px 0}
+.lg{background:var(--background);border:1px solid var(--border);border-radius:12px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.lg .bm{display:flex;align-items:center;gap:12px}
+.lg .bm i{width:40px;height:40px;border-radius:8px;background:var(--primary);color:var(--primary-foreground);display:flex;align-items:center;justify-content:center}
+.lg .bm svg,.ob .ic svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lg .bm svg{width:20px;height:20px}.lg .bm b{font-size:24px;font-weight:600}
+.lg .card{width:100%;max-width:384px;padding:16px}.lg form{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+.lg .err{color:var(--destructive);font-size:14px}
+.lg .btn{width:100%}
+.ob{background:var(--background);border:1px solid var(--border);border-radius:12px;padding:24px;max-width:672px;display:flex;flex-direction:column;gap:24px;min-height:360px}
+.ob .seg{display:flex;gap:8px;margin-top:8px}.ob .seg i{flex:1;height:6px;border-radius:9999px;background:var(--muted)}.ob .seg i.on{background:var(--primary)}
+.ob .stp{font-size:14px;font-weight:500}
+.ob .ic{width:56px;height:56px;border-radius:12px;background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--primary);display:flex;align-items:center;justify-content:center}
+.ob .ic svg{width:28px;height:28px}
+.ob h3{font-size:24px;font-weight:600;color:var(--foreground);margin-bottom:8px}
+.ob .ft{margin-top:auto;display:flex;justify-content:space-between}
 </style>
 </head>
 <body>
@@ -350,6 +365,29 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 <p>This stops and deletes <span class="mono">api</span>. This cannot be undone.</p>
 <div class="row"><button class="btn btn-outline">Cancel</button><button class="btn btn-destructive">Remove</button></div>
 </div>
+</div>
+
+<h2>Login</h2>
+<div class="lg">
+<div class="bm"><i><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></i><b>DOME</b></div>
+<div class="card">
+<h3>Log in to DOME</h3>
+<p>Sign in with your admin account.</p>
+<form onsubmit="return false">
+<div><label for="lu">Username</label><input id="lu" class="input" autocomplete="username" value="admin"></div>
+<div><label for="lp">Password</label><input id="lp" class="input" type="password" autocomplete="current-password" aria-invalid="true"></div>
+<p class="err" role="alert">Invalid username or password.</p>
+<button class="btn btn-primary" type="submit">Log in</button>
+</form>
+</div>
+</div>
+
+<h2>Onboarding stepper</h2>
+<div class="ob">
+<div><p class="stp">Step 2 of 4</p><div class="seg" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+<div class="ic"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3"/></svg></div>
+<div><h3>Create admin account</h3><p>This account protects your DOME. You will use it to sign in.</p></div>
+<div class="ft"><button class="btn btn-outline">Back</button><button class="btn btn-primary">Next</button></div>
 </div>
 </main>
 </body>
