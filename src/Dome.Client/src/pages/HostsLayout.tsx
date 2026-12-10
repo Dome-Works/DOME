@@ -44,8 +44,8 @@ export function HostsLayout() {
   const context: HostsOutletContext = { ...deviceDiagrams, focusRequest, panelSlot }
 
   return (
-    <main className="diagram-shell">
-      <div className="diagram-main">
+    <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_auto] bg-border">
+      <div className="flex min-h-0 min-w-0 flex-col bg-background">
         <Outlet context={context} />
       </div>
       <ResizableSidePanel label="Services panel">
@@ -67,6 +67,6 @@ export function HostsLayout() {
           />
         </div>
       </ResizableSidePanel>
-    </main>
+    </div>
   )
 }

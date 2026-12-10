@@ -79,9 +79,10 @@ function AddHostForm({ onDone }: { onDone: () => void }) {
             onChange={(event) => setName(event.target.value)}
             placeholder="Local"
             aria-invalid={!!errors.name}
+            aria-describedby={errors.name ? "host-name-error" : undefined}
           />
           {errors.name ? (
-            <p className="text-sm text-destructive">{errors.name}</p>
+            <p id="host-name-error" role="alert" className="text-sm text-destructive">{errors.name}</p>
           ) : null}
         </div>
         <div className="grid gap-2">
@@ -92,9 +93,10 @@ function AddHostForm({ onDone }: { onDone: () => void }) {
             onChange={(event) => setAddress(event.target.value)}
             placeholder="https://host:5110"
             aria-invalid={!!errors.address}
+            aria-describedby={errors.address ? "host-address-error" : undefined}
           />
           {errors.address ? (
-            <p className="text-sm text-destructive">{errors.address}</p>
+            <p id="host-address-error" role="alert" className="text-sm text-destructive">{errors.address}</p>
           ) : null}
         </div>
         <div className="grid gap-2">
@@ -107,9 +109,10 @@ function AddHostForm({ onDone }: { onDone: () => void }) {
             spellCheck={false}
             placeholder="Paste the key from the host's logs"
             aria-invalid={!!errors.key}
+            aria-describedby={errors.key ? "host-key-error" : undefined}
           />
           {errors.key ? (
-            <p className="text-sm text-destructive">{errors.key}</p>
+            <p id="host-key-error" role="alert" className="text-sm text-destructive">{errors.key}</p>
           ) : null}
           <Button
             type="button"

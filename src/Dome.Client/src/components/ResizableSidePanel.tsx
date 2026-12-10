@@ -79,10 +79,11 @@ export function ResizableSidePanel({
     <aside
       ref={rootRef}
       aria-label={label}
-      className={dragging ? 'resizable-side-panel resizable-side-panel-dragging' : 'resizable-side-panel'}
+      data-dragging={dragging}
+      className="group relative flex h-full min-h-0 w-(--diagram-detail-width) flex-col bg-sidebar [--diagram-detail-width:380px] *:min-h-0 *:flex-1 data-[dragging=true]:select-none"
     >
       <div
-        className="resizable-side-panel-handle"
+        className="absolute inset-y-0 -left-0.75 z-5 m-0 w-1.5 cursor-col-resize touch-none border-0 bg-transparent p-0 outline-none after:absolute after:inset-y-0 after:left-0.5 after:w-0.5 after:bg-transparent hover:after:bg-primary focus-visible:after:bg-primary group-data-[dragging=true]:after:bg-primary"
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
         role="separator"
         aria-orientation="vertical"

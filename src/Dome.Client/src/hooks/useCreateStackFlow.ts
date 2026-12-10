@@ -2,11 +2,9 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { useCreateStack } from '@/api/mutations'
+import { errorMessage } from '@/api/errors'
 import { useHostSelection } from '@/hooks/useHostSelection'
 import { stackCanvasId } from '@/types/diagram'
-
-const errorMessage = (error: unknown, fallback: string) =>
-  error instanceof Error ? error.message : fallback
 
 export function useCreateStackFlow(deviceName: string | null) {
   const { selectStack } = useHostSelection()

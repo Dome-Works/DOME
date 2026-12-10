@@ -1,9 +1,10 @@
 import { Fragment, useMemo, useState } from 'react'
 import { useParams } from 'react-router'
-import { ArrowDown, ArrowUp, ArrowUpCircle, Plus, RefreshCw, Search } from 'lucide-react'
+import { ArrowUpCircle, Plus, RefreshCw, Search } from 'lucide-react'
 
 import { useDeviceDiagram, useImageVersionChecks } from '@/api/queries'
 import { CreateStackDialog } from '@/components/CreateStackDialog'
+import { SortableHead } from '@/components/SortableHead'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -28,7 +29,6 @@ import {
   type SortDir,
   type SortKey,
 } from '@/lib/stackTable'
-import { cn } from '@/lib/utils'
 
 const CHIPS: { value: KindFilter; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -177,39 +177,18 @@ export function HostStacksPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                {COLUMNS.map((column) => {
-                  const active = sort.key === column.key
-                  const SortIcon = sort.dir === 'asc' ? ArrowUp : ArrowDown
-                  return (
-                    <Fragment key={column.key}>
+                {COLUMNS.map((column) => (
+                  <Fragment key={column.key}>
                     {column.key === 'size' ? <TableHead>Updates</TableHead> : null}
-                    <TableHead
+                    <SortableHead
+                      label={column.label}
+                      active={sort.key === column.key}
+                      dir={sort.dir}
+                      onToggle={() => toggleSort(column.key)}
                       className={column.className}
-                      aria-sort={
-                        active
-                          ? sort.dir === 'asc'
-                            ? 'ascending'
-                            : 'descending'
-                          : 'none'
-                      }
-                    >
-                      <button
-                        type="button"
-                        className={cn(
-                          'inline-flex items-center gap-1 text-sm font-medium hover:text-primary focus-visible:outline-1 focus-visible:outline-ring',
-                          active && 'text-primary',
-                        )}
-                        onClick={() => toggleSort(column.key)}
-                      >
-                        {column.label}
-                        {active ? (
-                          <SortIcon aria-hidden="true" className="size-3.5" />
-                        ) : null}
-                      </button>
-                    </TableHead>
-                    </Fragment>
-                  )
-                })}
+                    />
+                  </Fragment>
+                ))}
               </TableRow>
             </TableHeader>
             <TableBody>

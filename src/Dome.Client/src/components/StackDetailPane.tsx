@@ -26,7 +26,7 @@ type StackDetailPaneProps = {
   isDeploying: boolean
   isDeleting: boolean
   onDeploy: () => void
-  onDelete: (removeVolumes: boolean) => Promise<boolean>
+  onDelete: (removeVolumes: boolean) => Promise<string | null>
 }
 
 export function StackDetailPane({
@@ -176,9 +176,7 @@ export function StackDetailPane({
                 : 'Also delete anonymous volumes'
             }
             isPending={isBusy}
-            onConfirm={async (removeVolumes) => {
-              if (!(await onDelete(removeVolumes))) setIsDeleteOpen(false)
-            }}
+            onConfirm={onDelete}
           />
         </div>
 

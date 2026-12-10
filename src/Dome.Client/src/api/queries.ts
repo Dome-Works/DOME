@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { fetchAuthStatus } from './auth'
-import { fetchDeviceContainers, fetchDeviceDiagram } from './containers'
+import { fetchDeviceDiagram } from './containers'
 import { fetchDevices } from './devices'
 import { fetchDeviceImageVersionChecks } from './imageVersionChecks'
 import { queryKeys } from './queryKeys'
@@ -41,14 +41,6 @@ export function useDevices() {
   return useQuery({
     queryKey: queryKeys.devices,
     queryFn: ({ signal }) => fetchDevices(signal),
-  })
-}
-
-export function useDeviceContainers(name?: string | null) {
-  return useQuery({
-    queryKey: queryKeys.containers(name ?? ''),
-    queryFn: ({ signal }) => fetchDeviceContainers(name!, signal),
-    enabled: !!name,
   })
 }
 

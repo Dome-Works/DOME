@@ -1,6 +1,7 @@
 import { useIsMutating, useMutationState } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
+import { errorMessage } from '@/api/errors'
 import {
   useDeleteContainer,
   useDeleteStack,
@@ -11,9 +12,6 @@ import {
 import { useHostSelection } from '@/hooks/useHostSelection'
 import type { Container } from '@/types/containers'
 import type { DiagramStack } from '@/types/diagram'
-
-const errorMessage = (error: unknown, fallback: string) =>
-  error instanceof Error ? error.message : fallback
 
 export function useHostActions(host: string | null) {
   const { selectContainer, selectStack } = useHostSelection()
@@ -40,9 +38,9 @@ export function useHostActions(host: string | null) {
     action: 'start' | 'stop' | 'delete',
     container: Container,
     removeVolumes = false,
-  ) => {
+  ): Promise<string | null> => {
     if (!host) {
-      return false
+      return 'No host selected.'
     }
 
     const variables = { deviceName: host, containerId: container.id }
@@ -58,10 +56,11 @@ export function useHostActions(host: string | null) {
         toast.success(`Deleted ${container.name}.`)
         selectContainer(null)
       }
-      return true
+      return null
     } catch (error) {
-      toast.error(errorMessage(error, `Unable to ${action} container.`))
-      return false
+      const message = errorMessage(error, `Unable to ${action} container.`)
+      if (action !== 'delete') toast.error(message)
+      return message
     }
   }
 
@@ -80,9 +79,12 @@ export function useHostActions(host: string | null) {
     }
   }
 
-  const deleteStack = async (stack: DiagramStack, removeVolumes: boolean) => {
+  const deleteStack = async (
+    stack: DiagramStack,
+    removeVolumes: boolean,
+  ): Promise<string | null> => {
     if (!host) {
-      return false
+      return 'No host selected.'
     }
 
     try {
@@ -93,10 +95,9 @@ export function useHostActions(host: string | null) {
       })
       toast.success(`Deleted ${stack.projectName}.`)
       selectStack(null)
-      return true
+      return null
     } catch (error) {
-      toast.error(errorMessage(error, 'Unable to delete stack.'))
-      return false
+      return errorMessage(error, 'Unable to delete stack.')
     }
   }
 

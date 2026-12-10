@@ -1,10 +1,11 @@
 import { Link, useOutletContext, useParams } from 'react-router'
-import { Plus, RefreshCw } from 'lucide-react'
+import { CircleAlert, Info, Plus, RefreshCw } from 'lucide-react'
 
 import { useDeviceDiagram, useImageVersionChecks } from '@/api/queries'
 import { ContainerDiagram } from '@/components/ContainerDiagram'
 import { CreateStackDialog } from '@/components/CreateStackDialog'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import {
   toDiagramState,
   type HostsOutletContext,
@@ -43,7 +44,7 @@ export function HostTopologyPage() {
   const statusBanner = (() => {
     if (devicesState.status === 'loading') {
       return {
-        className: 'status-banner status-banner-info',
+        tone: 'info' as const,
         text: 'Loading devices…',
         onRetry: undefined as (() => void) | undefined,
       }
@@ -51,7 +52,7 @@ export function HostTopologyPage() {
 
     if (devicesState.status === 'empty') {
       return {
-        className: 'status-banner status-banner-info',
+        tone: 'info' as const,
         text: 'No devices are configured.',
         onRetry: undefined as (() => void) | undefined,
       }
@@ -59,7 +60,7 @@ export function HostTopologyPage() {
 
     if (devicesState.status === 'error') {
       return {
-        className: 'status-banner status-banner-error',
+        tone: 'error' as const,
         text: devicesState.message,
         onRetry: reloadDevices,
       }
@@ -70,19 +71,19 @@ export function HostTopologyPage() {
         return activeState.previous
           ? null
           : {
-              className: 'status-banner status-banner-info',
+              tone: 'info' as const,
               text: 'Loading containers…',
               onRetry: undefined as (() => void) | undefined,
             }
       case 'empty':
         return {
-          className: 'status-banner status-banner-info',
+          tone: 'info' as const,
           text: 'No stacks or containers were found on this device.',
           onRetry: undefined as (() => void) | undefined,
         }
       case 'error':
         return {
-          className: 'status-banner status-banner-error',
+          tone: 'error' as const,
           text: activeState.message,
           onRetry: refresh,
         }
@@ -101,7 +102,7 @@ export function HostTopologyPage() {
   const canCreateStack = knownDeviceName !== null
 
   return (
-    <div className="app-page">
+    <div className="flex h-full min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center justify-end gap-2 border-b px-4 py-2">
         {devicesState.status === 'empty' ? (
           <Button asChild variant="outline" size="sm">
@@ -130,7 +131,20 @@ export function HostTopologyPage() {
       </div>
 
       {statusBanner ? (
-        <div className={statusBanner.className} aria-live="polite">
+        <div
+          className={cn(
+            'flex shrink-0 items-center gap-2 border-b px-4 py-2 text-sm',
+            statusBanner.tone === 'error'
+              ? 'border-status-error/30 bg-status-error/10 text-foreground'
+              : 'bg-secondary text-muted-foreground',
+          )}
+          aria-live="polite"
+        >
+          {statusBanner.tone === 'error' ? (
+            <CircleAlert aria-hidden="true" className="size-4 text-status-error" />
+          ) : (
+            <Info aria-hidden="true" className="size-4" />
+          )}
           <span>{statusBanner.text}</span>
           {statusBanner.onRetry ? (
             <Button
@@ -146,7 +160,7 @@ export function HostTopologyPage() {
         </div>
       ) : null}
 
-      <section className="diagram-canvas">
+      <section className="relative min-h-0 flex-1 bg-canvas">
         {activeDeviceName ? (
           <ContainerDiagram
             key={activeDeviceName}

@@ -35,28 +35,28 @@ p{margin:0;color:var(--muted-foreground)}
 .sw b{display:block;font-weight:500}.sw span{color:var(--muted-foreground);font-family:var(--font-mono)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 button,input{font:inherit}
-.btn{height:32px;padding:0 12px;border-radius:var(--radius);border:1px solid transparent;font-size:14px;font-weight:500;cursor:pointer;transition:background-color 150ms,color 150ms,border-color 150ms;display:inline-flex;align-items:center;justify-content:center}
+.btn{height:32px;padding:0 12px;border-radius:calc(var(--radius) - 2px);border:1px solid transparent;font-size:14px;font-weight:500;cursor:pointer;transition:background-color 150ms,color 150ms,border-color 150ms;display:inline-flex;align-items:center;justify-content:center}
 .btn:focus-visible,.input:focus-visible{outline:none;box-shadow:0 0 0 2px var(--background),0 0 0 4px var(--ring)}
 .btn-primary{background:var(--primary);color:var(--primary-foreground)}.btn-primary:hover{background:color-mix(in srgb,var(--primary) 90%,transparent)}
 .btn-secondary{background:var(--secondary);color:var(--secondary-foreground)}.btn-secondary:hover{background:var(--accent)}
 .btn-outline{background:transparent;border-color:var(--input);color:var(--foreground)}.btn-outline:hover{background:var(--accent)}
 .btn-destructive{background:var(--destructive);color:var(--destructive-foreground)}.btn-destructive:hover{background:color-mix(in srgb,var(--destructive) 90%,transparent)}
 .btn-icon{width:32px;padding:0}
-.card{background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:12px;padding:12px}
-.card h3{font-size:14px;margin-bottom:4px}
+.card{background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:12px;padding:16px}
+.card h3{font-size:14px;margin-bottom:8px}
 .card.link{cursor:pointer;transition:background-color 150ms}.card.link:hover{background:var(--accent)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 label{display:block;font-size:12px;font-weight:500;margin-bottom:4px}
-.input{height:32px;width:100%;padding:0 12px;border-radius:var(--radius);background:transparent;border:1px solid var(--input);color:var(--foreground);font-size:14px}
+.input{height:36px;width:100%;padding:0 12px;border-radius:calc(var(--radius) - 2px);background:transparent;border:1px solid var(--input);color:var(--foreground);font-size:14px}
 .input::placeholder{color:var(--muted-foreground)}
 .input[aria-invalid=true]{border-color:var(--destructive)}
-.badge{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:500;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.badge{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:9999px;font-size:12px;font-weight:500;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
 .badge svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .running{--c:var(--status-running)}.paused{--c:var(--status-paused)}.restarting{--c:var(--status-restarting)}.created{--c:var(--status-created)}.stopped{--c:var(--status-stopped)}.error{--c:var(--status-error)}.update{--c:var(--status-update)}
 table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
-th{position:sticky;top:0;background:var(--card);color:var(--muted-foreground);text-align:left;font-weight:500;border-bottom:1px solid var(--border)}
-th,td{height:32px;padding:0 12px}
-tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms}tbody tr:last-child{border-bottom:0}tbody tr:hover{background:var(--accent)}tbody tr[aria-selected=true]{background:color-mix(in srgb,var(--primary) 15%,transparent);box-shadow:inset 2px 0 0 var(--primary)}
+th{color:var(--foreground);text-align:left;font-weight:500;border-bottom:1px solid var(--border);height:40px}
+td{height:36px}th,td{padding:0 8px}
+tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms}tbody tr:last-child{border-bottom:0}tbody tr:hover{background:color-mix(in srgb,var(--muted) 50%,transparent)}tbody tr[aria-selected=true]{background:color-mix(in srgb,var(--primary) 20%,transparent)}tbody tr[aria-selected=true]:hover{background:color-mix(in srgb,var(--primary) 25%,transparent)}
 .hc{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit}
 .hc .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .hc .st{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--c)}
@@ -64,11 +64,13 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 .hc .meta{font-family:var(--font-mono);font-size:12px;color:var(--muted-foreground)}
 .hc .bar{height:4px;border-radius:9999px;background:var(--muted);overflow:hidden}.hc .bar i{display:block;height:100%;background:var(--status-running)}
 .hc .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.badge.update{color:var(--foreground);background:color-mix(in srgb,var(--status-update) 10%,transparent);border:1px solid color-mix(in srgb,var(--status-update) 30%,transparent)}
 .badge.outline{background:transparent;border:1px solid var(--border);color:var(--foreground)}
-.overlay{background:rgba(0,0,0,.6);border-radius:16px;padding:24px;display:flex;justify-content:center}
-.dialog{background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 10px 15px -3px rgba(0,0,0,.4),0 4px 6px -4px rgba(0,0,0,.4);max-width:32rem;width:90%}
-.dialog h3{font-size:16px;margin-bottom:4px}
-.dialog .row{justify-content:flex-end;margin-top:16px}
+.overlay{background:rgba(0,0,0,.5);border-radius:12px;padding:24px;display:flex;justify-content:center}
+.dialog{background:var(--background);color:var(--foreground);border:1px solid var(--border);border-radius:8px;padding:24px;display:grid;gap:16px;box-shadow:0 10px 15px -3px rgba(0,0,0,.4),0 4px 6px -4px rgba(0,0,0,.4);max-width:32rem;width:90%}
+.dialog h3{font-size:18px;margin-bottom:8px}
+.dialog .row{justify-content:flex-end}
+.dialog .err{color:var(--destructive);font-size:14px}
 .shell{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--border);border-radius:12px;overflow:hidden;height:280px}
 .sb{background:var(--sidebar);color:var(--sidebar-foreground);border-right:1px solid var(--sidebar-border);padding:8px;display:flex;flex-direction:column;gap:2px;font-size:14px}
 .sb .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 12px}
@@ -94,7 +96,11 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .dz{border-color:color-mix(in srgb,var(--destructive) 50%,transparent)}.dz h3{color:var(--destructive)}
-.dz .row{justify-content:space-between;flex-wrap:nowrap}
+.dz .btn{margin-top:16px}
+.bn{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--border);font-size:14px}.bn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bn.info{background:var(--secondary);color:var(--muted-foreground)}.bn.err{background:color-mix(in srgb,var(--status-error) 10%,transparent);border-color:color-mix(in srgb,var(--status-error) 30%,transparent);color:var(--foreground)}.bn.err svg{color:var(--status-error)}
+.ss{width:300px;background:var(--sidebar);border-left:1px solid var(--sidebar-border);padding:16px;font-size:14px}.ss h3{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-foreground);margin-bottom:12px}
+.ss .r{display:flex;align-items:center;gap:8px;border-left:2px solid transparent;border-radius:6px;padding:2px 4px}.ss .r:hover{background:var(--muted)}.ss .r.on{border-left-color:var(--primary);background:color-mix(in srgb,var(--primary) 20%,transparent)}.ss .r.c{padding-left:20px}.ss .d{width:8px;height:8px;border-radius:9999px;background:var(--status-stopped);flex:none}.ss .d.run{background:var(--status-running)}
 .hint{font-size:12px;color:var(--muted-foreground);margin-top:2px}
 .st{display:inline-flex;align-items:center;gap:6px;color:var(--c)}.st svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .notice{display:flex;gap:12px;align-items:flex-start;padding:16px;margin-bottom:16px;border-radius:var(--radius);font-size:14px;--c:var(--status-paused);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent)}.notice>svg{width:16px;height:16px;margin-top:2px;flex:none;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.notice p{margin:0}.notice .muted{color:var(--muted-foreground)}.notice a{color:var(--primary);font-size:12px}
@@ -157,7 +163,7 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 
 <h2>Colours</h2>
 <div class="grid">
-<div class="sw"><i style="background:var(--background)"></i><b>Background</b><span>#0B1120</span></div>
+<div class="sw"><i style="background:var(--background)"></i><b>Background</b><span>#070B14</span></div>
 <div class="sw"><i style="background:var(--foreground)"></i><b>Foreground</b><span>#F8FAFC</span></div>
 <div class="sw"><i style="background:var(--card)"></i><b>Card / Popover</b><span>#1B2336</span></div>
 <div class="sw"><i style="background:var(--primary)"></i><b>Primary</b><span>#60A5FA</span></div>
@@ -177,7 +183,7 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 <div class="sw"><i style="background:var(--status-restarting)"></i><b>Restarting</b><span>#38BDF8</span></div>
 <div class="sw"><i style="background:var(--status-created)"></i><b>Created</b><span>#A78BFA</span></div>
 <div class="sw"><i style="background:var(--status-stopped)"></i><b>Stopped</b><span>#94A3B8</span></div>
-<div class="sw"><i style="background:var(--status-error)"></i><b>Error</b><span>#F87171</span></div>
+<div class="sw"><i style="background:var(--status-error)"></i><b>Error</b><span>#EF4444</span></div>
 <div class="sw"><i style="background:var(--status-update)"></i><b>Update</b><span>#38BDF8</span></div>
 </div>
 
@@ -357,14 +363,31 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms
 <h2>Danger zone</h2>
 <div class="card dz" style="max-width:42rem">
 <h3>Danger zone</h3>
-<div class="row"><p>Deleting this host removes it from DOME. Its containers keep running.</p><button class="btn btn-destructive">Delete host</button></div>
+<p>Removing build-01 stops DOME from managing it. Its containers keep running.</p>
+<button class="btn btn-destructive">Delete host</button>
 </div>
+
+<h2>Status banner</h2>
+<div class="card" style="padding:0;overflow:hidden">
+<div class="bn info" aria-live="polite"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span>Loading devices…</span></div>
+<div class="bn err" aria-live="polite"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>Unable to load containers for build-01.</span><button class="btn btn-outline">Retry</button></div>
+</div>
+
+<h2>Service selector</h2>
+<nav class="ss" aria-label="Services">
+<h3>Services</h3>
+<div class="r"><b>build-01</b></div>
+<div class="r" style="margin-left:16px"><span>media</span></div>
+<div class="r c on" aria-current="true" style="margin-left:16px"><span class="d run"></span><span>api</span></div>
+<div class="r c" style="margin-left:16px"><span class="d"></span><span>worker</span></div>
+</nav>
 
 <h2>Dialog</h2>
 <div class="overlay">
 <div class="dialog" role="dialog" aria-labelledby="dt">
 <h3 id="dt">Remove container?</h3>
 <p>This stops and deletes <span class="mono">api</span>. This cannot be undone.</p>
+<p class="err" role="alert">Docker refused to remove the container.</p>
 <div class="row"><button class="btn btn-outline">Cancel</button><button class="btn btn-destructive">Remove</button></div>
 </div>
 </div>

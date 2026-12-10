@@ -1,40 +1,25 @@
 import { useCallback } from 'react'
 import { useSearchParams } from 'react-router'
 
-type SelectionKey = 'stack' | 'container'
+import {
+  dialogSearch,
+  selectionSearch,
+  type SelectionDialog,
+  type SelectionKey,
+} from '@/lib/hostSelection'
 
 export function useHostSelection() {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const select = useCallback(
     (key: SelectionKey | null, id: string | null) =>
-      setSearchParams(
-      (current) => {
-        const next = new URLSearchParams(current)
-        next.delete('stack')
-        next.delete('container')
-        next.delete('dialog')
-        if (key && id) {
-          next.set(key, id)
-        }
-        return next
-      },
-      { replace: true },
-      ),
+      setSearchParams(selectionSearch(window.location.search, key, id), { replace: true }),
     [setSearchParams],
   )
 
   const setDialog = useCallback(
-    (dialog: 'delete' | 'compose' | null) =>
-      setSearchParams(
-        (current) => {
-          const next = new URLSearchParams(current)
-          if (dialog) next.set('dialog', dialog)
-          else next.delete('dialog')
-          return next
-        },
-        { replace: true },
-      ),
+    (dialog: SelectionDialog | null) =>
+      setSearchParams(dialogSearch(window.location.search, dialog), { replace: true }),
     [setSearchParams],
   )
 

@@ -88,7 +88,7 @@ A rotating icon inside a busy button is allowed (e.g. `RefreshCw` with `motion-s
 
 ### Radius
 
-`--radius: 0.5rem`. Buttons and inputs `rounded-lg` (8px); cards `rounded-xl` (12px); dialogs `rounded-2xl` (16px).
+`--radius: 0.5rem`. Buttons, inputs and checkboxes use `rounded-md` (6px; checkbox 4px); badges `rounded-full`; cards `rounded-xl` (12px); dialogs `rounded-lg` (8px).
 
 ### Fonts
 
@@ -135,40 +135,42 @@ Use Tailwind's default scale; do not add `--space-*` variables to `index.css`.
 
 ### Surfaces and Shadows
 
-Flat dark UI: borders define surfaces, not shadows. Only popovers and dialogs get a shadow (`shadow-lg`). Cards, buttons and tables have no shadow. No `translateY` hover lifts.
+Flat dark UI: borders define surfaces, not shadows. Dialogs get `shadow-lg`; the shadcn input, outline button and checkbox keep their `shadow-xs`. Cards and tables have no shadow. No `translateY` hover lifts.
 
 ---
 
 ## Component Specs
 
-All components are shadcn primitives from `src/Dome.Client/src/components/ui`, styled with semantic tokens. Hover and colour changes use `transition-colors duration-150` (never `transition: all`). Clickable elements get `cursor-pointer`.
+All components are shadcn primitives from `src/Dome.Client/src/components/ui`, styled with semantic tokens. Ad-hoc hover and colour changes use `transition-colors duration-150` (never `transition: all`). Clickable elements get `cursor-pointer`.
 
 ### Buttons
 
-- Primary: `bg-primary text-primary-foreground hover:bg-primary/90 h-8 px-3 rounded-lg text-sm font-medium transition-colors duration-150`
-- Secondary: `bg-secondary text-secondary-foreground hover:bg-accent h-8 px-3 rounded-lg`
-- Outline: `border border-input bg-transparent text-foreground hover:bg-accent h-8 px-3 rounded-lg`
-- Destructive: `bg-destructive text-destructive-foreground hover:bg-destructive/90`
-- Icon-only: `size-8` with an accessible name (`aria-label`)
-- Focus: `focus-visible:ring-2 ring-ring`; no hover transforms
+- Sizes: default `h-9 px-4`, `size="sm"` `h-8 px-3` (toolbars, chips), `icon` `size-9`, `icon-sm` `size-8`; all `rounded-md text-sm font-medium`
+- Primary (`default`): `bg-primary text-primary-foreground hover:bg-primary/90`
+- Secondary: `bg-secondary text-secondary-foreground hover:bg-secondary/80`
+- Outline: `border bg-background shadow-xs hover:bg-accent` (`dark:border-input dark:bg-input/30`)
+- Ghost: `hover:bg-accent`; Destructive: `bg-destructive text-destructive-foreground hover:bg-destructive/90`
+- Icon-only buttons need an accessible name (`aria-label`)
+- Focus: `focus-visible:ring-[3px] ring-ring/50` with `border-ring`; no hover transforms
 
 ### Cards
 
-- `bg-card text-card-foreground border rounded-xl p-3` (`p-4` for roomy cards); no shadow
-- Interactive card: add `cursor-pointer hover:bg-accent transition-colors duration-150`
+- `Card` defaults (`variant="destructive"` adds `border-destructive/50`): `flex flex-col gap-4 bg-card text-card-foreground border rounded-xl py-4`, with `px-4` on `CardHeader`, `CardContent` and `CardFooter` (`CardHeader` has `gap-2` and an optional `CardAction`); no shadow
+- Interactive card: wrap the `Card` in a link with `hover:*:bg-accent transition-colors duration-150`
 - `CardTitle` uses `font-heading`
 
 ### Inputs
 
-- `h-8 px-3 rounded-lg bg-transparent border border-input text-sm placeholder:text-muted-foreground`
-- Focus: `focus-visible:ring-2 focus-visible:ring-ring`
+- `Input`: `h-9 px-3 rounded-md bg-transparent border border-input text-sm shadow-xs placeholder:text-muted-foreground`; toolbar filters pass `h-8`
+- Focus: `focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50`
 - Invalid: `aria-invalid:border-destructive`
 - Every input has a visible `Label` or an `aria-label`
 
 ### Modals
 
-- `DialogContent`: `bg-popover text-popover-foreground border rounded-2xl p-4 shadow-lg max-w-lg w-[90%]`
-- Overlay: `bg-black/60`; no blur
+- `DialogContent`: `bg-background border rounded-lg p-6 gap-4 shadow-lg max-w-lg`, centred, with a built-in close `X` (`sr-only` "Close")
+- Overlay: `bg-black/50`; no blur
+- Closing returns focus to the element that opened the dialog
 - `DialogTitle` uses `font-heading`; footer actions right-aligned, primary last
 - Never a white or light surface
 
@@ -186,7 +188,7 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 
 ### Badges and Status
 
-- Base: `h-5 px-2 rounded-md text-xs font-medium`
+- Base: `rounded-full border px-2 py-0.5 text-xs font-medium`
 - Kind badge (stacks): Managed is `variant="outline"`, Read-only is `variant="secondary"`. The filled primary badge is reserved for selection or a primary state, never for kind
 - Status badge: status token as text and tinted background, e.g. `text-status-running bg-status-running/15`
 - Status is always an icon or text label plus colour, never colour alone
@@ -194,9 +196,8 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 
 ### Tables
 
-- Dense rows: `h-8` or `h-9`, `px-3`, `text-sm`
-- Sticky header: `sticky top-0 bg-card border-b`, `text-muted-foreground`
-- Row: `border-b hover:bg-muted/50 transition-colors duration-150`
+- Dense table: `text-sm`; header cells `h-10 px-2 font-medium`, body cells `p-2`
+- Row: `border-b hover:bg-muted/50 transition-colors`
 - Numeric, ID and log columns use `font-mono`
 
 ### Data table with row actions (Hosts list)
@@ -219,7 +220,7 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 - `DialogContent` > `DialogHeader` (title, description) > `form` with `grid gap-4`; each field is `grid gap-2` with a `Label` and `Input` (`aria-invalid` on error); help links sit under the field as a text button
 - Field errors render inline under the field as `p role="alert" text-sm text-destructive` (field gets `aria-invalid` and `aria-describedby`); validate on change after the first submit. A request error shows the same way above the footer and is not a toast, because the dialog stays open; results of actions run from the panel still use toasts
 - Wide editor dialogs (compose) use `max-w-3xl`. Editors have an unsaved-changes guard: closing by X, overlay, Escape or Cancel with changes opens a stacked confirm `Dialog` "Discard changes?" with Keep editing / Discard; closing is ignored while a save runs. The draft is seeded only when the dialog opens, so a refetch never overwrites typing
-- Pending: submit and cancel are `disabled`, the submit label changes (e.g. "Saving..."); success closes the dialog and shows a `sonner` toast. Destructive confirms (Delete host) name the host in the description and use the destructive button, no typed confirmation
+- Pending: submit and cancel are `disabled`, the submit label changes (e.g. "Saving..."); success closes the dialog and shows a `sonner` toast. Destructive confirms (Delete host, Delete container or stack) name the target in the description and use the destructive button, no typed confirmation. They stay open when the request fails and show the error inline as `p role="alert" text-sm text-destructive` above the footer; they close only on success
 
 ### Code editor (Monaco)
 
@@ -266,12 +267,12 @@ Green stays reserved for status, so strings are not green.
 - Hosts has one sub-item per host linking to `/hosts/:host/topology`, active when the path starts with `/hosts/:host`. Each shows a status icon plus an `sr-only` label: Online `CircleCheck` `text-status-running`, Offline `CircleX` `text-status-error`, key problems (needs pairing, unauthorized, certificate changed) `KeyRound` `text-status-paused`
 - Sub-items load as skeleton rows; on error show muted "Hosts unavailable"; sub-items are hidden when the sidebar is collapsed
 - Header: `h-14 border-b bg-sidebar`, sidebar trigger, then a breadcrumb: Overview › Hosts › host › Tab (or Settings, Not found). The last crumb is the page (`aria-current`), not a link. The global search trigger sits at the right end (`ml-auto`), see Command palette / global search
-- Host page header: `h-11 border-b` bar on `bg-background` with the host name (`font-heading text-sm font-semibold`) and a line tab bar. Tabs are `text-sm font-medium`, muted until hover; the active tab is `text-primary` with a 2px `bg-primary` underline. Tabs are Topology (index), Containers (`/hosts/:host/containers`), Stacks (`/hosts/:host/stacks`) and Settings (`/hosts/:host/settings`). The Topology, Containers and Stacks tab links keep the current `?container=`/`?stack=` search; the Settings link drops it
-- Settings page pattern (e.g. `/hosts/:host/settings`): content column scrolls with `p-6`; inside it `mx-auto flex max-w-2xl flex-col gap-6` stacks `Card`s (General, Connection, Danger zone), each with a `font-heading` `CardTitle`. Forms use Label + Input with inline errors; Save is `disabled` until a value changed and while pending. The Danger zone card is `rounded-xl border border-destructive/50` with a `text-destructive` title and a short consequence description beside a destructive `Button`; the action opens a confirm dialog
+- Host page header (`HostLayout`): `h-11 border-b px-4` bar on `bg-background` with the host name (`h1 font-heading text-sm font-semibold`) and a `nav aria-label="Host sections"` of router `NavLink`s (not the shadcn `Tabs`). Links are `h-full px-2 text-sm font-medium`, muted until hover; the active link is `text-primary` with a 2px `bg-primary` underline (`after:` pseudo-element). The tab bar is hidden for an unknown host. Tabs are Topology (`/hosts/:host` redirects here), Containers (`/hosts/:host/containers`), Stacks (`/hosts/:host/stacks`) and Settings (`/hosts/:host/settings`). The Topology, Containers and Stacks tab links keep the current `?container=`/`?stack=` search; the Settings link drops it
+- Settings page pattern (e.g. `/hosts/:host/settings`): content column scrolls with `p-6`; inside it `mx-auto flex max-w-2xl flex-col gap-6` stacks `Card`s (General, Connection, Danger zone), each with a `font-heading` `CardTitle`. Forms use Label + Input with inline errors; Save is `disabled` until a value changed and while pending. The Danger zone card is a single `Card` with `border-destructive/50` (no wrapper border) with a `text-destructive` title and a short consequence description beside a destructive `Button`; the action opens a confirm dialog
 - App Settings (`/settings`) follows the same pattern with `max-w-2xl flex-col gap-4`: an `h1 text-xl font-semibold` plus muted description, then cards Account (signed-in user, outline Log out with busy state), Telemetry (an info callout, then a `Switch` with label and description saved through the settings mutation), Onboarding ("Revisit onboarding" outline button) and About (`dl` of versions, environment, installation ID). The callout is `role="note"` `rounded-md border border-status-update/30 bg-status-update/10 p-3 text-sm` with an `Info` icon and text. Loading shows skeleton cards; a load error shows an inline `role="alert"` message with a Retry button
 - Brand mark outside the shell: login and onboarding render `<BrandMark />` (see Brand mark); see `pages/login.md`
 - Request errors on full-page forms (login, onboarding, settings actions) are inline `p role="alert" text-sm text-destructive` near the submit, not toasts, because the page stays put
-- Services panel: belongs to the whole Hosts section (`/hosts` and every host tab). It is a resizable `bg-sidebar` panel that runs full height beside the content column; the host bar, tabs and toolbar span only the content column. With no `?stack=`/`?container=` selection it shows the service selector (all hosts › stacks › containers; clicking opens that host's topology with the selection). With a selection on any host tab it shows the stack or container detail pane; closing the pane clears the selection and brings the selector back. The detail panel belongs to the host: `HostLayout` renders it once (`HostDetailPanel`, portalled into the panel), so Topology, Containers and Stacks share the same pane and actions; tab pages only set the selection
+- Services panel: belongs to the whole Hosts section (`/hosts` and every host tab). It is a `ResizableSidePanel` (`bg-sidebar`, drag handle on the left edge that turns `bg-primary` on hover, focus and while dragging; default width 380px via `--diagram-detail-width`) that runs full height beside the content column; the host bar, tabs and toolbar span only the content column. With no `?stack=`/`?container=` selection it shows the service selector (`ServiceSelector`: `border-l border-sidebar-border bg-sidebar p-4`, an uppercase muted "Services" heading and a collapsible host › stack › container tree; clicking opens that host's topology with the selection). Rows are `rounded-md border-l-2 border-transparent hover:bg-muted`; the selected row (`aria-current`) is `bg-primary/20 border-primary`; containers show a `size-2` dot (`bg-status-running`, otherwise `bg-status-stopped`); per-host errors show muted text with an outline Retry; loading shows `Skeleton` lines plus a small spinner next to the host name. With a selection on any host tab it shows the stack or container detail pane; closing the pane clears the selection and brings the selector back. The detail panel belongs to the host: `HostLayout` renders it once (`HostDetailPanel`, portalled into the panel), so Topology, Containers and Stacks share the same pane and actions; tab pages only set the selection
 - URLs: `/hosts/:host/<tab>`; host names are URL-encoded; selection lives in `?stack=<id>` or `?container=<id>` (one at a time, `replace` navigation). `/diagrams` and `/sockets` redirect to `/hosts`
 - Unknown host: inline "Host not found" with a link back to `/hosts`. Unknown route: Not found page with a link to Overview
 - UI copy says "host"; the API says socket/device
@@ -322,7 +323,7 @@ Green stays reserved for status, so strings are not green.
 - Per-device data lives under `['devices', name]`. Invalidate the device key after device actions.
 
 **Components**
-- Use the shadcn primitives in `src/components/ui` first, now including `Command` (Cmd+K palette) and `Tabs` (host tabs).
+- Use the shadcn primitives in `src/components/ui` first, including `Command` (Cmd+K palette).
 - Do not restyle primitives with ad-hoc classes; the shadcn lint rule `no-restyle` warns.
 
 **Motion**
@@ -337,24 +338,12 @@ Side panel views fade in on mount: the detail pane content (Motion) goes from op
 
 **Library:** [Motion](https://motion.dev) (`motion`, MIT license). Do not use GSAP: its license is not compatible with DOME's GPL-3.0. Prefer plain CSS transitions for simple hover and colour changes.
 
-**Scroll Reveal** (Subtle) — Trigger: scroll (viewport enter) | Duration: 300-400ms | Easing: `easeOut`
-
 ```tsx
-import { motion, MotionConfig } from "motion/react";
+import { MotionConfig } from "motion/react";
 
 // once, at the app root: honours prefers-reduced-motion
 <MotionConfig reducedMotion="user">{children}</MotionConfig>
-
-<motion.div
-  initial={{ opacity: 0, y: 12 }}
-  whileInView={{ opacity: 1, y: 0 }}
-  viewport={{ once: true, amount: 0.1 }}
-  transition={{ duration: 0.35, ease: "easeOut" }}
-/>
 ```
-
-- ✅ Keep the y offset small (8-16px) so it reads as a fade, not a slide
-- ✅ Use `viewport={{ once: true }}` so content does not re-animate on every scroll
 
 ---
 

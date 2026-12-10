@@ -39,7 +39,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+        "fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:data-[state=open]:animate-none motion-reduce:data-[state=closed]:animate-none",
         className
       )}
       {...props}
@@ -47,21 +47,49 @@ function DialogOverlay({
   )
 }
 
+const openers = new WeakMap<Element, HTMLElement | null>()
+
+function fallbackFor(active: Element | null): HTMLElement | null {
+  const menu = active?.closest('[role="menu"]')
+  if (menu) return document.getElementById(menu.getAttribute("aria-labelledby") ?? "")
+  const dialog = active?.closest('[data-slot="dialog-content"]')
+  return dialog ? (openers.get(dialog) ?? null) : null
+}
+
 function DialogContent({
   className,
   children,
   showCloseButton = true,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const returnRef = React.useRef<(HTMLElement | null)[]>([])
+
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        onOpenAutoFocus={(event) => {
+          const active = document.activeElement
+          const opener = active instanceof HTMLElement ? active : null
+          returnRef.current = [opener, fallbackFor(active)]
+          openers.set(event.currentTarget as Element, opener)
+          onOpenAutoFocus?.(event)
+        }}
+        onCloseAutoFocus={(event) => {
+          const target = returnRef.current.find((element) => element?.isConnected)
+          returnRef.current = []
+          onCloseAutoFocus?.(event)
+          if (event.defaultPrevented || !target) return
+          event.preventDefault()
+          target.focus()
+        }}
         className={cn(
-          "fixed top-[50%] left-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          "fixed top-[50%] left-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:data-[state=open]:animate-none motion-reduce:data-[state=closed]:animate-none",
           className
         )}
         {...props}

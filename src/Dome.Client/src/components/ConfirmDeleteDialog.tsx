@@ -19,7 +19,7 @@ type ConfirmDeleteDialogProps = {
   volumesLabel: string
   isPending: boolean
   onOpenChange: (open: boolean) => void
-  onConfirm: (removeVolumes: boolean) => void
+  onConfirm: (removeVolumes: boolean) => Promise<string | null>
 }
 
 export function ConfirmDeleteDialog({
@@ -33,12 +33,24 @@ export function ConfirmDeleteDialog({
 }: ConfirmDeleteDialogProps) {
   const volumesId = useId()
   const [removeVolumes, setRemoveVolumes] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [wasOpen, setWasOpen] = useState(open)
+
+  const confirm = async () => {
+    setError(null)
+    const failure = await onConfirm(removeVolumes)
+    if (failure === null) {
+      onOpenChange(false)
+    } else {
+      setError(failure)
+    }
+  }
 
   if (open !== wasOpen) {
     setWasOpen(open)
     if (open) {
       setRemoveVolumes(false)
+      setError(null)
     }
   }
 
@@ -57,6 +69,11 @@ export function ConfirmDeleteDialog({
           />
           <Label htmlFor={volumesId}>{volumesLabel}</Label>
         </div>
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
         <DialogFooter>
           <Button
             type="button"
@@ -70,7 +87,7 @@ export function ConfirmDeleteDialog({
             type="button"
             variant="destructive"
             disabled={isPending}
-            onClick={() => onConfirm(removeVolumes)}
+            onClick={() => void confirm()}
           >
             Delete
           </Button>

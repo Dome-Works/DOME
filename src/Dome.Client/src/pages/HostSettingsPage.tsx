@@ -98,9 +98,10 @@ function GeneralCard({ socket }: { socket: SocketRecord }) {
               onChange={(event) => setName(event.target.value)}
               autoComplete="off"
               aria-invalid={!!errors.name}
+              aria-describedby={errors.name ? "host-settings-name-error" : undefined}
             />
             {errors.name ? (
-              <p role="alert" className="text-sm text-destructive">
+              <p id="host-settings-name-error" role="alert" className="text-sm text-destructive">
                 {errors.name}
               </p>
             ) : null}
@@ -114,9 +115,10 @@ function GeneralCard({ socket }: { socket: SocketRecord }) {
               autoComplete="off"
               spellCheck={false}
               aria-invalid={!!errors.address}
+              aria-describedby={errors.address ? "host-settings-address-error" : undefined}
             />
             {errors.address ? (
-              <p role="alert" className="text-sm text-destructive">
+              <p id="host-settings-address-error" role="alert" className="text-sm text-destructive">
                 {errors.address}
               </p>
             ) : null}
@@ -216,29 +218,27 @@ function DangerCard({ socket }: { socket: SocketRecord }) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   return (
-    <div className="rounded-xl border border-destructive/50">
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <span className="text-destructive">Danger zone</span>
-          </CardTitle>
-          <CardDescription>
-            Removing {socket.name} stops DOME from managing it. Its containers
-            keep running.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button variant="destructive" onClick={() => setIsDeleteOpen(true)}>
-            Delete host
-          </Button>
-        </CardContent>
-        <DeleteHostDialog
-          host={isDeleteOpen ? socket : null}
-          onOpenChange={setIsDeleteOpen}
-          onDeleted={() => navigate("/hosts")}
-        />
-      </Card>
-    </div>
+    <Card variant="destructive">
+      <CardHeader>
+        <CardTitle>
+          <span className="text-destructive">Danger zone</span>
+        </CardTitle>
+        <CardDescription>
+          Removing {socket.name} stops DOME from managing it. Its containers
+          keep running.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button variant="destructive" onClick={() => setIsDeleteOpen(true)}>
+          Delete host
+        </Button>
+      </CardContent>
+      <DeleteHostDialog
+        host={isDeleteOpen ? socket : null}
+        onOpenChange={setIsDeleteOpen}
+        onDeleted={() => navigate("/hosts")}
+      />
+    </Card>
   );
 }
 

@@ -27,7 +27,7 @@ type ContainerDetailPaneProps = {
   onClose: () => void
   onStart: () => void
   onStop: () => void
-  onDelete: (removeVolumes: boolean) => Promise<boolean>
+  onDelete: (removeVolumes: boolean) => Promise<string | null>
   isActionPending: boolean
 }
 
@@ -42,10 +42,13 @@ function AccessIcon({ readOnly }: Readonly<{ readOnly: boolean }>) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className="inline-flex text-muted-foreground">
+        <button
+          type="button"
+          className="inline-flex rounded-sm text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
           <Icon className="size-3.5" aria-hidden="true" />
           <span className="sr-only">{label}</span>
-        </span>
+        </button>
       </TooltipTrigger>
       <TooltipContent side="top">{label}</TooltipContent>
     </Tooltip>
@@ -163,9 +166,7 @@ export function ContainerDetailPane({
             description={`This permanently deletes ${container.name}. Running containers are force-stopped. This action cannot be undone.`}
             volumesLabel="Also delete anonymous volumes"
             isPending={isActionPending}
-            onConfirm={async (removeVolumes) => {
-              if (!(await onDelete(removeVolumes))) setIsDeleteOpen(false)
-            }}
+            onConfirm={onDelete}
           />
         </div>
 

@@ -76,9 +76,10 @@ function ChangeKeyForm({
           spellCheck={false}
           placeholder="Paste the key from the host's logs"
           aria-invalid={!!error}
+          aria-describedby={error ? "host-new-key-error" : undefined}
         />
         {error ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p id="host-new-key-error" role="alert" className="text-sm text-destructive">
             {error}
           </p>
         ) : null}

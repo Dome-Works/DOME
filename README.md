@@ -13,9 +13,9 @@
 </div>
 
 DOME is a self-hosted Docker infrastructure viewer. It discovers
-containers through small Socket agents and presents them in a React Flow
-diagram, grouped by Compose stack, with container state and mounted-volume
-details. You can start and stop containers from the details panel, and
+containers through small Socket agents and shows them per host as a React Flow
+topology, a container table and a stack table, with container state and
+mounted-volume details. You can start and stop containers from the details panel, and
 create, edit, and deploy Compose stacks.
 
 > [!WARNING]
@@ -31,20 +31,26 @@ create, edit, and deploy Compose stacks.
 
 - Single-admin sign-in with onboarding, rate-limited logins and session
   management
-- Dashboard with registered Socket, container, running-container and
-  unreachable-Socket counts
-- Registration, editing and deletion of Docker hosts from the Sockets page
+- Overview with a card per host showing status, running containers and
+  available image updates; hosts that need attention come first
+- Host-centric navigation: each host has Topology, Containers, Stacks and
+  Settings tabs, plus a service selector for stacks and containers
+- Registration of Docker hosts from the Hosts page; editing, key changes and
+  deletion from the host's Settings tab
+- Global search and command palette (Ctrl+K or Cmd+K)
+- Sortable, filterable container and stack tables; start or stop several
+  containers at once
 - Reachability status for every registered Socket
 - Socket version and update status, with a reminder when a Socket does not
   match the Server version
-- A separate diagram tab for each registered Docker host
+- A topology diagram for each registered Docker host
 - Containers grouped by Docker Compose stack
 - Container state, current image, and total mounted-volume size
 - Update icon on container nodes when a newer public Docker Hub or GHCR image tag is available
 - Start and stop containers from the container details panel
 - Delete containers from their details panel, optionally removing anonymous
   volumes; running containers are force-stopped
-- Create, edit and deploy Compose stacks from the Diagrams page
+- Create, edit and deploy Compose stacks from the Stacks tab or the topology toolbar
 - Stack details with managed or read-only status and total used volume size
 - Delete stacks from their details panel. Managed stacks are brought down and
   removed; unmanaged stack containers are force-deleted. Volumes can
@@ -161,8 +167,8 @@ configurations individually:
 2. `Dome.Socket.Api: https`
 3. `Dome.Client: npm run dev`
 
-After startup, open [http://localhost:5173/sockets](http://localhost:5173/sockets),
-choose **Register socket**, and enter:
+After startup, open [http://localhost:5173/hosts](http://localhost:5173/hosts),
+choose **Add host**, and enter:
 
 | Field | Value |
 | --- | --- |
@@ -172,7 +178,7 @@ choose **Register socket**, and enter:
 
 DOME pairs with the Socket automatically.
 
-Open **Diagrams** to view the local Docker containers.
+Open the **Local** host to view its Docker containers.
 
 ## Run in Docker by building from source
 
@@ -196,7 +202,7 @@ The stack exposes:
 | Server API and Swagger | `http://localhost:5100` (only from the Docker host) |
 | Socket API and Swagger | `https://localhost:5110` (self-signed, needs the key) |
 
-Open [http://localhost:5200/sockets](http://localhost:5200/sockets), register a
+Open [http://localhost:5200/hosts](http://localhost:5200/hosts), choose **Add host** for a
 Socket named `Local`, and use this address:
 
 ```text
@@ -247,7 +253,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Open [http://localhost:5200/sockets](http://localhost:5200/sockets) and register:
+Open [http://localhost:5200/hosts](http://localhost:5200/hosts) and register:
 
 | Field | Value |
 | --- | --- |
@@ -282,9 +288,9 @@ Run Dome.Socket on every host whose containers should be displayed. Each
 Socket needs access to that host's local Docker Unix socket and must be reachable
 from Dome.Server over HTTPS.
 
-Register every Socket from the Sockets page using a unique name and an
+Add every Socket with **Add host** on the Hosts page, using a unique name and an
 `https://` address that is reachable from the Server. The name becomes the
-device label and diagram tab. Enter the key from that Socket's logs. A green
+host label. Enter the key from that Socket's logs. A green
 status indicator means the
 Server has paired with the Socket and can reach its health endpoint.
 
@@ -316,7 +322,7 @@ serves HTTPS with a self-signed certificate
 that it creates on first start and keeps in the `socket-data` volume. When the
 Server first connects, it checks that the Socket holds the right key without
 sending the key, then pins that certificate. Later connections to a different
-certificate are refused, and the Sockets page shows **Certificate changed**.
+certificate are refused, and the host shows **Certificate changed**.
 That happens when the Socket's `socket-data` volume was recreated; the Socket
 then prints its key again. Entering the key with **Change key**, or changing
 the Socket's address, starts pairing again.
@@ -343,7 +349,7 @@ admin account again and anyone who can open DOME can create a new one.
 
 1. Update the Server, Client **and every Socket** to the same version.
 2. Open DOME and create the admin account. Your existing data is kept.
-3. On the Sockets page, choose **Change key** for each Socket and enter the
+3. On the Hosts page, open the host's Settings tab and choose **Change key** for each Socket and enter the
    key from that Socket's logs. Existing Socket addresses are switched from
    `http://` to `https://` automatically.
 
