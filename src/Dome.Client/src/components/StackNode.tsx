@@ -29,7 +29,7 @@ export function StackNode({ data, selected }: NodeProps<StackNodeType>) {
         <span className="text-xs tracking-wide text-muted-foreground uppercase">
           {readonly ? 'Read-only' : 'Managed'}
         </span>
-        <span className="font-heading text-sm font-semibold wrap-anywhere" title={data.name}>
+        <span className="truncate font-heading text-sm font-semibold" title={data.name}>
           {data.name}
         </span>
         <Badge variant="outline" className="self-start">
