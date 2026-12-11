@@ -41,7 +41,7 @@ export function buildStackRows(
               (container) => containerStateView(container.state).key === 'running',
             ).length,
             updateCount: containers.filter((container) => visibleIds.has(container.id)).length,
-            totalBytes: containers.reduce((sum, container) => sum + container.totalBytes, 0),
+            totalBytes: stack.totalBytes ?? containers.reduce((sum, container) => sum + container.totalBytes, 0),
           },
         ]
       : [],
