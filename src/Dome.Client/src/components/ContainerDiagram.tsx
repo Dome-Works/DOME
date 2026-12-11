@@ -4,7 +4,6 @@ import {
   BackgroundVariant,
   Controls,
   MiniMap,
-  Panel,
   ReactFlow,
   useEdgesState,
   useNodesInitialized,
@@ -14,14 +13,14 @@ import {
   type Node,
   type NodeTypes,
 } from '@xyflow/react'
-import { Plus } from 'lucide-react'
 import '@xyflow/react/dist/style.css'
 
 import type { Container } from '../types/containers'
 import type { DeviceDiagram, FocusRequest } from '../types/diagram'
 import { groupDiagram, stackCanvasId } from '../types/diagram'
 import type { ContainerImageVersionCheck } from '../types/imageVersionChecks'
-import { Button } from './ui/button'
+import { usePendingContainers } from '../hooks/usePendingContainers'
+import type { PendingAction } from '../lib/containerState'
 import { ContainerNode, type ContainerNodeType } from './ContainerNode'
 import { StackNode, type StackNodeType } from './StackNode'
 
@@ -53,6 +52,7 @@ function groupWidth(memberCount: number): number {
 function toGraph(
   diagram: DeviceDiagram,
   checksByContainerId: ReadonlyMap<string, ContainerImageVersionCheck>,
+  pendingOf: (container: Container) => PendingAction | null,
 ): {
   nodes: DiagramNode[]
   edges: Edge[]
@@ -74,6 +74,9 @@ function toGraph(
       data: {
         name: container.name,
         state: container.state,
+        health: container.health ?? null,
+        exitCode: container.exitCode ?? null,
+        pending: pendingOf(container),
         totalBytes: container.totalBytes,
         versionKind: check?.kind,
         currentTag: check?.currentTag,
@@ -176,28 +179,27 @@ function FocusController({ focusRequest }: { focusRequest?: FocusRequest }) {
 }
 
 type ContainerDiagramProps = {
+  deviceName: string
   diagram: DeviceDiagram
   versionChecks: readonly ContainerImageVersionCheck[]
   selectedContainerId: string | null
   selectedStackCanvasId: string | null
-  canCreateStack: boolean
   onContainerSelect: (containerId: string | null) => void
   onStackSelect: (stackCanvasId: string | null) => void
-  onCreateStack: () => void
   focusRequest?: FocusRequest
 }
 
 export function ContainerDiagram({
+  deviceName,
   diagram,
   versionChecks,
   selectedContainerId,
   selectedStackCanvasId,
-  canCreateStack,
   onContainerSelect,
   onStackSelect,
-  onCreateStack,
   focusRequest,
 }: ContainerDiagramProps) {
+  const pendingByHost = usePendingContainers()
   const checksByContainerId = useMemo(() => {
     const checks = new Map<string, ContainerImageVersionCheck>()
     for (const check of versionChecks) {
@@ -207,23 +209,41 @@ export function ContainerDiagram({
     return checks
   }, [versionChecks])
   const graph = useMemo(
-    () => toGraph(diagram, checksByContainerId),
-    [diagram, checksByContainerId],
+    () =>
+      toGraph(diagram, checksByContainerId, (container) =>
+        pendingByHost(deviceName, container),
+      ),
+    [diagram, checksByContainerId, pendingByHost, deviceName],
   )
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([])
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([])
 
   useEffect(() => {
-    setNodes(
-      graph.nodes.map((node) => ({
+    setNodes((current) => {
+      const previous = new Map(current.map((node) => [node.id, node]))
+      return graph.nodes.map((node) => ({
+        ...previous.get(node.id),
         ...node,
+        position: previous.get(node.id)?.position ?? node.position,
         selected:
           node.type === 'container'
             ? node.id === selectedContainerId
             : node.id === selectedStackCanvasId,
+      }))
+    })
+    const selectedId = selectedContainerId ?? selectedStackCanvasId
+    setEdges(
+      graph.edges.map((edge) => ({
+        ...edge,
+        style: {
+          stroke:
+            selectedId && (edge.source === selectedId || edge.target === selectedId)
+              ? 'var(--primary)'
+              : 'var(--border)',
+          strokeWidth: 1.5,
+        },
       })),
     )
-    setEdges(graph.edges)
   }, [graph, selectedContainerId, selectedStackCanvasId, setNodes, setEdges])
 
   return (
@@ -261,33 +281,21 @@ export function ContainerDiagram({
         variant={BackgroundVariant.Dots}
         gap={20}
         size={1}
-        color="#2a3340"
+        color="var(--border)"
       />
-      {canCreateStack ? (
-        <Panel position="top-left">
-          <Button
-            type="button"
-            size="icon-sm"
-            variant="outline"
-            aria-label="Create stack"
-            onClick={(event) => {
-              event.stopPropagation()
-              onCreateStack()
-            }}
-          >
-            <Plus />
-          </Button>
-        </Panel>
-      ) : null}
       <FocusController focusRequest={focusRequest} />
       <Controls showInteractive={false} />
       <MiniMap
         pannable
         zoomable
         nodeColor={(node) =>
-          node.type === 'stack' ? '#243044' : '#1c2330'
+          node.selected
+            ? 'var(--primary)'
+            : node.type === 'stack'
+              ? 'var(--muted-foreground)'
+              : 'var(--input)'
         }
-        maskColor="rgba(11, 15, 20, 0.7)"
+        maskColor="color-mix(in oklab, var(--canvas) 70%, transparent)"
       />
     </ReactFlow>
   )

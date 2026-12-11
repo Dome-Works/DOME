@@ -16,6 +16,7 @@ import { validateStackProjectName } from '@/lib/stackProjectName'
 type CreateStackDialogProps = {
   open: boolean
   isSaving: boolean
+  error: string | null
   onOpenChange: (open: boolean) => void
   onCreate: (projectName: string) => Promise<void>
 }
@@ -23,23 +24,31 @@ type CreateStackDialogProps = {
 export function CreateStackDialog({
   open,
   isSaving,
+  error,
   onOpenChange,
   onCreate,
 }: CreateStackDialogProps) {
   const [projectName, setProjectName] = useState('')
-  const [formError, setFormError] = useState<string | null>(null)
+  const [submitted, setSubmitted] = useState(false)
   const [wasOpen, setWasOpen] = useState(open)
 
   if (open !== wasOpen) {
     setWasOpen(open)
     if (open) {
       setProjectName('')
-      setFormError(null)
+      setSubmitted(false)
     }
   }
 
+  const fieldError = submitted ? validateStackProjectName(projectName) : null
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!isSaving) onOpenChange(next)
+      }}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Create stack</DialogTitle>
@@ -51,13 +60,11 @@ export function CreateStackDialog({
           className="grid gap-4"
           onSubmit={(event) => {
             event.preventDefault()
-            const error = validateStackProjectName(projectName)
-            if (error) {
-              setFormError(error)
+            setSubmitted(true)
+            if (validateStackProjectName(projectName)) {
               return
             }
 
-            setFormError(null)
             void onCreate(projectName.trim())
           }}
         >
@@ -69,15 +76,25 @@ export function CreateStackDialog({
               onChange={(event) => setProjectName(event.target.value)}
               placeholder="my-stack"
               autoComplete="off"
+              aria-invalid={fieldError !== null}
+              aria-describedby={fieldError ? 'stack-project-name-error' : undefined}
             />
+            {fieldError ? (
+              <p id="stack-project-name-error" role="alert" className="text-sm text-destructive">
+                {fieldError}
+              </p>
+            ) : null}
           </div>
-          {formError ? (
-            <p className="text-sm text-destructive">{formError}</p>
+          {error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
           ) : null}
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
+              disabled={isSaving}
               onClick={() => onOpenChange(false)}
             >
               Cancel

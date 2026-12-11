@@ -1,6 +1,7 @@
-import { LayoutDashboard, Plug, Settings, Workflow } from 'lucide-react'
+import { LayoutDashboard, Server, Settings } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
 
+import { DomeMark } from '@/components/BrandMark'
 import {
   Sidebar,
   SidebarContent,
@@ -12,34 +13,37 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSkeleton,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarRail,
+  useSidebar,
 } from '@/components/ui/sidebar'
-
-const navigation = [
-  { title: 'Home', url: '/', icon: LayoutDashboard },
-  { title: 'Diagrams', url: '/diagrams', icon: Workflow },
-  { title: 'Sockets', url: '/sockets', icon: Plug },
-]
+import { useSocketStatuses, useSockets } from '@/api/queries'
+import { isHostPath, isHostsPath, joinHosts } from '@/lib/hostStatus'
 
 export function AppSidebar() {
   const location = useLocation()
+  const { state } = useSidebar()
+  const sockets = useSockets()
+  const statuses = useSocketStatuses()
+  const hosts = joinHosts(sockets.data?.sockets ?? [], statuses.data ?? [])
+  const path = location.pathname
+  const hostsActive =
+    state === 'collapsed' ? isHostsPath(path) : path === '/hosts'
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible='icon'>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <NavLink to="/">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  <LayoutDashboard className="size-4" />
-                </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">DOME</span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    Homelab console
-                  </span>
-                </div>
+            <SidebarMenuButton size='lg' asChild>
+              <NavLink to='/' aria-label='DOME home'>
+                <DomeMark className='size-7! group-data-[collapsible=icon]:mx-auto' />
+                <span className='font-mono text-base font-semibold tracking-widest group-data-[collapsible=icon]:hidden'>
+                  DOME
+                </span>
               </NavLink>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -50,27 +54,73 @@ export function AppSidebar() {
           <SidebarGroupLabel>Navigate</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navigation.map((item) => {
-                const isActive =
-                  item.url === '/'
-                    ? location.pathname === '/'
-                    : location.pathname.startsWith(item.url)
-
-                return (
-                  <SidebarMenuItem key={item.url}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={isActive}
-                      tooltip={item.title}
-                    >
-                      <NavLink to={item.url} end={item.url === '/'}>
-                        <item.icon />
-                        <span>{item.title}</span>
-                      </NavLink>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )
-              })}
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={path === '/'}
+                  tooltip='Overview'
+                >
+                  <NavLink to='/' end>
+                    <LayoutDashboard />
+                    <span>Overview</span>
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={hostsActive}
+                  tooltip='Hosts'
+                >
+                  <NavLink to='/hosts' end>
+                    <Server />
+                    <span>Hosts</span>
+                  </NavLink>
+                </SidebarMenuButton>
+                {sockets.isPending ? (
+                  <SidebarMenuSub>
+                    {[0, 1].map((i) => (
+                      <SidebarMenuSubItem key={i}>
+                        <SidebarMenuSkeleton />
+                      </SidebarMenuSubItem>
+                    ))}
+                  </SidebarMenuSub>
+                ) : sockets.isError ? (
+                  <p className='px-4 py-1 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden'>
+                    Hosts unavailable
+                  </p>
+                ) : hosts.length > 0 ? (
+                  <SidebarMenuSub>
+                    {hosts.map((host) => {
+                      const base = `/hosts/${encodeURIComponent(host.name)}`
+                      const Icon = host.status?.icon
+                      return (
+                        <SidebarMenuSubItem key={host.id}>
+                          <SidebarMenuSubButton
+                            asChild
+                            isActive={isHostPath(path, host.name)}
+                          >
+                            <NavLink to={`${base}/topology`}>
+                              {Icon && host.status && (
+                                <Icon
+                                  aria-hidden
+                                  className={host.status.className}
+                                />
+                              )}
+                              <span>{host.name}</span>
+                              {host.status && (
+                                <span className='sr-only'>
+                                  {host.status.label}
+                                </span>
+                              )}
+                            </NavLink>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                      )
+                    })}
+                  </SidebarMenuSub>
+                ) : null}
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -81,9 +131,9 @@ export function AppSidebar() {
             <SidebarMenuButton
               asChild
               isActive={location.pathname.startsWith('/settings')}
-              tooltip="Settings"
+              tooltip='Settings'
             >
-              <NavLink to="/settings">
+              <NavLink to='/settings'>
                 <Settings />
                 <span>Settings</span>
               </NavLink>

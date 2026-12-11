@@ -7,9 +7,28 @@ application. Changes are grouped by release.
 
 ### Added
 
-- Navigate devices, stacks and containers from a hierarchical selector on
-  Diagrams; selecting a stack or container opens its details and focuses the
-  diagram.
+- Host-centric navigation. **Hosts** lists your Docker hosts; each host has its
+  own Topology, Containers, Stacks and Settings tabs. The Diagrams and Sockets
+  pages are gone, and their old links open Hosts.
+- Hierarchical service selector in the Hosts section. Navigate stacks and
+  containers of a host; selecting one opens its details and focuses the
+  topology.
+- Overview page with host cards showing status, running containers and
+  available image updates. Hosts that need attention are listed first.
+- Containers tab with a sortable, filterable table of the host's containers.
+  Select several containers to start or stop them in one go.
+- Stacks tab with a sortable, filterable table of the host's stacks, where you
+  can also create a stack.
+- Host settings tab to edit a host, change its key or delete it.
+- Global search and command palette in the header, opened with Ctrl+K or
+  Cmd+K, to jump to a page, host, stack, container or volume. With a container
+  or stack selected, it also starts, stops or deploys it.
+
+### Improved
+
+- New look: a dark theme with new colours, fonts and logo, and a dark theme for
+  the Compose editor.
+- Delete confirmations stay open and show the error when the request fails.
 
 ## [v0.7.1] - 2026-12-03
 

@@ -1,8 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { LoaderCircle } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { toast } from 'sonner'
 
-import { fetchAuthStatus, login } from '@/api/auth'
+import { useLogin } from '@/api/mutations'
+import { useAuthStatus } from '@/api/queries'
+import { BrandMark } from '@/components/BrandMark'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -16,38 +18,32 @@ import { Label } from '@/components/ui/label'
 
 export function LoginPage() {
   const navigate = useNavigate()
+  const auth = useAuthStatus()
+  const login = useLogin()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [submitting, setSubmitting] = useState(false)
 
+  const usernameRef = useRef<HTMLInputElement>(null)
+  useEffect(() => usernameRef.current?.focus(), [])
+
+  const status = auth.data
   useEffect(() => {
-    const controller = new AbortController()
-    fetchAuthStatus(controller.signal)
-      .then((status) => {
-        if (status.setupRequired) {
-          void navigate('/onboarding', { replace: true })
-        } else if (status.authenticated) {
-          void navigate('/', { replace: true })
-        }
-      })
-      .catch(() => {})
-    return () => controller.abort()
-  }, [navigate])
+    if (!status) return
+    if (status.setupRequired) void navigate('/onboarding', { replace: true })
+    else if (status.authenticated) void navigate('/', { replace: true })
+  }, [status, navigate])
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setSubmitting(true)
-    try {
-      await login({ username, password })
-      void navigate('/', { replace: true })
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to log in')
-      setSubmitting(false)
-    }
+    login.mutate(
+      { username, password },
+      { onSuccess: () => void navigate('/', { replace: true }) },
+    )
   }
 
   return (
-    <div className="flex min-h-full items-center justify-center p-6">
+    <div className="flex min-h-full flex-col items-center justify-center gap-6 bg-background p-6">
+      <BrandMark />
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Log in to DOME</CardTitle>
@@ -60,9 +56,13 @@ export function LoginPage() {
               <Input
                 id="login-username"
                 autoComplete="username"
+                ref={usernameRef}
                 required
                 value={username}
-                onChange={(event) => setUsername(event.target.value)}
+                onChange={(event) => {
+                  login.reset()
+                  setUsername(event.target.value)
+                }}
               />
             </div>
             <div className="space-y-2">
@@ -73,11 +73,22 @@ export function LoginPage() {
                 autoComplete="current-password"
                 required
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) => {
+                  login.reset()
+                  setPassword(event.target.value)
+                }}
               />
             </div>
-            <Button type="submit" className="w-full" disabled={submitting}>
-              {submitting ? 'Logging in…' : 'Log in'}
+            {login.isError ? (
+              <p role="alert" className="text-sm text-destructive">
+                {login.error.message || 'Failed to log in'}
+              </p>
+            ) : null}
+            <Button type="submit" className="w-full" disabled={login.isPending}>
+              {login.isPending ? (
+                <LoaderCircle className="motion-safe:animate-spin" />
+              ) : null}
+              {login.isPending ? 'Logging in…' : 'Log in'}
             </Button>
           </form>
         </CardContent>

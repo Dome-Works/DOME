@@ -1,252 +1,259 @@
-import { useEffect, useState } from 'react'
-import { Pencil, Rocket, Trash2, XIcon } from 'lucide-react'
+import { Pencil, RefreshCw, Rocket, Trash2, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { fetchDeviceStack, updateDeviceStack } from '@/api/stacks'
+import { useUpdateStack } from '@/api/mutations'
+import { useDeviceStack } from '@/api/queries'
 import { ComposeEditorDialog } from '@/components/ComposeEditorDialog'
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog'
+import { DetailPaneMotion } from '@/components/DetailPaneMotion'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { useHostSelection } from '@/hooks/useHostSelection'
+import { usePendingContainers } from '@/hooks/usePendingContainers'
 import { formatBytes } from '@/lib/bytes'
+import { containerStateView } from '@/lib/containerState'
+import { cn } from '@/lib/utils'
+import type { Container } from '@/types/containers'
 import type { DiagramStack } from '@/types/diagram'
-import type { DeviceStack } from '@/types/stacks'
 
 type StackDetailPaneProps = {
   deviceName: string
   stack: DiagramStack
+  containers: Container[]
   onClose: () => void
+  onSelectContainer: (containerId: string) => void
   isActionPending: boolean
+  isDeploying: boolean
+  isDeleting: boolean
   onDeploy: () => void
-  onDelete: (removeVolumes: boolean) => Promise<void>
+  onDelete: (removeVolumes: boolean) => Promise<string | null>
 }
-
-type StackLoadState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'ready'; stack: DeviceStack }
-  | { status: 'error'; message: string }
 
 export function StackDetailPane({
   deviceName,
   stack,
+  containers,
   onClose,
+  onSelectContainer,
   isActionPending,
+  isDeploying,
+  isDeleting,
   onDeploy,
   onDelete,
 }: StackDetailPaneProps) {
-  const [loadState, setLoadState] = useState<StackLoadState>({ status: 'idle' })
-  const [isEditorOpen, setIsEditorOpen] = useState(false)
-  const [isSaving, setIsSaving] = useState(false)
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const pendingOf = usePendingContainers()
+  const { dialog, setDialog } = useHostSelection()
+  const isEditorOpen = dialog === 'compose'
+  const isDeleteOpen = dialog === 'delete'
   const isManaged = stack.kind === 'managed' && stack.id !== null
-  const stackKey = isManaged && stack.id !== null ? `${deviceName}:${stack.id}` : null
-  const [loadedKey, setLoadedKey] = useState<string | null>(null)
-
-  if (stackKey !== loadedKey) {
-    setLoadedKey(stackKey)
-    setLoadState(stackKey ? { status: 'loading' } : { status: 'idle' })
+  const stackQuery = useDeviceStack(deviceName, isManaged ? stack.id : null)
+  const updateStack = useUpdateStack()
+  const loaded = stackQuery.data
+  const isSaving = updateStack.isPending
+  const isBusy = isActionPending || isSaving
+  const setIsDeleteOpen = (open: boolean) => setDialog(open ? 'delete' : null)
+  const setIsEditorOpen = (open: boolean) => {
+    if (!open) updateStack.reset()
+    setDialog(open ? 'compose' : null)
   }
-
-  useEffect(() => {
-    if (!isManaged || stack.id === null) {
-      return
-    }
-
-    const stackId = stack.id
-    const controller = new AbortController()
-
-    void (async () => {
-      try {
-        const loaded = await fetchDeviceStack(
-          deviceName,
-          stackId,
-          controller.signal,
-        )
-        if (!controller.signal.aborted) {
-          setLoadState({ status: 'ready', stack: loaded })
-        }
-      } catch (error: unknown) {
-        if (controller.signal.aborted) {
-          return
-        }
-
-        setLoadState({
-          status: 'error',
-          message:
-            error instanceof Error
-              ? error.message
-              : 'Unable to load this stack.',
-        })
-      }
-    })()
-
-    return () => controller.abort()
-  }, [deviceName, isManaged, stack.id])
 
   async function saveCompose(composeYaml: string) {
-    if (loadState.status !== 'ready') {
+    if (!loaded) {
       return
     }
 
-    setIsSaving(true)
     try {
-      const saved = await updateDeviceStack(deviceName, {
-        id: loadState.stack.id,
-        projectName: loadState.stack.projectName,
-        composeYaml,
+      const saved = await updateStack.mutateAsync({
+        deviceName,
+        stack: {
+          id: loaded.id,
+          projectName: loaded.projectName,
+          composeYaml,
+        },
       })
-      setLoadState({ status: 'ready', stack: saved })
       setIsEditorOpen(false)
       toast.success(`Saved ${saved.projectName}.`)
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Unable to save the compose file.',
-      )
-    } finally {
-      setIsSaving(false)
+    } catch {
+      return
     }
   }
 
-  const canEdit = isManaged && loadState.status === 'ready'
-  const canDeploy = isManaged && loadState.status === 'ready'
+  const canEditOrDeploy = isManaged && loaded !== undefined
 
   return (
     <TooltipProvider>
-      <aside className="container-detail-pane">
-        <Card className="container-detail-card">
-          <CardHeader className="container-detail-header">
-            <div className="container-detail-header-row">
-              <div className="container-detail-header-copy">
-                <CardDescription>Stack</CardDescription>
-                <CardTitle className="container-detail-title">
-                  {stack.projectName}
-                </CardTitle>
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                onClick={onClose}
-                aria-label="Close stack details"
-              >
-                <XIcon />
-              </Button>
-            </div>
-            <div className="container-detail-header-badges">
-              <Badge variant="outline">
-                {stack.kind === 'readonly' ? 'Read-only' : 'Managed'}
-              </Badge>
-              <Badge variant="outline">{formatBytes(stack.totalBytes ?? 0)}</Badge>
-            </div>
-            <div className="container-detail-actions">
-              {isManaged ? (
-                <>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon-sm"
-                        disabled={isActionPending || isSaving || !canEdit}
-                        onClick={() => setIsEditorOpen(true)}
-                        aria-label="Edit compose file"
-                      >
-                        <Pencil />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="top">Edit</TooltipContent>
-                  </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon-sm"
-                        disabled={isActionPending || isSaving || !canDeploy}
-                        onClick={onDeploy}
-                        aria-label="Deploy stack"
-                      >
-                        <Rocket />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="top">Deploy</TooltipContent>
-                  </Tooltip>
-                </>
-              ) : null}
+      <DetailPaneMotion label="Stack details">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs uppercase text-muted-foreground">Stack</p>
+            <h2 className="font-heading text-base break-words">{stack.projectName}</h2>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={onClose}
+            aria-label="Close stack details"
+          >
+            <XIcon />
+          </Button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant={stack.kind === 'readonly' ? 'secondary' : 'outline'}>
+            {stack.kind === 'readonly' ? 'Read-only' : 'Managed'}
+          </Badge>
+          <Badge variant="outline">
+            <span className="font-mono tabular-nums">{formatBytes(stack.totalBytes ?? 0)}</span>
+          </Badge>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {isManaged ? (
+            <>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
                     type="button"
-                    variant="destructive"
+                    variant="outline"
                     size="icon-sm"
-                    disabled={isActionPending || isSaving}
-                    onClick={() => setIsDeleteOpen(true)}
-                    aria-label="Delete stack"
+                    disabled={isBusy || !canEditOrDeploy || stackQuery.isFetching}
+                    onClick={() => setIsEditorOpen(true)}
+                    aria-label="Edit compose file"
                   >
-                    <Trash2 />
+                    <Pencil />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="top">Delete</TooltipContent>
+                <TooltipContent side="top">Edit compose</TooltipContent>
               </Tooltip>
-              <ConfirmDeleteDialog
-                open={isDeleteOpen}
-                onOpenChange={setIsDeleteOpen}
-                title={isManaged ? 'Delete stack?' : 'Delete unmanaged stack?'}
-                description={
-                  isManaged
-                    ? `This runs docker compose down for ${stack.projectName} and permanently deletes the full stack: all of its containers (running ones are force-stopped), its networks, the compose file on the device and the stack configuration in DOME. This action cannot be undone.`
-                    : `${stack.projectName} is not managed by DOME, so DOME can't run docker compose down for it. Only its containers are force-deleted (running ones are stopped); its networks, named volumes and compose file are left in place. This action cannot be undone.`
-                }
-                volumesLabel={
-                  isManaged
-                    ? 'Also delete volumes (named volumes declared by this stack and anonymous volumes — all data stored in them is lost)'
-                    : 'Also delete anonymous volumes'
-                }
-                isPending={isActionPending || isSaving}
-                onConfirm={async (removeVolumes) => {
-                  await onDelete(removeVolumes)
-                  setIsDeleteOpen(false)
-                }}
-              />
-            </div>
-          </CardHeader>
-          <CardContent className="container-detail-content">
-            {stack.kind === 'readonly' ? (
-              <p className="container-detail-empty">
-                This stack was discovered from Docker and is not managed by
-                DOME. Edit and deploy are unavailable.
-              </p>
-            ) : null}
-            {isManaged && loadState.status === 'loading' ? (
-              <p className="container-detail-empty">Loading compose file…</p>
-            ) : null}
-            {isManaged && loadState.status === 'error' ? (
-              <p className="container-detail-empty">{loadState.message}</p>
-            ) : null}
-            {loadState.status === 'ready' ? (
-              <p className="container-detail-empty">
-                {loadState.stack.composeYaml.trim() === 'services: {}'
-                  ? 'This stack has an empty compose file. Edit it, then deploy.'
-                  : 'Edit the compose file, then deploy to run docker compose up on this device.'}
-              </p>
-            ) : null}
-          </CardContent>
-        </Card>
-      </aside>
-      {loadState.status === 'ready' ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    disabled={isBusy || !canEditOrDeploy}
+                    onClick={onDeploy}
+                    aria-label={isDeploying ? 'Deploying stack' : 'Deploy stack'}
+                  >
+                    {isDeploying ? (
+                      <RefreshCw className="motion-safe:animate-spin" />
+                    ) : (
+                      <Rocket />
+                    )}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top">{isDeploying ? 'Deploying…' : 'Deploy'}</TooltipContent>
+              </Tooltip>
+            </>
+          ) : null}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="destructive"
+                size="icon-sm"
+                disabled={isBusy}
+                onClick={() => setIsDeleteOpen(true)}
+                aria-label={isDeleting ? 'Deleting stack' : 'Delete stack'}
+              >
+                {isDeleting ? <RefreshCw className="motion-safe:animate-spin" /> : <Trash2 />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top">{isDeleting ? 'Deleting…' : 'Delete'}</TooltipContent>
+          </Tooltip>
+          <ConfirmDeleteDialog
+            open={isDeleteOpen}
+            onOpenChange={setIsDeleteOpen}
+            title={isManaged ? 'Delete stack?' : 'Delete unmanaged stack?'}
+            description={
+              isManaged
+                ? `This runs docker compose down for ${stack.projectName} and permanently deletes the full stack: all of its containers (running ones are force-stopped), its networks, the compose file on the device and the stack configuration in DOME. This action cannot be undone.`
+                : `${stack.projectName} is not managed by DOME, so DOME can't run docker compose down for it. Only its containers are force-deleted (running ones are stopped); its networks, named volumes and compose file are left in place. This action cannot be undone.`
+            }
+            volumesLabel={
+              isManaged
+                ? 'Also delete volumes (named volumes declared by this stack and anonymous volumes — all data stored in them is lost)'
+                : 'Also delete anonymous volumes'
+            }
+            isPending={isBusy}
+            onConfirm={onDelete}
+          />
+        </div>
+
+        {stack.kind === 'readonly' ? (
+          <p className="text-sm text-muted-foreground">
+            This stack was discovered from Docker and is not managed by
+            DOME. Edit and deploy are unavailable.
+          </p>
+        ) : null}
+        {isManaged && stackQuery.isPending ? (
+          <Skeleton className="h-5 w-3/4" aria-label="Loading compose file" />
+        ) : null}
+        {isManaged && stackQuery.isError ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <p role="alert" className="text-sm text-destructive">
+              {stackQuery.error instanceof Error
+                ? stackQuery.error.message
+                : 'Unable to load this stack.'}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={stackQuery.isFetching}
+              onClick={() => void stackQuery.refetch()}
+            >
+              Retry
+            </Button>
+          </div>
+        ) : null}
+        {loaded ? (
+          <p className="text-sm text-muted-foreground">
+            {loaded.composeYaml.trim() === 'services: {}'
+              ? 'This stack has an empty compose file. Edit it, then deploy.'
+              : 'Edit the compose file, then deploy to run docker compose up on this device.'}
+          </p>
+        ) : null}
+
+        <div className="flex flex-col gap-1">
+          <h3 className="text-xs uppercase text-muted-foreground">Containers</h3>
+          {containers.length > 0 ? (
+            <ul className="flex flex-col">
+              {containers.map((container) => {
+                const state = containerStateView(container, pendingOf(deviceName, container))
+                const StateIcon = state.icon
+                return (
+                  <li key={container.id}>
+                    <button
+                      type="button"
+                      className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors duration-150 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      onClick={() => onSelectContainer(container.id)}
+                    >
+                      <span className="min-w-0 truncate font-mono">{container.name}</span>
+                      <span className={`inline-flex shrink-0 items-center gap-1.5 ${state.className}`}>
+                        <StateIcon className={cn('size-3.5', state.iconClassName)} aria-hidden="true" />
+                        {state.label}
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">This stack has no containers.</p>
+          )}
+        </div>
+      </DetailPaneMotion>
+      {loaded ? (
         <ComposeEditorDialog
           open={isEditorOpen}
-          projectName={loadState.stack.projectName}
-          composeYaml={loadState.stack.composeYaml}
+          projectName={loaded.projectName}
+          composeYaml={loaded.composeYaml}
           isSaving={isSaving}
+          error={updateStack.error instanceof Error ? updateStack.error.message : null}
           onOpenChange={setIsEditorOpen}
           onSave={saveCompose}
         />

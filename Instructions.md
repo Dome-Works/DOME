@@ -129,8 +129,9 @@ Review generated migrations before considering a database change complete.
 - Keep components focused. Extract reusable behavior when it genuinely reduces
   duplication, not pre-emptively.
 - Treat component props as read-only.
-- Preserve the existing visual language and reuse current UI components before
-  adding another component library.
+- UI must follow `design-system/dome/MASTER.md` (and `design-system/dome/pages/<page>.md`
+  overrides). Reuse shadcn components in `src/Dome.Client/src/components/ui`
+  before adding another component library.
 - Use semantic HTML and accessible names. Preserve keyboard interaction, focus
   behavior and meaningful loading/error states.
 - Do not edit generated or library-style files under `components/ui` unless the

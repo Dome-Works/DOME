@@ -16,6 +16,12 @@ public sealed record ContainerResponse
 
     public string? Digest { get; init; }
 
+    public DateTimeOffset? StartedAt { get; init; }
+
+    public int? ExitCode { get; init; }
+
+    public string? Health { get; init; }
+
     public IReadOnlyCollection<ContainerVolumeResponse> Volumes { get; init; }
         = Array.Empty<ContainerVolumeResponse>();
 }
