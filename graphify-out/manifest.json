@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/ContainerDiagram.tsx": {
-    "mtime": 1796981135.1139436,
-    "seen": 1796981147.157226,
-    "ast_hash": "4430f540a8ddb1082b5d39eede0ce609",
+    "mtime": 1797236667.8235695,
+    "seen": 1797236692.3258328,
+    "ast_hash": "ac0746a381bd8748ef45ee04d3a79c8c",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/ContainerNode.tsx": {
@@ -2052,9 +2052,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/pages/LoginPage.tsx": {
-    "mtime": 1796907313.6471634,
-    "seen": 1796907456.614393,
-    "ast_hash": "2fd8053c6be51e21b4989fcc5eb7a585",
+    "mtime": 1797236668.8692956,
+    "seen": 1797236692.325909,
+    "ast_hash": "1e8fc9286a875e5226d370dc04a806cd",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/types/auth.ts": {
@@ -2574,9 +2574,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/layout/CommandPalette.tsx": {
-    "mtime": 1796981127.6378748,
-    "seen": 1796981147.157242,
-    "ast_hash": "1118d56dee0c28bd866fa8def695e17d",
+    "mtime": 1797236668.253769,
+    "seen": 1797236692.325852,
+    "ast_hash": "4eab4bf40c1adddd07162d0403931bbf",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/commandItems.check.ts": {
