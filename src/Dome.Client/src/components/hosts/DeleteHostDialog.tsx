@@ -22,7 +22,7 @@ export function DeleteHostDialog({
   host,
   onOpenChange,
   onDeleted,
-}: DeleteHostDialogProps) {
+}: Readonly<DeleteHostDialogProps>) {
   const remove = useDeleteSocket()
   const [error, setError] = useState<string | null>(null)
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowUpCircle, CircleHelp } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -31,7 +31,7 @@ import type { SocketRecord } from "@/types/sockets";
 
 type FieldErrors = { name?: string; address?: string };
 
-function GeneralCard({ socket }: { socket: SocketRecord }) {
+function GeneralCard({ socket }: Readonly<{ socket: SocketRecord }>) {
   const navigate = useNavigate();
   const update = useUpdateSocket();
   const [name, setName] = useState(socket.name);
@@ -139,11 +139,41 @@ function GeneralCard({ socket }: { socket: SocketRecord }) {
   );
 }
 
-function ConnectionCard({ socket }: { socket: SocketRecord }) {
+type ConnectionStatusProps = {
+  view: ReturnType<typeof hostStatusView> | null;
+  isError: boolean;
+};
+
+function ConnectionStatus({ view, isError }: Readonly<ConnectionStatusProps>) {
+  const Icon = view?.icon;
+  if (view && Icon) {
+    return (
+      <span
+        className={cn(
+          "flex items-center gap-1 font-medium",
+          view.className,
+        )}
+      >
+        <Icon className="size-4" aria-hidden="true" />
+        {view.label}
+      </span>
+    );
+  }
+  if (isError) {
+    return (
+      <span className="flex items-center gap-1 font-medium text-muted-foreground">
+        <CircleHelp className="size-4" aria-hidden="true" />
+        Status unavailable
+      </span>
+    );
+  }
+  return <Skeleton className="h-4 w-20" />;
+}
+
+function ConnectionCard({ socket }: Readonly<{ socket: SocketRecord }>) {
   const statuses = useSocketStatuses();
   const status = statuses.data?.find((item) => item.id === socket.id);
   const view = status ? hostStatusView(status.state) : null;
-  const Icon = view?.icon;
   const detail = keyStateDetail(status);
   const [isKeyOpen, setIsKeyOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -156,24 +186,7 @@ function ConnectionCard({ socket }: { socket: SocketRecord }) {
       <CardContent>
         <div className="grid gap-4">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-            {view && Icon ? (
-              <span
-                className={cn(
-                  "flex items-center gap-1 font-medium",
-                  view.className,
-                )}
-              >
-                <Icon className="size-4" aria-hidden="true" />
-                {view.label}
-              </span>
-            ) : statuses.isError ? (
-              <span className="flex items-center gap-1 font-medium text-muted-foreground">
-                <CircleHelp className="size-4" aria-hidden="true" />
-                Status unavailable
-              </span>
-            ) : (
-              <Skeleton className="h-4 w-20" />
-            )}
+            <ConnectionStatus view={view} isError={statuses.isError} />
             <span className="font-mono text-muted-foreground">
               {socketVersionLabel(status)}
             </span>
@@ -213,7 +226,7 @@ function ConnectionCard({ socket }: { socket: SocketRecord }) {
   );
 }
 
-function DangerCard({ socket }: { socket: SocketRecord }) {
+function DangerCard({ socket }: Readonly<{ socket: SocketRecord }>) {
   const navigate = useNavigate();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
@@ -247,37 +260,44 @@ export function HostSettingsPage() {
   const sockets = useSockets();
   const socket = sockets.data?.sockets?.find((item) => item.name === host);
 
+  let content: ReactNode = (
+    <>
+      <Skeleton className="h-56 w-full" />
+      <Skeleton className="h-40 w-full" />
+    </>
+  );
+  if (socket) {
+    content = (
+      <>
+        <GeneralCard
+          key={`${socket.id}:${socket.name}:${socket.address}`}
+          socket={socket}
+        />
+        <ConnectionCard socket={socket} />
+        <DangerCard socket={socket} />
+      </>
+    );
+  } else if (sockets.isError) {
+    content = (
+      <div className="flex flex-col items-start gap-3">
+        <p role="alert" className="text-sm text-destructive">
+          {sockets.error.message}
+        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => sockets.refetch()}
+        >
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-6">
       <div className="mx-auto flex max-w-2xl flex-col gap-6">
-        {socket ? (
-          <>
-            <GeneralCard
-              key={`${socket.id}:${socket.name}:${socket.address}`}
-              socket={socket}
-            />
-            <ConnectionCard socket={socket} />
-            <DangerCard socket={socket} />
-          </>
-        ) : sockets.isError ? (
-          <div className="flex flex-col items-start gap-3">
-            <p role="alert" className="text-sm text-destructive">
-              {sockets.error.message}
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => sockets.refetch()}
-            >
-              Retry
-            </Button>
-          </div>
-        ) : (
-          <>
-            <Skeleton className="h-56 w-full" />
-            <Skeleton className="h-40 w-full" />
-          </>
-        )}
+        {content}
       </div>
     </div>
   );

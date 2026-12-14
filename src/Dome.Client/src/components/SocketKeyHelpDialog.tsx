@@ -27,7 +27,7 @@ async function copyText(text: string) {
   }
 }
 
-function Command({ command }: { command: string }) {
+function Command({ command }: Readonly<{ command: string }>) {
   return (
     <div className="flex items-center gap-2">
       <code className="flex-1 select-all break-all rounded-md border bg-muted px-3 py-2 font-mono text-xs">
@@ -48,7 +48,7 @@ function Command({ command }: { command: string }) {
 export function SocketKeyHelpDialog({
   open,
   onOpenChange,
-}: SocketKeyHelpDialogProps) {
+}: Readonly<SocketKeyHelpDialogProps>) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>

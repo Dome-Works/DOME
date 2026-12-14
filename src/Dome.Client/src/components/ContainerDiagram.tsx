@@ -198,7 +198,7 @@ export function ContainerDiagram({
   onContainerSelect,
   onStackSelect,
   focusRequest,
-}: ContainerDiagramProps) {
+}: Readonly<ContainerDiagramProps>) {
   const pendingByHost = usePendingContainers()
   const checksByContainerId = useMemo(() => {
     const checks = new Map<string, ContainerImageVersionCheck>()
@@ -288,13 +288,10 @@ export function ContainerDiagram({
       <MiniMap
         pannable
         zoomable
-        nodeColor={(node) =>
-          node.selected
-            ? 'var(--primary)'
-            : node.type === 'stack'
-              ? 'var(--muted-foreground)'
-              : 'var(--input)'
-        }
+        nodeColor={(node) => {
+          if (node.selected) return 'var(--primary)'
+          return node.type === 'stack' ? 'var(--muted-foreground)' : 'var(--input)'
+        }}
         maskColor="color-mix(in oklab, var(--canvas) 70%, transparent)"
       />
     </ReactFlow>

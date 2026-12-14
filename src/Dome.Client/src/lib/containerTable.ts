@@ -28,11 +28,11 @@ export type ContainerRow = {
   } | null
 }
 
-const STOPPED_KEYS = ['exited', 'stopped', 'created', 'dead']
+const STOPPED_KEYS = new Set(['exited', 'stopped', 'created', 'dead'])
 
 export function stateGroup(stateKey: string): Exclude<StateFilter, 'all'> {
   if (stateKey === 'running') return 'running'
-  return STOPPED_KEYS.includes(stateKey) ? 'stopped' : 'other'
+  return STOPPED_KEYS.has(stateKey) ? 'stopped' : 'other'
 }
 
 export function buildRows(
@@ -89,7 +89,7 @@ export function stateCounts(rows: ContainerRow[]): Record<StateFilter, number> {
 }
 
 const uptimeSortValue = (row: ContainerRow) => {
-  const started = row.stateKey === 'running' && row.startedAt ? Date.parse(row.startedAt) : NaN
+  const started = row.stateKey === 'running' && row.startedAt ? Date.parse(row.startedAt) : Number.NaN
   return Number.isNaN(started) ? Infinity : started
 }
 

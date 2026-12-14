@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 
-export function DomeMark({ className }: { className?: string }) {
+export function DomeMark({ className }: Readonly<{ className?: string }>) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -21,7 +21,7 @@ export function DomeMark({ className }: { className?: string }) {
   )
 }
 
-export function BrandMark({ className }: { className?: string }) {
+export function BrandMark({ className }: Readonly<{ className?: string }>) {
   return (
     <span className={cn('flex items-center gap-2.5', className)}>
       <DomeMark className="size-7" />

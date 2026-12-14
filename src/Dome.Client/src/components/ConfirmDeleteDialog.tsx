@@ -30,7 +30,7 @@ export function ConfirmDeleteDialog({
   isPending,
   onOpenChange,
   onConfirm,
-}: ConfirmDeleteDialogProps) {
+}: Readonly<ConfirmDeleteDialogProps>) {
   const volumesId = useId()
   const [removeVolumes, setRemoveVolumes] = useState(false)
   const [error, setError] = useState<string | null>(null)

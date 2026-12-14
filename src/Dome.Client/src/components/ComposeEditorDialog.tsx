@@ -34,7 +34,7 @@ export function ComposeEditorDialog({
   error,
   onOpenChange,
   onSave,
-}: ComposeEditorDialogProps) {
+}: Readonly<ComposeEditorDialogProps>) {
   const [draft, setDraft] = useState(composeYaml)
   const [initial, setInitial] = useState(composeYaml)
   const [wasOpen, setWasOpen] = useState(open)

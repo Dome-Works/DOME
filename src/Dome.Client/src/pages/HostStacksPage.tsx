@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useMemo, useState, type ReactNode } from 'react'
 import { useParams } from 'react-router'
 import { ArrowUpCircle, Plus, RefreshCw, Search } from 'lucide-react'
 
@@ -28,6 +28,7 @@ import {
   type KindFilter,
   type SortDir,
   type SortKey,
+  type StackRow,
 } from '@/lib/stackTable'
 
 const CHIPS: { value: KindFilter; label: string }[] = [
@@ -42,6 +43,137 @@ const COLUMNS: { key: SortKey; label: string; className?: string }[] = [
   { key: 'containers', label: 'Containers' },
   { key: 'size', label: 'Size', className: 'text-right' },
 ]
+
+type StacksBodyProps = {
+  isLoading: boolean
+  isError: boolean
+  isRefreshing: boolean
+  hasRows: boolean
+  hasVisible: boolean
+  emptyAction: ReactNode
+  onRetry: () => void
+  onClearFilters: () => void
+  children: ReactNode
+}
+
+function StacksBody({
+  isLoading,
+  isError,
+  isRefreshing,
+  hasRows,
+  hasVisible,
+  emptyAction,
+  onRetry,
+  onClearFilters,
+  children,
+}: Readonly<StacksBodyProps>) {
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-2 p-4" aria-busy="true">
+        {Array.from({ length: 6 }, (_, index) => (
+          <Skeleton key={index} className="h-8 w-full" />
+        ))}
+      </div>
+    )
+  }
+  if (isError) {
+    return (
+      <div className="flex flex-col items-center gap-3 p-8 text-center">
+        <p className="text-sm text-muted-foreground">
+          Unable to load stacks. Confirm that Docker is reachable for this
+          device.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isRefreshing}
+          onClick={onRetry}
+        >
+          Retry
+        </Button>
+      </div>
+    )
+  }
+  if (!hasRows) {
+    return (
+      <div className="flex flex-col items-center gap-3 p-8 text-center">
+        <p className="text-sm text-muted-foreground">No stacks on this host</p>
+        {emptyAction}
+      </div>
+    )
+  }
+  if (!hasVisible) {
+    return (
+      <div className="flex flex-col items-center gap-3 p-8 text-center">
+        <p className="text-sm text-muted-foreground">No stacks match</p>
+        <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+          Clear filters
+        </Button>
+      </div>
+    )
+  }
+  return <>{children}</>
+}
+
+type StackTableRowProps = {
+  row: StackRow
+  selected: boolean
+  onSelect: (id: string) => void
+}
+
+function StackTableRow({ row, selected, onSelect }: Readonly<StackTableRowProps>) {
+  const open = () => {
+    if (!selected) onSelect(row.id)
+  }
+  const isManaged = row.kind === 'managed'
+  return (
+    <TableRow
+      tabIndex={0}
+      aria-selected={selected}
+      data-state={selected ? 'selected' : undefined}
+      className="cursor-pointer"
+      onClick={open}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          open()
+        }
+      }}
+    >
+      <TableCell>
+        <span className="font-mono">{row.name}</span>
+      </TableCell>
+      <TableCell>
+        <Badge variant={isManaged ? 'outline' : 'secondary'}>
+          {isManaged ? 'Managed' : 'Read-only'}
+        </Badge>
+      </TableCell>
+      <TableCell>
+        <span className="font-mono tabular-nums">
+          {row.runningCount} / {row.containerCount}
+        </span>
+      </TableCell>
+      <TableCell>
+        {row.updateCount > 0 ? (
+          <span
+            className="inline-flex items-center gap-1.5 text-status-update"
+            title="Image updates available"
+          >
+            <ArrowUpCircle aria-hidden="true" className="size-3.5" />
+            <span className="font-mono tabular-nums">{row.updateCount}</span>
+            <span className="sr-only">image updates</span>
+          </span>
+        ) : null}
+      </TableCell>
+      <TableCell className="text-right">
+        <span className="font-mono tabular-nums">
+          {formatBytes(row.totalBytes)}
+        </span>
+      </TableCell>
+    </TableRow>
+  )
+}
 
 export function HostStacksPage() {
   const { host } = useParams()
@@ -139,41 +271,16 @@ export function HostStacksPage() {
       </div>
 
       <div className="min-h-0 flex-1 overflow-auto">
-        {isLoading ? (
-          <div className="flex flex-col gap-2 p-4" aria-busy="true">
-            {Array.from({ length: 6 }, (_, index) => (
-              <Skeleton key={index} className="h-8 w-full" />
-            ))}
-          </div>
-        ) : isError ? (
-          <div className="flex flex-col items-center gap-3 p-8 text-center">
-            <p className="text-sm text-muted-foreground">
-              Unable to load stacks. Confirm that Docker is reachable for this
-              device.
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isRefreshing}
-              onClick={refresh}
-            >
-              Retry
-            </Button>
-          </div>
-        ) : rows.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 p-8 text-center">
-            <p className="text-sm text-muted-foreground">No stacks on this host</p>
-            {host ? createButton : null}
-          </div>
-        ) : visible.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 p-8 text-center">
-            <p className="text-sm text-muted-foreground">No stacks match</p>
-            <Button type="button" variant="outline" size="sm" onClick={clearFilters}>
-              Clear filters
-            </Button>
-          </div>
-        ) : (
+        <StacksBody
+          isLoading={isLoading}
+          isError={isError}
+          isRefreshing={isRefreshing}
+          hasRows={rows.length > 0}
+          hasVisible={visible.length > 0}
+          emptyAction={host ? createButton : null}
+          onRetry={refresh}
+          onClearFilters={clearFilters}
+        >
           <Table>
             <TableHeader>
               <TableRow>
@@ -192,62 +299,17 @@ export function HostStacksPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {visible.map((row) => {
-                const selected = row.id === selectedStackId
-                const open = () => {
-                  if (!selected) selectStack(row.id)
-                }
-                return (
-                  <TableRow
-                    key={row.id}
-                    tabIndex={0}
-                    aria-selected={selected}
-                    data-state={selected ? 'selected' : undefined}
-                    className="cursor-pointer"
-                    onClick={open}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault()
-                        open()
-                      }
-                    }}
-                  >
-                    <TableCell>
-                      <span className="font-mono">{row.name}</span>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={row.kind === 'managed' ? 'outline' : 'secondary'}>
-                        {row.kind === 'managed' ? 'Managed' : 'Read-only'}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <span className="font-mono tabular-nums">
-                        {row.runningCount} / {row.containerCount}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      {row.updateCount > 0 ? (
-                        <span
-                          className="inline-flex items-center gap-1.5 text-status-update"
-                          title="Image updates available"
-                        >
-                          <ArrowUpCircle aria-hidden="true" className="size-3.5" />
-                          <span className="font-mono tabular-nums">{row.updateCount}</span>
-                          <span className="sr-only">image updates</span>
-                        </span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <span className="font-mono tabular-nums">
-                        {formatBytes(row.totalBytes)}
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
+              {visible.map((row) => (
+                <StackTableRow
+                  key={row.id}
+                  row={row}
+                  selected={row.id === selectedStackId}
+                  onSelect={selectStack}
+                />
+              ))}
             </TableBody>
           </Table>
-        )}
+        </StacksBody>
       </div>
 
       <CreateStackDialog

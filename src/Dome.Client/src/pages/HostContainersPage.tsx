@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useMemo, useState, type ReactNode } from 'react'
 import { useParams } from 'react-router'
 import { Play, RefreshCw, Search, Square } from 'lucide-react'
 import { toast } from 'sonner'
@@ -31,6 +31,7 @@ import {
   planBulk,
   sortRows,
   stateCounts,
+  type ContainerRow,
   type SortDir,
   type SortKey,
   type StateFilter,
@@ -53,6 +54,284 @@ const COLUMNS: { key: SortKey; label: string; className?: string }[] = [
   { key: 'image', label: 'Image' },
   { key: 'size', label: 'Size', className: 'text-right' },
 ]
+
+type BulkAction = 'start' | 'stop'
+
+function withIds(current: ReadonlySet<string>, ids: string[], value: boolean) {
+  const next = new Set(current)
+  for (const id of ids) {
+    if (value) next.add(id)
+    else next.delete(id)
+  }
+  return next
+}
+
+function reportBulk(
+  action: BulkAction,
+  attempted: number,
+  succeeded: number,
+  firstError: string | undefined,
+) {
+  const failed = attempted - succeeded
+  const summary = bulkSummary(
+    action === 'start' ? 'Started' : 'Stopped',
+    succeeded,
+    failed,
+  )
+  if (failed > 0) toast.error(summary, { description: firstError })
+  else toast.success(summary)
+}
+
+type BulkButtonProps = {
+  action: BulkAction
+  label: string
+  icon: ReactNode
+  bulkAction: BulkAction | null
+  isEmpty: boolean
+  onRun: (action: BulkAction) => void
+}
+
+function BulkButton({
+  action,
+  label,
+  icon,
+  bulkAction,
+  isEmpty,
+  onRun,
+}: Readonly<BulkButtonProps>) {
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      disabled={bulkAction !== null || isEmpty}
+      onClick={() => onRun(action)}
+    >
+      {bulkAction === action ? (
+        <RefreshCw aria-hidden="true" className="motion-safe:animate-spin" />
+      ) : (
+        icon
+      )}
+      {label}
+    </Button>
+  )
+}
+
+type BulkToolbarProps = {
+  count: number
+  bulkAction: BulkAction | null
+  startCount: number
+  stopCount: number
+  onRun: (action: BulkAction) => void
+  onClear: () => void
+}
+
+function BulkToolbar({
+  count,
+  bulkAction,
+  startCount,
+  stopCount,
+  onRun,
+  onClear,
+}: Readonly<BulkToolbarProps>) {
+  return (
+    <>
+      <span className="text-sm text-muted-foreground" aria-live="polite">
+        <span className="font-mono tabular-nums">{count}</span> selected
+      </span>
+      <BulkButton
+        action="start"
+        label="Start"
+        icon={<Play aria-hidden="true" />}
+        bulkAction={bulkAction}
+        isEmpty={startCount === 0}
+        onRun={onRun}
+      />
+      <BulkButton
+        action="stop"
+        label="Stop"
+        icon={<Square aria-hidden="true" />}
+        bulkAction={bulkAction}
+        isEmpty={stopCount === 0}
+        onRun={onRun}
+      />
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        disabled={bulkAction !== null}
+        onClick={onClear}
+      >
+        Clear
+      </Button>
+    </>
+  )
+}
+
+type ContainersBodyProps = {
+  isLoading: boolean
+  isError: boolean
+  isRefreshing: boolean
+  hasRows: boolean
+  hasVisible: boolean
+  onRetry: () => void
+  onClearFilters: () => void
+  children: ReactNode
+}
+
+function ContainersBody({
+  isLoading,
+  isError,
+  isRefreshing,
+  hasRows,
+  hasVisible,
+  onRetry,
+  onClearFilters,
+  children,
+}: Readonly<ContainersBodyProps>) {
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-2 p-4" aria-busy="true">
+        {Array.from({ length: 6 }, (_, index) => (
+          <Skeleton key={index} className="h-8 w-full" />
+        ))}
+      </div>
+    )
+  }
+  if (isError) {
+    return (
+      <div className="flex flex-col items-center gap-3 p-8 text-center">
+        <p className="text-sm text-muted-foreground">
+          Unable to load containers. Confirm that Docker is reachable for this
+          device.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isRefreshing}
+          onClick={onRetry}
+        >
+          Retry
+        </Button>
+      </div>
+    )
+  }
+  if (!hasRows) {
+    return (
+      <p className="p-8 text-center text-sm text-muted-foreground">
+        No containers were found on this host.
+      </p>
+    )
+  }
+  if (!hasVisible) {
+    return (
+      <div className="flex flex-col items-center gap-3 p-8 text-center">
+        <p className="text-sm text-muted-foreground">No containers match</p>
+        <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+          Clear filters
+        </Button>
+      </div>
+    )
+  }
+  return <>{children}</>
+}
+
+type ContainerTableRowProps = {
+  row: ContainerRow
+  now: number
+  selected: boolean
+  isChecked: boolean
+  isBulkRunning: boolean
+  onSelect: (id: string) => void
+  onCheckedChange: (id: string, value: boolean) => void
+}
+
+function ContainerTableRow({
+  row,
+  now,
+  selected,
+  isChecked,
+  isBulkRunning,
+  onSelect,
+  onCheckedChange,
+}: Readonly<ContainerTableRowProps>) {
+  const view = containerStateView(
+    { state: row.stateKey, health: row.health, exitCode: row.exitCode },
+    row.pending,
+  )
+  const uptime =
+    row.stateKey === 'running' ? formatUptime(row.startedAt, now) : null
+  const StateIcon = view.icon
+  const open = () => {
+    if (!selected) onSelect(row.id)
+  }
+  return (
+    <TableRow
+      tabIndex={0}
+      aria-selected={selected}
+      data-state={selected ? 'selected' : undefined}
+      className="cursor-pointer"
+      onClick={open}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          open()
+        }
+      }}
+    >
+      <TableCell onClick={(event) => event.stopPropagation()}>
+        <Checkbox
+          aria-label={`Select ${row.name}`}
+          checked={isChecked}
+          disabled={isBulkRunning}
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => event.stopPropagation()}
+          onCheckedChange={(value) => onCheckedChange(row.id, value === true)}
+        />
+      </TableCell>
+      <TableCell>
+        <span className="font-mono">{row.name}</span>
+      </TableCell>
+      <TableCell>
+        <span className={cn('inline-flex items-center gap-1.5', view.className)}>
+          <StateIcon
+            aria-hidden="true"
+            className={cn('size-3.5', view.iconClassName)}
+          />
+          {view.label}
+        </span>
+      </TableCell>
+      <TableCell>
+        <span className="text-muted-foreground">{uptime ?? '—'}</span>
+      </TableCell>
+      <TableCell>
+        <span className="text-muted-foreground">{row.stack ?? '—'}</span>
+      </TableCell>
+      <TableCell>
+        <span
+          className="block max-w-64 truncate font-mono"
+          title={row.image}
+        >
+          {row.image}
+        </span>
+      </TableCell>
+      <TableCell>
+        {row.update ? (
+          <span className="inline-flex items-center gap-1.5 text-status-update">
+            <ImageVersionCheckIcon {...row.update} />
+            <span className="capitalize">{row.update.kind}</span>
+          </span>
+        ) : null}
+      </TableCell>
+      <TableCell className="text-right">
+        <span className="font-mono tabular-nums">
+          {formatBytes(row.totalBytes)}
+        </span>
+      </TableCell>
+    </TableRow>
+  )
+}
 
 export function HostContainersPage() {
   const { host } = useParams()
@@ -87,7 +366,7 @@ export function HostContainersPage() {
     host: string | undefined
     ids: Set<string>
   }>({ host, ids: new Set() })
-  const [bulkAction, setBulkAction] = useState<'start' | 'stop' | null>(null)
+  const [bulkAction, setBulkAction] = useState<BulkAction | null>(null)
   const checked = useMemo(() => {
     if (checkedState.host !== host) return new Set<string>()
     const present = new Set(visible.map((row) => row.id))
@@ -96,16 +375,10 @@ export function HostContainersPage() {
   const plan = useMemo(() => planBulk(visible, checked), [visible, checked])
   const headerChecked = headerCheckState(visible, checked)
 
-  const setRowsChecked = (ids: string[], value: boolean) => {
-    const next = new Set(checked)
-    for (const id of ids) {
-      if (value) next.add(id)
-      else next.delete(id)
-    }
-    setCheckedState({ host, ids: next })
-  }
+  const setRowsChecked = (ids: string[], value: boolean) =>
+    setCheckedState({ host, ids: withIds(checked, ids, value) })
 
-  const runBulk = async (action: 'start' | 'stop') => {
+  const runBulk = async (action: BulkAction) => {
     if (!host) return
     const ids = action === 'start' ? plan.start : plan.stop
     setBulkAction(action)
@@ -118,14 +391,7 @@ export function HostContainersPage() {
       host: current.host,
       ids: new Set([...current.ids].filter((id) => !succeeded.has(id))),
     }))
-    const failed = ids.length - succeeded.size
-    const summary = bulkSummary(
-      action === 'start' ? 'Started' : 'Stopped',
-      succeeded.size,
-      failed,
-    )
-    if (failed > 0) toast.error(summary, { description: firstError })
-    else toast.success(summary)
+    reportBulk(action, ids.length, succeeded.size, firstError)
   }
 
   const isRefreshing = diagramQuery.isFetching || checksQuery.isFetching
@@ -175,48 +441,14 @@ export function HostContainersPage() {
         </fieldset>
         <div className="ml-auto flex items-center gap-2">
           {checked.size > 0 ? (
-            <>
-              <span className="text-sm text-muted-foreground" aria-live="polite">
-                <span className="font-mono tabular-nums">{checked.size}</span> selected
-              </span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={bulkAction !== null || plan.start.length === 0}
-                onClick={() => void runBulk('start')}
-              >
-                {bulkAction === 'start' ? (
-                  <RefreshCw aria-hidden="true" className="motion-safe:animate-spin" />
-                ) : (
-                  <Play aria-hidden="true" />
-                )}
-                Start
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={bulkAction !== null || plan.stop.length === 0}
-                onClick={() => void runBulk('stop')}
-              >
-                {bulkAction === 'stop' ? (
-                  <RefreshCw aria-hidden="true" className="motion-safe:animate-spin" />
-                ) : (
-                  <Square aria-hidden="true" />
-                )}
-                Stop
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={bulkAction !== null}
-                onClick={() => setCheckedState({ host, ids: new Set() })}
-              >
-                Clear
-              </Button>
-            </>
+            <BulkToolbar
+              count={checked.size}
+              bulkAction={bulkAction}
+              startCount={plan.start.length}
+              stopCount={plan.stop.length}
+              onRun={(action) => void runBulk(action)}
+              onClear={() => setCheckedState({ host, ids: new Set() })}
+            />
           ) : null}
           <Button
             type="button"
@@ -235,40 +467,15 @@ export function HostContainersPage() {
       </div>
 
       <div className="min-h-0 flex-1 overflow-auto">
-        {isLoading ? (
-          <div className="flex flex-col gap-2 p-4" aria-busy="true">
-            {Array.from({ length: 6 }, (_, index) => (
-              <Skeleton key={index} className="h-8 w-full" />
-            ))}
-          </div>
-        ) : isError ? (
-          <div className="flex flex-col items-center gap-3 p-8 text-center">
-            <p className="text-sm text-muted-foreground">
-              Unable to load containers. Confirm that Docker is reachable for this
-              device.
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isRefreshing}
-              onClick={refresh}
-            >
-              Retry
-            </Button>
-          </div>
-        ) : rows.length === 0 ? (
-          <p className="p-8 text-center text-sm text-muted-foreground">
-            No containers were found on this host.
-          </p>
-        ) : visible.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 p-8 text-center">
-            <p className="text-sm text-muted-foreground">No containers match</p>
-            <Button type="button" variant="outline" size="sm" onClick={clearFilters}>
-              Clear filters
-            </Button>
-          </div>
-        ) : (
+        <ContainersBody
+          isLoading={isLoading}
+          isError={isError}
+          isRefreshing={isRefreshing}
+          hasRows={rows.length > 0}
+          hasVisible={visible.length > 0}
+          onRetry={refresh}
+          onClearFilters={clearFilters}
+        >
           <Table>
             <TableHeader>
               <TableRow>
@@ -300,90 +507,21 @@ export function HostContainersPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {visible.map((row) => {
-                const view = containerStateView(
-                  { state: row.stateKey, health: row.health, exitCode: row.exitCode },
-                  row.pending,
-                )
-                const uptime =
-                  row.stateKey === 'running' ? formatUptime(row.startedAt, now) : null
-                const StateIcon = view.icon
-                const selected = row.id === selectedContainerId
-                const open = () => {
-                  if (!selected) selectContainer(row.id)
-                }
-                return (
-                  <TableRow
-                    key={row.id}
-                    tabIndex={0}
-                    aria-selected={selected}
-                    data-state={selected ? 'selected' : undefined}
-                    className="cursor-pointer"
-                    onClick={open}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault()
-                        open()
-                      }
-                    }}
-                  >
-                    <TableCell onClick={(event) => event.stopPropagation()}>
-                      <Checkbox
-                        aria-label={`Select ${row.name}`}
-                        checked={checked.has(row.id)}
-                        disabled={bulkAction !== null}
-                        onClick={(event) => event.stopPropagation()}
-                        onKeyDown={(event) => event.stopPropagation()}
-                        onCheckedChange={(value) =>
-                          setRowsChecked([row.id], value === true)
-                        }
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <span className="font-mono">{row.name}</span>
-                    </TableCell>
-                    <TableCell>
-                      <span className={cn('inline-flex items-center gap-1.5', view.className)}>
-                        <StateIcon
-                          aria-hidden="true"
-                          className={cn('size-3.5', view.iconClassName)}
-                        />
-                        {view.label}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-muted-foreground">{uptime ?? '—'}</span>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-muted-foreground">{row.stack ?? '—'}</span>
-                    </TableCell>
-                    <TableCell>
-                      <span
-                        className="block max-w-64 truncate font-mono"
-                        title={row.image}
-                      >
-                        {row.image}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      {row.update ? (
-                        <span className="inline-flex items-center gap-1.5 text-status-update">
-                          <ImageVersionCheckIcon {...row.update} />
-                          <span className="capitalize">{row.update.kind}</span>
-                        </span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <span className="font-mono tabular-nums">
-                        {formatBytes(row.totalBytes)}
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
+              {visible.map((row) => (
+                <ContainerTableRow
+                  key={row.id}
+                  row={row}
+                  now={now}
+                  selected={row.id === selectedContainerId}
+                  isChecked={checked.has(row.id)}
+                  isBulkRunning={bulkAction !== null}
+                  onSelect={selectContainer}
+                  onCheckedChange={(id, value) => setRowsChecked([id], value)}
+                />
+              ))}
             </TableBody>
           </Table>
-        )}
+        </ContainersBody>
       </div>
     </div>
   )

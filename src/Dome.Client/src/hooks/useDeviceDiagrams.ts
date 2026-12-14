@@ -45,6 +45,23 @@ export function toDiagramState(
   return { status: 'ready', diagram: data, versionChecks }
 }
 
+function toDevicesState(
+  isError: boolean,
+  isFetching: boolean,
+  devices: Device[] | undefined,
+): DevicesState {
+  if (isError) {
+    if (isFetching) return { status: 'loading' }
+    return {
+      status: 'error',
+      message: 'Unable to load devices. Confirm that the API is running.',
+    }
+  }
+  if (!devices) return { status: 'loading' }
+  if (devices.length === 0) return { status: 'empty' }
+  return { status: 'ready', devices }
+}
+
 export function useDeviceDiagrams() {
   const queryClient = useQueryClient()
   const devicesQuery = useDevices()
@@ -76,18 +93,7 @@ export function useDeviceDiagrams() {
     ]),
   )
 
-  const devicesState: DevicesState = devicesQuery.isError
-    ? devicesQuery.isFetching
-      ? { status: 'loading' }
-      : {
-          status: 'error',
-          message: 'Unable to load devices. Confirm that the API is running.',
-        }
-    : !devices
-      ? { status: 'loading' }
-      : devices.length === 0
-        ? { status: 'empty' }
-        : { status: 'ready', devices }
+  const devicesState = toDevicesState(devicesQuery.isError, devicesQuery.isFetching, devices)
 
   const reloadDevices = () => void devicesQuery.refetch()
 

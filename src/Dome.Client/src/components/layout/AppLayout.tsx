@@ -4,10 +4,19 @@ import { useQueryClient } from '@tanstack/react-query'
 
 import { queryKeys } from '@/api/queryKeys'
 import { useAuthStatus } from '@/api/queries'
+import type { AuthStatus } from '@/types/auth'
 
 import { AppHeader } from '@/components/layout/AppHeader'
 import { AppSidebar } from '@/components/layout/AppSidebar'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
+
+function authDestination(failed: boolean, status: AuthStatus | undefined) {
+  if (failed) return '/login'
+  if (!status) return null
+  if (status.setupRequired || (status.authenticated && !status.onboardingCompleted)) return '/onboarding'
+  if (!status.authenticated) return '/login'
+  return null
+}
 
 export function AppLayout() {
   const navigate = useNavigate()
@@ -15,16 +24,7 @@ export function AppLayout() {
   const { data: status, isError } = useAuthStatus()
   const failed = isError && !status
 
-  const destination = failed
-    ? '/login'
-    : !status
-      ? null
-      : status.setupRequired ||
-          (status.authenticated && !status.onboardingCompleted)
-        ? '/onboarding'
-        : !status.authenticated
-          ? '/login'
-          : null
+  const destination = authDestination(failed, status)
 
   useEffect(() => {
     if (!destination) return

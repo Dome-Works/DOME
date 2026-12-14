@@ -22,7 +22,7 @@ export type AddHostDialogProps = {
 
 type FieldErrors = { name?: string; address?: string; key?: string }
 
-function AddHostForm({ onDone }: { onDone: () => void }) {
+function AddHostForm({ onDone }: Readonly<{ onDone: () => void }>) {
   const create = useCreateSocket()
   const [name, setName] = useState('')
   const [address, setAddress] = useState('')
@@ -148,7 +148,7 @@ function AddHostForm({ onDone }: { onDone: () => void }) {
   )
 }
 
-export function AddHostDialog({ open, onOpenChange }: AddHostDialogProps) {
+export function AddHostDialog({ open, onOpenChange }: Readonly<AddHostDialogProps>) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>

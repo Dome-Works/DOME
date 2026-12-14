@@ -192,11 +192,10 @@ export function HostsPage() {
                             view?.className ?? 'text-muted-foreground',
                           )}
                         >
-                          {view ? (
-                            <view.icon className="size-4" aria-hidden="true" />
-                          ) : statuses.isError && !statuses.isFetching ? (
+                          {view && <view.icon className="size-4" aria-hidden="true" />}
+                          {!view && statuses.isError && !statuses.isFetching && (
                             <CircleHelp className="size-4" aria-hidden="true" />
-                          ) : null}
+                          )}
                           {view?.label ??
                             (statuses.isError && !statuses.isFetching
                               ? 'Status unavailable'

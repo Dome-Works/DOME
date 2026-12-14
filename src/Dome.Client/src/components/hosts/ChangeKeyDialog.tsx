@@ -23,10 +23,10 @@ export type ChangeKeyDialogProps = {
 function ChangeKeyForm({
   host,
   onDone,
-}: {
+}: Readonly<{
   host: { id: string; name: string }
   onDone: () => void
-}) {
+}>) {
   const setKeyMutation = useSetSocketKey()
   const [key, setKey] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -111,7 +111,7 @@ function ChangeKeyForm({
   )
 }
 
-export function ChangeKeyDialog({ host, onOpenChange }: ChangeKeyDialogProps) {
+export function ChangeKeyDialog({ host, onOpenChange }: Readonly<ChangeKeyDialogProps>) {
   return (
     <Dialog open={host !== null} onOpenChange={onOpenChange}>
       <DialogContent>

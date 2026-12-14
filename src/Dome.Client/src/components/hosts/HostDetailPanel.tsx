@@ -66,55 +66,64 @@ export function HostDetailPanel({ host, devicesState, panelSlot }: HostDetailPan
       : diagram.stacks.find((stack) => stackCanvasId(stack) === selectedStackId) ??
         null
 
-  const detailPane =
-    selectedContainer ? (
-      <ContainerDetailPane
-        key={selectedContainer.id}
-        container={selectedContainer}
-        versionCheck={
-          versionChecks.find(
-            (check) => check.containerId === selectedContainer.id,
-          ) ?? null
-        }
-        onClose={() => selectContainer(null)}
-        pending={pendingOf(host, selectedContainer)}
-        now={diagramQuery.dataUpdatedAt}
-        isActionPending={isActionPending || diagramQuery.isFetching}
-        onStart={() => {
-          void runContainerAction('start', selectedContainer)
-        }}
-        onStop={() => {
-          void runContainerAction('stop', selectedContainer)
-        }}
-        onDelete={(removeVolumes) =>
-          runContainerAction('delete', selectedContainer, removeVolumes)
-        }
-      />
-    ) : selectedStack && host ? (
-      <StackDetailPane
-        key={stackCanvasId(selectedStack)}
-        deviceName={host}
-        stack={selectedStack}
-        containers={diagram.containers.filter(
-          (container) => container.stack === selectedStack.projectName,
-        )}
-        onClose={() => selectStack(null)}
-        onSelectContainer={selectContainer}
-        isActionPending={isActionPending || diagramQuery.isFetching}
-        isDeploying={
-          selectedStack.id !== null && deployingStackIds.includes(selectedStack.id)
-        }
-        isDeleting={deletingProjectNames.includes(selectedStack.projectName)}
-        onDeploy={() => {
-          if (selectedStack.id) {
-            void deployStack(selectedStack.id, selectedStack.projectName)
+  function renderDetailPane() {
+    if (selectedContainer) {
+      return (
+        <ContainerDetailPane
+          key={selectedContainer.id}
+          container={selectedContainer}
+          versionCheck={
+            versionChecks.find(
+              (check) => check.containerId === selectedContainer.id,
+            ) ?? null
           }
-        }}
-        onDelete={(removeVolumes) =>
-          deleteStack(selectedStack, removeVolumes)
-        }
-      />
-    ) : null
+          onClose={() => selectContainer(null)}
+          pending={pendingOf(host, selectedContainer)}
+          now={diagramQuery.dataUpdatedAt}
+          isActionPending={isActionPending || diagramQuery.isFetching}
+          onStart={() => {
+            void runContainerAction('start', selectedContainer)
+          }}
+          onStop={() => {
+            void runContainerAction('stop', selectedContainer)
+          }}
+          onDelete={(removeVolumes) =>
+            runContainerAction('delete', selectedContainer, removeVolumes)
+          }
+        />
+      )
+    }
+    if (selectedStack && host) {
+      return (
+        <StackDetailPane
+          key={stackCanvasId(selectedStack)}
+          deviceName={host}
+          stack={selectedStack}
+          containers={diagram.containers.filter(
+            (container) => container.stack === selectedStack.projectName,
+          )}
+          onClose={() => selectStack(null)}
+          onSelectContainer={selectContainer}
+          isActionPending={isActionPending || diagramQuery.isFetching}
+          isDeploying={
+            selectedStack.id !== null && deployingStackIds.includes(selectedStack.id)
+          }
+          isDeleting={deletingProjectNames.includes(selectedStack.projectName)}
+          onDeploy={() => {
+            if (selectedStack.id) {
+              void deployStack(selectedStack.id, selectedStack.projectName)
+            }
+          }}
+          onDelete={(removeVolumes) =>
+            deleteStack(selectedStack, removeVolumes)
+          }
+        />
+      )
+    }
+    return null
+  }
+
+  const detailPane = renderDetailPane()
 
   return panelSlot ? createPortal(detailPane, panelSlot) : null
 }

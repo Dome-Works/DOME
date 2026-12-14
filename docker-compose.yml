@@ -29,7 +29,7 @@ services:
     image: ghcr.io/dome-works/client:latest
     container_name: dome-client
     ports:
-      - "5200:80"
+      - "5200:8080"
     depends_on:
       - api
     restart: unless-stopped

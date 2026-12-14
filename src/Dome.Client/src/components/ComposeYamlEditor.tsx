@@ -12,7 +12,7 @@ export function ComposeYamlEditor({
   value,
   onChange,
   readOnly = false,
-}: ComposeYamlEditorProps) {
+}: Readonly<ComposeYamlEditorProps>) {
   return (
     <div className="overflow-hidden rounded-lg border">
       <Editor

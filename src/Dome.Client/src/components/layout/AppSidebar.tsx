@@ -33,6 +33,59 @@ export function AppSidebar() {
   const hostsActive =
     state === 'collapsed' ? isHostsPath(path) : path === '/hosts'
 
+  function renderHostItems() {
+    if (sockets.isPending) {
+      return (
+        <SidebarMenuSub>
+          {[0, 1].map((i) => (
+            <SidebarMenuSubItem key={i}>
+              <SidebarMenuSkeleton />
+            </SidebarMenuSubItem>
+          ))}
+        </SidebarMenuSub>
+      )
+    }
+    if (sockets.isError) {
+      return (
+        <p className='px-4 py-1 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden'>
+          Hosts unavailable
+        </p>
+      )
+    }
+    if (hosts.length === 0) return null
+    return (
+      <SidebarMenuSub>
+        {hosts.map((host) => {
+          const base = `/hosts/${encodeURIComponent(host.name)}`
+          const Icon = host.status?.icon
+          return (
+            <SidebarMenuSubItem key={host.id}>
+              <SidebarMenuSubButton
+                asChild
+                isActive={isHostPath(path, host.name)}
+              >
+                <NavLink to={`${base}/topology`}>
+                  {Icon && host.status && (
+                    <Icon
+                      aria-hidden
+                      className={host.status.className}
+                    />
+                  )}
+                  <span>{host.name}</span>
+                  {host.status && (
+                    <span className='sr-only'>
+                      {host.status.label}
+                    </span>
+                  )}
+                </NavLink>
+              </SidebarMenuSubButton>
+            </SidebarMenuSubItem>
+          )
+        })}
+      </SidebarMenuSub>
+    )
+  }
+
   return (
     <Sidebar collapsible='icon'>
       <SidebarHeader>
@@ -77,49 +130,7 @@ export function AppSidebar() {
                     <span>Hosts</span>
                   </NavLink>
                 </SidebarMenuButton>
-                {sockets.isPending ? (
-                  <SidebarMenuSub>
-                    {[0, 1].map((i) => (
-                      <SidebarMenuSubItem key={i}>
-                        <SidebarMenuSkeleton />
-                      </SidebarMenuSubItem>
-                    ))}
-                  </SidebarMenuSub>
-                ) : sockets.isError ? (
-                  <p className='px-4 py-1 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden'>
-                    Hosts unavailable
-                  </p>
-                ) : hosts.length > 0 ? (
-                  <SidebarMenuSub>
-                    {hosts.map((host) => {
-                      const base = `/hosts/${encodeURIComponent(host.name)}`
-                      const Icon = host.status?.icon
-                      return (
-                        <SidebarMenuSubItem key={host.id}>
-                          <SidebarMenuSubButton
-                            asChild
-                            isActive={isHostPath(path, host.name)}
-                          >
-                            <NavLink to={`${base}/topology`}>
-                              {Icon && host.status && (
-                                <Icon
-                                  aria-hidden
-                                  className={host.status.className}
-                                />
-                              )}
-                              <span>{host.name}</span>
-                              {host.status && (
-                                <span className='sr-only'>
-                                  {host.status.label}
-                                </span>
-                              )}
-                            </NavLink>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                      )
-                    })}
-                  </SidebarMenuSub>
-                ) : null}
+                {renderHostItems()}
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>

@@ -9,18 +9,19 @@ export function SortableHead({
   dir,
   onToggle,
   className,
-}: {
+}: Readonly<{
   label: string
   active: boolean
   dir: 'asc' | 'desc'
   onToggle: () => void
   className?: string
-}) {
+}>) {
   const SortIcon = dir === 'asc' ? ArrowUp : ArrowDown
+  const sortDirection = dir === 'asc' ? 'ascending' : 'descending'
   return (
     <TableHead
       className={className}
-      aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
+      aria-sort={active ? sortDirection : 'none'}
     >
       <button
         type="button"

@@ -283,6 +283,28 @@ export function OnboardingPage() {
     void navigate('/', { replace: true })
   }
 
+  function renderNextButton() {
+    if (isLast) {
+      return (
+        <Button disabled={finishing} onClick={() => void finish()}>
+          {finishing ? 'Finishing…' : 'Get started'}
+        </Button>
+      )
+    }
+    if (submitsAccount) {
+      return (
+        <Button
+          type="submit"
+          form={accountFormId}
+          disabled={!accountValid || submitting}
+        >
+          {submitting ? 'Creating account…' : 'Next'}
+        </Button>
+      )
+    }
+    return <Button onClick={() => setStepIndex(stepIndex + 1)}>Next</Button>
+  }
+
   return (
     <div className="flex h-full flex-col items-center overflow-auto bg-background p-6">
       <div className="flex w-full max-w-2xl flex-1 flex-col gap-6 py-10">
@@ -338,21 +360,7 @@ export function OnboardingPage() {
           >
             Back
           </Button>
-          {isLast ? (
-            <Button disabled={finishing} onClick={() => void finish()}>
-              {finishing ? 'Finishing…' : 'Get started'}
-            </Button>
-          ) : submitsAccount ? (
-            <Button
-              type="submit"
-              form={accountFormId}
-              disabled={!accountValid || submitting}
-            >
-              {submitting ? 'Creating account…' : 'Next'}
-            </Button>
-          ) : (
-            <Button onClick={() => setStepIndex(stepIndex + 1)}>Next</Button>
-          )}
+          {renderNextButton()}
         </div>
       </div>
     </div>

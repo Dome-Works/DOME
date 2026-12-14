@@ -38,10 +38,10 @@ import {
   buildCommandItems,
   commandGroups,
   type CommandGroup as Group,
+  type CommandItem as Item,
 } from '@/lib/commandItems'
 import { containerStateView } from '@/lib/containerState'
 import { cn } from '@/lib/utils'
-import type { CommandItem as Item } from '@/lib/commandItems'
 
 const groupIcons: Record<Group, LucideIcon> = {
   Actions: Zap,
@@ -66,10 +66,10 @@ const actionIcons: Record<string, LucideIcon> = {
 export function CommandPalette({
   open,
   onOpenChange,
-}: {
+}: Readonly<{
   open: boolean
   onOpenChange: (open: boolean) => void
-}) {
+}>) {
   const navigate = useNavigate()
   const devices = useDevices().data?.devices
   const names = useMemo(() => devices?.map((d) => d.name) ?? [], [devices])

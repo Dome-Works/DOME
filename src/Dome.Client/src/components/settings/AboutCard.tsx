@@ -8,7 +8,7 @@ import type { SystemSettings } from '@/types/settings'
 
 const clientVersion = __APP_VERSION__
 
-export function AboutCard({ settings }: { settings: SystemSettings }) {
+export function AboutCard({ settings }: Readonly<{ settings: SystemSettings }>) {
   return (
     <Card className="w-full">
       <CardHeader>

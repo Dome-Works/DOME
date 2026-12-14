@@ -27,7 +27,7 @@ export function CreateStackDialog({
   error,
   onOpenChange,
   onCreate,
-}: CreateStackDialogProps) {
+}: Readonly<CreateStackDialogProps>) {
   const [projectName, setProjectName] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [wasOpen, setWasOpen] = useState(open)

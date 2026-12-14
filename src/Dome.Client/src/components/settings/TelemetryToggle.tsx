@@ -7,7 +7,7 @@ type TelemetryToggleProps = {
   settings: SystemSettings
 }
 
-export function TelemetryToggle({ settings }: TelemetryToggleProps) {
+export function TelemetryToggle({ settings }: Readonly<TelemetryToggleProps>) {
   const update = useUpdateSettings()
   const checked = update.isPending
     ? (update.variables.telemetryEnabled ?? settings.telemetryEnabled)

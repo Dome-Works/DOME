@@ -70,18 +70,22 @@ export function useBulkContainerAction() {
       action: 'start' | 'stop'
     }) => {
       const run = action === 'start' ? startDeviceContainer : stopDeviceContainer
+      const results = await Promise.allSettled(
+        containerIds.map((containerId) => run(deviceName, containerId)),
+      )
       const succeeded: string[] = []
       const errors: string[] = []
-      for (const containerId of containerIds) {
-        try {
-          await run(deviceName, containerId)
-          succeeded.push(containerId)
-        } catch (error) {
+      results.forEach((result, i) => {
+        if (result.status === 'fulfilled') {
+          succeeded.push(containerIds[i])
+        } else {
           errors.push(
-            error instanceof Error ? error.message : `Unable to ${action} container.`,
+            result.reason instanceof Error
+              ? result.reason.message
+              : `Unable to ${action} container.`,
           )
         }
-      }
+      })
       return { succeeded, errors }
     },
     onSettled: (_data, _error, { deviceName }) =>

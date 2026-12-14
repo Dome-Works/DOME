@@ -30,7 +30,7 @@ export function AppHeader() {
       <Breadcrumb>
         <BreadcrumbList>
           {crumbs.map((crumb, index) => (
-            <Fragment key={index}>
+            <Fragment key={`${crumb.to ?? ''}|${crumb.label}`}>
               {index > 0 && <BreadcrumbSeparator />}
               <BreadcrumbItem>
                 {crumb.to ? (

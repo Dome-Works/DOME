@@ -10,15 +10,20 @@ import { HostCard, HostCardSkeleton } from '@/components/overview/HostCard'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { fleetTotals, sortHosts, summarizeHost } from '@/lib/fleetSummary'
+import {
+  fleetTotals,
+  sortHosts,
+  summarizeHost,
+  type FleetTotals,
+  type HostSummary,
+} from '@/lib/fleetSummary'
 
-function Stat({
-  label,
-  value,
-}: {
+type StatProps = {
   label: string
   value: string | number | null
-}) {
+}
+
+function Stat({ label, value }: Readonly<StatProps>) {
   return (
     <Card className="flex-1 basis-40">
       <CardContent>
@@ -32,6 +37,120 @@ function Stat({
         )}
       </CardContent>
     </Card>
+  )
+}
+
+type OverviewBodyProps = {
+  sockets: ReturnType<typeof useSockets>
+  statuses: ReturnType<typeof useSocketStatuses>
+  hosts: HostSummary[]
+  totals: FleetTotals
+  loadingTotals: boolean
+}
+
+function OverviewBody({
+  sockets,
+  statuses,
+  hosts,
+  totals,
+  loadingTotals,
+}: Readonly<OverviewBodyProps>) {
+  if (sockets.isError) {
+    return (
+      <div
+        role="alert"
+        className="flex items-center gap-3 text-sm text-destructive"
+      >
+        <span>Unable to load hosts. Confirm that the API is running.</span>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void sockets.refetch()}
+        >
+          Retry
+        </Button>
+      </div>
+    )
+  }
+  if (sockets.isPending) {
+    return (
+      <output className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <span className="sr-only">Loading hosts</span>
+        {[0, 1, 2].map((i) => (
+          <HostCardSkeleton key={i} />
+        ))}
+      </output>
+    )
+  }
+  if (hosts.length === 0) {
+    return (
+      <Card className="mx-auto w-full max-w-md text-center">
+        <CardContent>
+          <div className="flex flex-col items-center gap-3">
+            <Server className="size-8 text-muted-foreground" aria-hidden />
+            <h2 className="font-heading text-lg font-semibold">
+              No hosts yet
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              A host is a machine running DOME Socket.
+            </p>
+            <Button asChild>
+              <Link to="/hosts">Add host</Link>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+  return (
+    <>
+      {statuses.isError && (
+        <div
+          role="alert"
+          className="flex items-center gap-3 text-sm text-destructive"
+        >
+          <span>Unable to load host status.</span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void statuses.refetch()}
+          >
+            Retry
+          </Button>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-4">
+        <Stat
+          label="Hosts online"
+          value={
+            statuses.isPending
+              ? null
+              : `${totals.hostsOnline} / ${totals.hostsTotal}`
+          }
+        />
+        <Stat
+          label="Containers running"
+          value={
+            loadingTotals
+              ? null
+              : `${totals.containersRunning} / ${totals.containersTotal}`
+          }
+        />
+        <Stat
+          label="Updates available"
+          value={loadingTotals ? null : totals.updates}
+        />
+        <Stat
+          label="Need attention"
+          value={statuses.isPending ? null : totals.attention}
+        />
+      </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {hosts.map((h) => (
+          <HostCard key={h.id} host={h} statusFailed={statuses.isError} />
+        ))}
+      </div>
+    </>
   )
 }
 
@@ -90,94 +209,13 @@ export function OverviewPage() {
         </Button>
       </div>
 
-      {sockets.isError ? (
-        <div
-          role="alert"
-          className="flex items-center gap-3 text-sm text-destructive"
-        >
-          <span>Unable to load hosts. Confirm that the API is running.</span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void sockets.refetch()}
-          >
-            Retry
-          </Button>
-        </div>
-      ) : sockets.isPending ? (
-        <output className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <span className="sr-only">Loading hosts</span>
-          {[0, 1, 2].map((i) => (
-            <HostCardSkeleton key={i} />
-          ))}
-        </output>
-      ) : hosts.length === 0 ? (
-        <Card className="mx-auto w-full max-w-md text-center">
-          <CardContent>
-            <div className="flex flex-col items-center gap-3">
-              <Server className="size-8 text-muted-foreground" aria-hidden />
-              <h2 className="font-heading text-lg font-semibold">
-                No hosts yet
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                A host is a machine running DOME Socket.
-              </p>
-              <Button asChild>
-                <Link to="/hosts">Add host</Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      ) : (
-        <>
-          {statuses.isError && (
-            <div
-              role="alert"
-              className="flex items-center gap-3 text-sm text-destructive"
-            >
-              <span>Unable to load host status.</span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void statuses.refetch()}
-              >
-                Retry
-              </Button>
-            </div>
-          )}
-          <div className="flex flex-wrap gap-4">
-            <Stat
-              label="Hosts online"
-              value={
-                statuses.isPending
-                  ? null
-                  : `${totals.hostsOnline} / ${totals.hostsTotal}`
-              }
-            />
-            <Stat
-              label="Containers running"
-              value={
-                loadingTotals
-                  ? null
-                  : `${totals.containersRunning} / ${totals.containersTotal}`
-              }
-            />
-            <Stat
-              label="Updates available"
-              value={loadingTotals ? null : totals.updates}
-            />
-            <Stat
-              label="Need attention"
-              value={statuses.isPending ? null : totals.attention}
-            />
-          </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {hosts.map((h) => (
-              <HostCard key={h.id} host={h} statusFailed={statuses.isError} />
-            ))}
-          </div>
-        </>
-      )}
+      <OverviewBody
+        sockets={sockets}
+        statuses={statuses}
+        hosts={hosts}
+        totals={totals}
+        loadingTotals={loadingTotals}
+      />
     </div>
   )
 }

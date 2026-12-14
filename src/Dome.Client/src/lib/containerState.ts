@@ -88,22 +88,36 @@ export type PendingMutation =
   | { kind: 'bulk'; deviceName: string; containerIds: string[]; action: 'start' | 'stop' }
   | { kind: 'deploy' | 'deleteStack'; deviceName: string; projectName: string }
 
+type PendingTarget = { id: string; stack: string | null }
+
+function removesContainer(m: PendingMutation, container: PendingTarget): boolean {
+  if (m.kind === 'delete') return m.containerId === container.id
+  if (m.kind === 'deleteStack') return m.projectName === container.stack
+  return false
+}
+
+function mutationAction(m: PendingMutation, container: PendingTarget): PendingAction | null {
+  if (m.kind === 'deploy') return m.projectName === container.stack ? 'deploying' : null
+  if (m.kind === 'start' || m.kind === 'stop') {
+    if (m.containerId !== container.id) return null
+    return m.kind === 'start' ? 'starting' : 'stopping'
+  }
+  if (m.kind === 'bulk' && m.containerIds.includes(container.id)) {
+    return m.action === 'start' ? 'starting' : 'stopping'
+  }
+  return null
+}
+
 export function pendingAction(
   mutations: readonly PendingMutation[],
   deviceName: string,
-  container: { id: string; stack: string | null },
+  container: PendingTarget,
 ): PendingAction | null {
   let result: PendingAction | null = null
   for (const m of mutations) {
     if (m.deviceName !== deviceName) continue
-    if (m.kind === 'delete' && m.containerId === container.id) return 'removing'
-    if (m.kind === 'deleteStack' && m.projectName === container.stack) return 'removing'
-    if (m.kind === 'deploy' && m.projectName === container.stack) result = 'deploying'
-    else if ((m.kind === 'start' || m.kind === 'stop') && m.containerId === container.id) {
-      result = m.kind === 'start' ? 'starting' : 'stopping'
-    } else if (m.kind === 'bulk' && m.containerIds.includes(container.id)) {
-      result = m.action === 'start' ? 'starting' : 'stopping'
-    }
+    if (removesContainer(m, container)) return 'removing'
+    result = mutationAction(m, container) ?? result
   }
   return result
 }
