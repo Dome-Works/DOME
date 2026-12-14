@@ -60,7 +60,7 @@ export function LoginPage() {
                 required
                 value={username}
                 onChange={(event) => {
-                  login.reset()
+                  if (login.isError) login.reset()
                   setUsername(event.target.value)
                 }}
               />
@@ -74,7 +74,7 @@ export function LoginPage() {
                 required
                 value={password}
                 onChange={(event) => {
-                  login.reset()
+                  if (login.isError) login.reset()
                   setPassword(event.target.value)
                 }}
               />

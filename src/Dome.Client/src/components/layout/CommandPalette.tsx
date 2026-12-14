@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react'
-import { matchPath, useLocation, useNavigate } from 'react-router'
+import { useLocation, useMatch, useNavigate } from 'react-router'
 import { useQueries } from '@tanstack/react-query'
 import {
   Box,
@@ -86,7 +86,7 @@ export function CommandPalette({
 
   const diagrams = Object.fromEntries(names.map((name, i) => [name, queries[i]?.data]))
   const { pathname } = useLocation()
-  const host = matchPath('/hosts/:host/*', pathname)?.params.host ?? null
+  const host = useMatch('/hosts/:host/*')?.params.host ?? null
   const { selectedContainerId, selectedStackId } = useHostSelection()
   const { isActionPending, runContainerAction, deployStack } = useHostActions(host)
   const pendingOf = usePendingContainers()

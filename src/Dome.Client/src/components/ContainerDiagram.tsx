@@ -217,14 +217,18 @@ export function ContainerDiagram({
   )
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([])
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([])
+  const topologyKey = useRef('')
 
   useEffect(() => {
+    const key = [...graph.nodes, ...graph.edges].map((item) => item.id).join('|')
+    const keepPositions = key === topologyKey.current
+    topologyKey.current = key
     setNodes((current) => {
       const previous = new Map(current.map((node) => [node.id, node]))
       return graph.nodes.map((node) => ({
         ...previous.get(node.id),
         ...node,
-        position: previous.get(node.id)?.position ?? node.position,
+        position: (keepPositions && previous.get(node.id)?.position) || node.position,
         selected:
           node.type === 'container'
             ? node.id === selectedContainerId
