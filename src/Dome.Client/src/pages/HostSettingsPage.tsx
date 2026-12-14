@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { hostStatusView } from "@/lib/hostStatus";
+import { socketAddressError } from "@/lib/socketAddress";
 import { cn } from "@/lib/utils";
 import type { SocketRecord } from "@/types/sockets";
 
@@ -47,7 +48,8 @@ function GeneralCard({ socket }: Readonly<{ socket: SocketRecord }>) {
   const submit = () => {
     const next: FieldErrors = {};
     if (!trimmedName) next.name = "Name is required.";
-    if (!trimmedAddress) next.address = "Address is required.";
+    const addressError = socketAddressError(trimmedAddress);
+    if (addressError) next.address = addressError;
     setErrors(next);
     setFormError(null);
     if (Object.keys(next).length > 0) return;

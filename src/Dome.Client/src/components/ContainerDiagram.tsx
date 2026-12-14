@@ -8,6 +8,8 @@ import {
   useEdgesState,
   useNodesInitialized,
   useNodesState,
+  useEdges,
+  useNodes,
   useReactFlow,
   type Edge,
   type Node,
@@ -161,19 +163,35 @@ function FocusController({ focusRequest }: { focusRequest?: FocusRequest }) {
     appliedSeq.current = focusRequest.seq
     const { nodeId } = focusRequest
     if (nodeId === null) {
-      void fitView({ padding: 0.2, duration: 300 })
+      void fitView({ padding: '10%', duration: 300 })
       return
     }
 
     if (getNode(nodeId)) {
       void fitView({
         nodes: [{ id: nodeId }],
-        padding: 0.2,
+        padding: '10%',
         duration: 300,
         maxZoom: 1.25,
       })
     }
   }, [focusRequest, nodesInitialized, fitView, getNode, getNodes])
+
+  const flowNodes = useNodes()
+  const flowEdges = useEdges()
+  const layoutKey = [...flowNodes, ...flowEdges].map((item) => item.id).join('|')
+  const fittedLayout = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (!nodesInitialized || layoutKey === '') {
+      return
+    }
+
+    if (fittedLayout.current !== null && fittedLayout.current !== layoutKey) {
+      void fitView({ padding: '10%', duration: 300 })
+    }
+    fittedLayout.current = layoutKey
+  }, [layoutKey, nodesInitialized, fitView])
 
   return null
 }
@@ -254,16 +272,27 @@ export function ContainerDiagram({
     <ReactFlow
       nodes={nodes}
       edges={edges}
-      onNodesChange={onNodesChange}
-      onEdgesChange={onEdgesChange}
+      onNodesChange={(changes) => {
+        for (const change of Array.from(changes)) {
+          if (change.type === 'select') changes.remove(change)
+        }
+        onNodesChange(changes)
+      }}
+      onEdgesChange={(changes) => {
+        for (const change of Array.from(changes)) {
+          if (change.type === 'select') changes.remove(change)
+        }
+        onEdgesChange(changes)
+      }}
       nodeTypes={nodeTypes}
       fitView
-      fitViewOptions={{ padding: 0.2 }}
+      fitViewOptions={{ padding: '10%' }}
       minZoom={0.25}
       maxZoom={1.75}
       proOptions={{ hideAttribution: true }}
       nodesConnectable={false}
       elementsSelectable
+      panActivationKeyCode={null}
       onNodeClick={(_, node) => {
         if (node.type === 'container') {
           onStackSelect(null)

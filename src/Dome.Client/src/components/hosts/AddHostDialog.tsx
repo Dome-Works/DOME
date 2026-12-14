@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { socketAddressError } from '@/lib/socketAddress'
 
 export type AddHostDialogProps = {
   open: boolean
@@ -39,7 +40,8 @@ function AddHostForm({ onDone }: Readonly<{ onDone: () => void }>) {
     }
     const next: FieldErrors = {}
     if (!request.name) next.name = 'Name is required.'
-    if (!request.address) next.address = 'Address is required.'
+    const addressError = socketAddressError(request.address)
+    if (addressError) next.address = addressError
     if (!request.key) next.key = "Key is required. Copy it from the host's logs."
     setErrors(next)
     setFormError(null)

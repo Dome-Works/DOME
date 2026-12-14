@@ -79,11 +79,9 @@ export function LoginPage() {
                 }}
               />
             </div>
-            {login.isError ? (
-              <p role="alert" className="text-sm text-destructive">
-                {login.error.message || 'Failed to log in'}
-              </p>
-            ) : null}
+            <p role="alert" className="min-h-5 text-sm text-destructive">
+              {login.isError ? login.error.message || 'Failed to log in' : null}
+            </p>
             <Button type="submit" className="w-full" disabled={login.isPending}>
               {login.isPending ? (
                 <LoaderCircle className="motion-safe:animate-spin" />

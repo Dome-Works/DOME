@@ -355,7 +355,7 @@ export function HostContainersPage() {
       ),
     [containers, checks, pendingOf, host],
   )
-  const counts = useMemo(() => stateCounts(rows), [rows])
+  const counts = useMemo(() => stateCounts(filterRows(rows, text, 'all')), [rows, text])
   const visible = useMemo(
     () => sortRows(filterRows(rows, text, stateFilter), sort.key, sort.dir),
     [rows, text, stateFilter, sort],

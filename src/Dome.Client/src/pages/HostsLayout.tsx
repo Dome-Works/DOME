@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Outlet, useMatch, useNavigate } from 'react-router'
+import { Outlet, useLocation, useMatch, useNavigate } from 'react-router'
 
 import { ResizableSidePanel } from '@/components/ResizableSidePanel'
 import { ServiceSelector } from '@/components/ServiceSelector'
@@ -18,9 +18,10 @@ export function HostsLayout() {
     nodeId: selectedNodeId,
     seq: 0,
   }))
-  const [focusHost, setFocusHost] = useState(activeDeviceName)
-  if (focusHost !== activeDeviceName) {
-    setFocusHost(activeDeviceName)
+  const { pathname } = useLocation()
+  const [focusPath, setFocusPath] = useState(pathname)
+  if (focusPath !== pathname) {
+    setFocusPath(pathname)
     setFocusRequest((focus) => ({ nodeId: selectedNodeId, seq: focus.seq + 1 }))
   }
 

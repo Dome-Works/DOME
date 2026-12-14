@@ -195,7 +195,7 @@ export function HostStacksPage() {
       diagram ? buildStackRows(diagram, checks ?? []) : [],
     [diagram, checks],
   )
-  const counts = useMemo(() => kindCounts(rows), [rows])
+  const counts = useMemo(() => kindCounts(filterStackRows(rows, text, 'all')), [rows, text])
   const visible = useMemo(
     () => sortStackRows(filterStackRows(rows, text, kindFilter), sort.key, sort.dir),
     [rows, text, kindFilter, sort],
