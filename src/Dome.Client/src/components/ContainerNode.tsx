@@ -1,6 +1,8 @@
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react'
 import { Badge } from './ui/badge'
 import { ImageVersionCheckIcon } from './ImageVersionCheckIcon'
+import { cn } from '../lib/utils'
+import { containerStateView, type PendingAction } from '../lib/containerState'
 import { formatBytes } from '../lib/bytes'
 import { isVisibleImageVersionCheck } from '../lib/imageVersionChecks'
 import type { ImageVersionKind } from '../types/imageVersionChecks'
@@ -8,6 +10,9 @@ import type { ImageVersionKind } from '../types/imageVersionChecks'
 export type ContainerNodeData = {
   name: string
   state: string
+  health: string | null
+  exitCode: number | null
+  pending: PendingAction | null
   totalBytes: number
   versionKind?: ImageVersionKind
   currentTag?: string | null
@@ -16,37 +21,25 @@ export type ContainerNodeData = {
 
 export type ContainerNodeType = Node<ContainerNodeData, 'container'>
 
-function stateClassName(state: string): string {
-  const normalized = state.trim().toLowerCase()
-
-  switch (normalized) {
-    case 'running':
-      return 'container-node-state container-node-state-running'
-    case 'paused':
-      return 'container-node-state container-node-state-paused'
-    case 'restarting':
-      return 'container-node-state container-node-state-restarting'
-    case 'created':
-      return 'container-node-state container-node-state-created'
-    case 'exited':
-    case 'dead':
-    case 'removing':
-      return 'container-node-state container-node-state-stopped'
-    default:
-      return 'container-node-state'
-  }
-}
-
 export function ContainerNode({ data, selected }: NodeProps<ContainerNodeType>) {
   const totalBytesLabel = formatBytes(data.totalBytes)
+  const state = containerStateView(data, data.pending)
+  const StateIcon = state.icon
 
   return (
-    <div className={`container-node${selected ? ' container-node-selected' : ''}`}>
-      <Handle type="target" position={Position.Top} className="container-node-handle" />
-      <div className="container-node-body">
-        <div className="container-node-header">
-          <span className="container-node-name">{data.name}</span>
-          <span className="container-node-header-status">
+    <div
+      className={cn(
+        'w-65 rounded-lg border bg-card text-card-foreground hover:border-input',
+        selected && 'border-primary ring-2 ring-ring hover:border-primary',
+      )}
+    >
+      <Handle type="target" position={Position.Top} className="size-2! border-0! bg-border!" />
+      <div className="flex flex-col gap-2 p-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate font-mono text-sm font-medium" title={data.name}>
+            {data.name}
+          </span>
+          <span className="flex shrink-0 items-center gap-1.5">
             {isVisibleImageVersionCheck(data.versionKind) && data.versionKind ? (
               <ImageVersionCheckIcon
                 kind={data.versionKind}
@@ -54,11 +47,14 @@ export function ContainerNode({ data, selected }: NodeProps<ContainerNodeType>) 
                 newestTag={data.newestTag ?? null}
               />
             ) : null}
-            <span className={stateClassName(data.state)}>{data.state}</span>
+            <span className={cn('flex items-center gap-1 text-xs', state.className)}>
+              <StateIcon className={cn('size-3.5', state.iconClassName)} aria-hidden="true" />
+              {state.label}
+            </span>
           </span>
         </div>
-        <Badge variant="outline" className="container-node-storage-badge">
-          {totalBytesLabel}
+        <Badge variant="outline" className="self-start">
+          <span className="font-mono tabular-nums">{totalBytesLabel}</span>
         </Badge>
       </div>
     </div>

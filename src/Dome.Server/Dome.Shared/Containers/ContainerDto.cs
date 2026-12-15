@@ -16,6 +16,12 @@ public sealed record ContainerDto
 
     public string? Digest { get; init; }
 
+    public DateTimeOffset? StartedAt { get; init; }
+
+    public int? ExitCode { get; init; }
+
+    public string? Health { get; init; }
+
     public long TotalBytes { get; init; }
 
     public IReadOnlyCollection<ContainerVolumeDto> Volumes { get; init; }

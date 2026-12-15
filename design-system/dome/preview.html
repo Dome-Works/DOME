@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOME design system preview</title>
+<style>
+@font-face{font-family:"IBM Plex Sans Variable";font-weight:100 700;font-display:swap;src:url("../../src/Dome.Client/node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2") format("woff2-variations")}
+@font-face{font-family:"JetBrains Mono Variable";font-weight:100 800;font-display:swap;src:url("../../src/Dome.Client/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations")}
+:root{
+--background:#070B14;--foreground:#F8FAFC;--card:#1B2336;--card-foreground:#F8FAFC;
+--popover:#1B2336;--popover-foreground:#F8FAFC;--primary:#60A5FA;--primary-foreground:#0F172A;
+--secondary:#1E293B;--secondary-foreground:#F8FAFC;--muted:#272F42;--muted-foreground:#94A3B8;
+--accent:#272F42;--accent-foreground:#F8FAFC;--destructive:#F87171;--destructive-foreground:#0F172A;
+--border:#334155;--input:#64748B;--ring:#60A5FA;
+--sidebar:#0B1120;--sidebar-foreground:#F8FAFC;--sidebar-primary:#60A5FA;--sidebar-primary-foreground:#0F172A;
+--sidebar-accent:#1E293B;--sidebar-accent-foreground:#F8FAFC;--sidebar-border:#1E293B;--sidebar-ring:#60A5FA;
+--canvas:#070B14;
+--status-running:#22C55E;--status-paused:#F59E0B;--status-restarting:#38BDF8;--status-created:#A78BFA;
+--status-stopped:#94A3B8;--status-error:#EF4444;--status-update:#38BDF8;
+--radius:0.5rem;
+--font-sans:"IBM Plex Sans Variable",sans-serif;--font-mono:"JetBrains Mono Variable",monospace;--font-heading:var(--font-mono);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--foreground);font:14px/1.5 var(--font-sans)}
+main{max-width:960px;margin:0 auto;padding:24px 16px}
+h1,h2,h3{font-family:var(--font-heading);margin:0}
+h1{font-size:24px;margin-bottom:4px}
+h2{font-size:16px;margin:32px 0 12px;color:var(--muted-foreground);font-weight:500}
+p{margin:0;color:var(--muted-foreground)}
+.mono{font-family:var(--font-mono)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sw{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px;font-size:12px}
+.sw i{display:block;height:32px;border-radius:6px;border:1px solid var(--border);margin-bottom:6px}
+.sw b{display:block;font-weight:500}.sw span{color:var(--muted-foreground);font-family:var(--font-mono)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input{font:inherit}
+.btn{height:32px;padding:0 12px;border-radius:calc(var(--radius) - 2px);border:1px solid transparent;font-size:14px;font-weight:500;cursor:pointer;transition:background-color 150ms,color 150ms,border-color 150ms;display:inline-flex;align-items:center;justify-content:center}
+.btn:focus-visible,.input:focus-visible{outline:none;box-shadow:0 0 0 2px var(--background),0 0 0 4px var(--ring)}
+.btn-primary{background:var(--primary);color:var(--primary-foreground)}.btn-primary:hover{background:color-mix(in srgb,var(--primary) 90%,transparent)}
+.btn-secondary{background:var(--secondary);color:var(--secondary-foreground)}.btn-secondary:hover{background:var(--accent)}
+.btn-outline{background:transparent;border-color:var(--input);color:var(--foreground)}.btn-outline:hover{background:var(--accent)}
+.btn-destructive{background:var(--destructive);color:var(--destructive-foreground)}.btn-destructive:hover{background:color-mix(in srgb,var(--destructive) 90%,transparent)}
+.btn-icon{width:32px;padding:0}
+.card{background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:12px;padding:16px}
+.card h3{font-size:14px;margin-bottom:8px}
+.card.link{cursor:pointer;transition:background-color 150ms}.card.link:hover{background:var(--accent)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+label{display:block;font-size:12px;font-weight:500;margin-bottom:4px}
+.input{height:36px;width:100%;padding:0 12px;border-radius:calc(var(--radius) - 2px);background:transparent;border:1px solid var(--input);color:var(--foreground);font-size:14px}
+.input::placeholder{color:var(--muted-foreground)}
+.input[aria-invalid=true]{border-color:var(--destructive)}
+.badge{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:9999px;font-size:12px;font-weight:500;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.badge svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.running{--c:var(--status-running)}.paused{--c:var(--status-paused)}.restarting{--c:var(--status-restarting)}.created{--c:var(--status-created)}.stopped{--c:var(--status-stopped)}.error{--c:var(--status-error)}.update{--c:var(--status-update)}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+th{color:var(--foreground);text-align:left;font-weight:500;border-bottom:1px solid var(--border);height:40px}
+td{height:36px}th,td{padding:0 8px}
+tbody tr{border-bottom:1px solid var(--border);transition:background-color 150ms}tbody tr:last-child{border-bottom:0}tbody tr:hover{background:color-mix(in srgb,var(--muted) 50%,transparent)}tbody tr[aria-selected=true]{background:color-mix(in srgb,var(--primary) 20%,transparent)}tbody tr[aria-selected=true]:hover{background:color-mix(in srgb,var(--primary) 25%,transparent)}
+.hc{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit}
+.hc .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hc .st{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--c)}
+.hc .st svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hc .meta{font-family:var(--font-mono);font-size:12px;color:var(--muted-foreground)}
+.hc .bar{height:4px;border-radius:9999px;background:var(--muted);overflow:hidden}.hc .bar i{display:block;height:100%;background:var(--status-running)}
+.hc .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.badge.update{color:var(--foreground);background:color-mix(in srgb,var(--status-update) 10%,transparent);border:1px solid color-mix(in srgb,var(--status-update) 30%,transparent)}
+.badge.outline{background:transparent;border:1px solid var(--border);color:var(--foreground)}
+.overlay{background:rgba(0,0,0,.5);border-radius:12px;padding:24px;display:flex;justify-content:center}
+.dialog{background:var(--background);color:var(--foreground);border:1px solid var(--border);border-radius:8px;padding:24px;display:grid;gap:16px;box-shadow:0 10px 15px -3px rgba(0,0,0,.4),0 4px 6px -4px rgba(0,0,0,.4);max-width:32rem;width:90%}
+.dialog h3{font-size:18px;margin-bottom:8px}
+.dialog .row{justify-content:flex-end}
+.dialog .err{color:var(--destructive);font-size:14px}
+.shell{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--border);border-radius:12px;overflow:hidden;height:280px}
+.sb{background:var(--sidebar);color:var(--sidebar-foreground);border-right:1px solid var(--sidebar-border);padding:8px;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.sb .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 12px}
+.wm{font-family:var(--font-mono);font-size:16px;font-weight:600;letter-spacing:.1em}
+.bmk{display:flex;align-items:center;gap:10px}
+.bmk svg{flex-shrink:0}
+.bsm{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:16px;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.sb .it{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;border-radius:var(--radius)}
+.sb .it:hover{background:var(--sidebar-accent)}
+.sb .sub{margin-left:16px;padding-left:8px;border-left:1px solid var(--sidebar-border);height:28px;font-size:13px}
+.sb .on{background:color-mix(in srgb,var(--sidebar-primary) 15%,transparent);color:var(--sidebar-primary);font-weight:500}
+.sb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sb .brand svg.dm{width:28px;height:28px;stroke:var(--primary);stroke-width:1.75}
+.sb .ok{color:var(--status-running)}.sb .key{color:var(--status-paused)}
+.sbody{display:flex;flex-direction:column;min-width:0}
+.hdr{height:56px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--sidebar);border-bottom:1px solid var(--border);font-size:14px;color:var(--muted-foreground)}
+.hdr b{color:var(--foreground);font-weight:400}
+.hbar{height:44px;display:flex;align-items:center;gap:24px;padding:0 16px;border-bottom:1px solid var(--border);background:var(--background)}
+.hbar h3{font-size:14px;font-weight:600}
+.tab{position:relative;height:44px;display:flex;align-items:center;padding:0 8px;font-size:14px;font-weight:500;color:var(--muted-foreground)}
+.tab.on{color:var(--primary)}.tab.on:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--primary)}
+.sbody .empty{flex:1;background:var(--background)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.dz{border-color:color-mix(in srgb,var(--destructive) 50%,transparent)}.dz h3{color:var(--destructive)}
+.dz .btn{margin-top:16px}
+.bn{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--border);font-size:14px}.bn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bn.info{background:var(--secondary);color:var(--muted-foreground)}.bn.err{background:color-mix(in srgb,var(--status-error) 10%,transparent);border-color:color-mix(in srgb,var(--status-error) 30%,transparent);color:var(--foreground)}.bn.err svg{color:var(--status-error)}
+.ss{width:300px;background:var(--sidebar);border-left:1px solid var(--sidebar-border);padding:16px;font-size:14px}.ss h3{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-foreground);margin-bottom:12px}
+.ss .r{display:flex;align-items:center;gap:8px;border-left:2px solid transparent;border-radius:6px;padding:2px 4px}.ss .r:hover{background:var(--muted)}.ss .r.on{border-left-color:var(--primary);background:color-mix(in srgb,var(--primary) 20%,transparent)}.ss .r.c{padding-left:20px}.ss .d{width:8px;height:8px;border-radius:9999px;background:var(--status-stopped);flex:none}.ss .d.run{background:var(--status-running)}
+.hint{font-size:12px;color:var(--muted-foreground);margin-top:2px}
+.st{display:inline-flex;align-items:center;gap:6px;color:var(--c)}.st svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.notice{display:flex;gap:12px;align-items:flex-start;padding:16px;margin-bottom:16px;border-radius:var(--radius);font-size:14px;--c:var(--status-paused);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent)}.notice>svg{width:16px;height:16px;margin-top:2px;flex:none;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.notice p{margin:0}.notice .muted{color:var(--muted-foreground)}.notice a{color:var(--primary);font-size:12px}
+
+.cv{background:var(--canvas);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;background-image:radial-gradient(var(--border) 1px,transparent 1px);background-size:20px 20px}
+.nd{width:260px;background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;transition:border-color 150ms}
+.nd:hover{border-color:var(--input)}
+.nd.sel{border-color:var(--primary);box-shadow:0 0 0 2px var(--ring)}
+.nd .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nd .nm{font-family:var(--font-mono);font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nd .stt{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--c);flex:none}
+.nd .stt svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nd.stack{width:200px;gap:6px}.nd.stack.ro{border-style:dashed}
+.nd .kind{font-size:12px;letter-spacing:.025em;text-transform:uppercase;color:var(--muted-foreground)}
+.nd .sn{font-family:var(--font-heading);font-size:14px;font-weight:600}
+.dp{width:300px;background:var(--sidebar);border:1px solid var(--sidebar-border);padding:16px;display:flex;flex-direction:column;gap:16px}
+.dp .t{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.dp .t small{display:block;font-size:12px;text-transform:uppercase;color:var(--muted-foreground)}
+.dp .t h3{font-size:16px}
+.dp .btn-icon{height:28px;width:28px}
+.dp svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dp table{font-size:12px}
+.badge.secondary{background:var(--secondary);color:var(--secondary-foreground)}
+.code{background:var(--background);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;padding:8px 0;font:13px/20px var(--font-mono);color:var(--foreground)}
+.code div{display:flex;gap:16px;padding:0 12px}.code .ln{width:20px;text-align:right;color:var(--muted-foreground);user-select:none}
+.code .k{color:var(--primary)}.code .c{color:var(--muted-foreground);font-style:italic}.code .n{color:var(--chart-3)}
+.code .hl{background:color-mix(in srgb,var(--muted) 40%,transparent)}.code .hl .ln{color:var(--foreground)}
+.srch{margin-left:auto;width:256px;justify-content:flex-start;display:inline-flex;align-items:center;gap:8px;color:var(--muted-foreground)}
+.srch svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.srch kbd{margin-left:auto;font:12px var(--font-mono);color:var(--muted-foreground)}
+.cp{width:100%;max-width:512px;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 10px 15px -3px rgba(0,0,0,.4)}
+.cp .in{display:flex;align-items:center;gap:8px;height:48px;padding:0 12px;border-bottom:1px solid var(--border)}
+.cp .in svg,.cp .ci svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cp .in input{flex:1;background:transparent;border:0;outline:0;color:var(--foreground);font-size:14px}
+.cp .in input::placeholder{color:var(--muted-foreground)}
+.cp .gh{padding:8px 12px 4px;font-size:12px;font-weight:500;color:var(--muted-foreground)}
+.cp .ci{display:flex;align-items:center;gap:8px;height:32px;margin:0 4px;padding:0 8px;border-radius:var(--radius);font-size:14px}
+.cp .ci.on{background:var(--accent);color:var(--accent-foreground)}
+.cp .ci .d{margin-left:auto;font-size:12px;color:var(--muted-foreground);white-space:nowrap}
+.cp .ci .s{font-size:12px;color:var(--muted-foreground)}
+.cp .ci.x svg{color:var(--destructive)}
+.cp .gs{height:1px;background:var(--border);margin:4px 0}
+.lg{background:var(--background);border:1px solid var(--border);border-radius:12px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.lg .card{width:100%;max-width:384px;padding:16px}.lg form{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+.lg .err{color:var(--destructive);font-size:14px}
+.lg .btn{width:100%}
+.ob{background:var(--background);border:1px solid var(--border);border-radius:12px;padding:24px;max-width:672px;display:flex;flex-direction:column;gap:24px;min-height:360px}
+.ob .seg{display:flex;gap:8px;margin-top:8px}.ob .seg i{flex:1;height:6px;border-radius:9999px;background:var(--muted)}.ob .seg i.on{background:var(--primary)}
+.ob .stp{font-size:14px;font-weight:500}
+.ob .ic{width:56px;height:56px;border-radius:12px;background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--primary);display:flex;align-items:center;justify-content:center}
+.ob .ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ob h3{font-size:24px;font-weight:600;color:var(--foreground);margin-bottom:8px}
+.ob .ft{margin-top:auto;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<main>
+<h1>DOME</h1>
+<p>Design system preview. Dark only. Values mirror src/Dome.Client/src/index.css.</p>
+
+<h2>Colours</h2>
+<div class="grid">
+<div class="sw"><i style="background:var(--background)"></i><b>Background</b><span>#070B14</span></div>
+<div class="sw"><i style="background:var(--foreground)"></i><b>Foreground</b><span>#F8FAFC</span></div>
+<div class="sw"><i style="background:var(--card)"></i><b>Card / Popover</b><span>#1B2336</span></div>
+<div class="sw"><i style="background:var(--primary)"></i><b>Primary</b><span>#60A5FA</span></div>
+<div class="sw"><i style="background:var(--secondary)"></i><b>Secondary</b><span>#1E293B</span></div>
+<div class="sw"><i style="background:var(--muted)"></i><b>Muted / Accent</b><span>#272F42</span></div>
+<div class="sw"><i style="background:var(--muted-foreground)"></i><b>Muted fg</b><span>#94A3B8</span></div>
+<div class="sw"><i style="background:var(--destructive)"></i><b>Destructive</b><span>#F87171</span></div>
+<div class="sw"><i style="background:var(--border)"></i><b>Border</b><span>#334155</span></div>
+<div class="sw"><i style="background:var(--input)"></i><b>Input</b><span>#64748B</span></div>
+<div class="sw"><i style="background:var(--sidebar)"></i><b>Sidebar</b><span>#0B1120</span></div>
+</div>
+
+<h2>Status tokens</h2>
+<div class="grid">
+<div class="sw"><i style="background:var(--status-running)"></i><b>Running</b><span>#22C55E</span></div>
+<div class="sw"><i style="background:var(--status-paused)"></i><b>Paused</b><span>#F59E0B</span></div>
+<div class="sw"><i style="background:var(--status-restarting)"></i><b>Restarting</b><span>#38BDF8</span></div>
+<div class="sw"><i style="background:var(--status-created)"></i><b>Created</b><span>#A78BFA</span></div>
+<div class="sw"><i style="background:var(--status-stopped)"></i><b>Stopped</b><span>#94A3B8</span></div>
+<div class="sw"><i style="background:var(--status-error)"></i><b>Error</b><span>#EF4444</span></div>
+<div class="sw"><i style="background:var(--status-update)"></i><b>Update</b><span>#38BDF8</span></div>
+</div>
+
+<h2>Typography</h2>
+<div class="card">
+<h3 style="font-size:20px">Heading in JetBrains Mono</h3>
+<p style="color:var(--foreground)">Body text in IBM Plex Sans. Container IDs and logs use <span class="mono">font-mono</span>: <span class="mono">a1b2c3d4e5f6</span></p>
+</div>
+
+<h2>Buttons</h2>
+<div class="row">
+<button class="btn btn-primary">Primary</button>
+<button class="btn btn-secondary">Secondary</button>
+<button class="btn btn-outline">Outline</button>
+<button class="btn btn-destructive">Destructive</button>
+<button class="btn btn-outline btn-icon" aria-label="Refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+</div>
+
+<h2>Cards and inputs</h2>
+<div class="cols">
+<div class="card"><h3>Static card</h3><p>Border defines the surface; no shadow.</p></div>
+<div class="card link" tabindex="0"><h3>Interactive card</h3><p>Hover shows the accent surface.</p></div>
+<div class="card">
+<label for="n">Container name</label><input id="n" class="input" placeholder="my-service">
+<label for="e" style="margin-top:8px">Image</label><input id="e" class="input" aria-invalid="true" value="invalid:">
+</div>
+</div>
+
+<h2>Badges and status</h2>
+<div class="row">
+<span class="badge running"><svg viewBox="0 0 24 24"><path d="m5 3 14 9-14 9z"/></svg>Running</span>
+<span class="badge paused"><svg viewBox="0 0 24 24"><path d="M10 5v14M14 5v14"/></svg>Paused</span>
+<span class="badge restarting"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/></svg>Restarting</span>
+<span class="badge created"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>Created</span>
+<span class="badge stopped"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg>Stopped</span>
+<span class="badge error"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Error</span>
+<span class="badge update"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Update available</span>
+</div>
+
+<h2>Host cards</h2>
+<div class="cols">
+<div class="card link hc" tabindex="0">
+<div class="top"><h3>build-01</h3><span class="st running"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Online</span></div>
+<div class="meta">192.168.1.20 &middot; v0.7.1</div>
+<div><span class="num">5 / 6</span> running <span class="meta" style="float:right"><span class="num">1</span> stopped or other</span></div>
+<div class="bar" aria-hidden="true"><i style="width:83%"></i></div>
+<span class="badge outline" style="width:fit-content"><span class="num" style="color:var(--status-update)">2</span>&nbsp;updates</span>
+</div>
+<div class="card link hc" tabindex="0">
+<div class="top"><h3>edge-02</h3><span class="st paused"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Needs pairing</span></div>
+<div class="meta">192.168.1.31 &middot; v0.7.0</div>
+<p>Needs pairing. Fix in host settings</p>
+</div>
+</div>
+
+<h2>Topology nodes and detail panel</h2>
+<div class="cv">
+<div class="nd running"><div class="hd"><span class="nm" title="api">api</span><span class="stt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Running</span></div><span class="badge outline" style="width:fit-content"><span class="mono">120 MB</span></span></div>
+<div class="nd stopped"><div class="hd"><span class="nm">worker</span><span class="stt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6"/></svg>Exited</span></div><span class="badge outline" style="width:fit-content"><span class="mono">8 MB</span></span></div>
+<div class="nd sel running"><div class="hd"><span class="nm">db</span><span class="stt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Running</span></div><span class="badge outline" style="width:fit-content"><span class="mono">2.1 GB</span></span></div>
+<div class="nd stack ro"><span class="kind">Read-only</span><span class="sn">media</span><span class="badge outline" style="width:fit-content"><span class="mono">3.4 GB</span></span></div>
+<aside class="dp" aria-label="Container details">
+<div class="t"><div><small>Container</small><h3>db</h3></div><button class="btn btn-outline btn-icon" aria-label="Close container details">&times;</button></div>
+<div class="row"><span class="st running"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Running</span><span class="badge outline"><span class="mono">2.1 GB</span></span></div>
+<p class="mono" style="font-size:12px">postgres:16</p>
+<div class="row"><button class="btn btn-outline btn-icon" aria-label="Start container" disabled style="opacity:.5"><svg viewBox="0 0 24 24"><path d="m5 3 14 9-14 9z"/></svg></button><button class="btn btn-outline btn-icon" aria-label="Stop container"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg></button><button class="btn btn-destructive btn-icon" aria-label="Delete container"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div>
+<table><thead><tr><th>Volume</th><th>Size</th><th>Access</th></tr></thead><tbody><tr><td>pgdata<div class="mono hint">/var/lib/postgresql</div></td><td class="mono">2.1 GB</td><td><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="sr">Read-write</span></td></tr></tbody></table>
+</aside>
+</div>
+
+<h2>Dense table</h2>
+<table>
+<thead><tr><th>Name</th><th>ID</th><th>Status</th><th>CPU</th></tr></thead>
+<tbody>
+<tr aria-selected="true"><td>api</td><td class="mono">a1b2c3d4e5f6</td><td><span class="badge running"><svg viewBox="0 0 24 24"><path d="m5 3 14 9-14 9z"/></svg>Running</span></td><td class="mono">2.4%</td></tr>
+<tr><td>worker</td><td class="mono">f6e5d4c3b2a1</td><td><span class="badge error"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Error</span></td><td class="mono">0.0%</td></tr>
+<tr><td>db</td><td class="mono">0a9b8c7d6e5f</td><td><span class="badge stopped"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg>Stopped</span></td><td class="mono">0.0%</td></tr>
+</tbody>
+</table>
+
+<h2>Containers table</h2>
+<div class="card" style="padding:0;overflow:hidden">
+<div class="row" style="padding:8px 16px;border-bottom:1px solid var(--border);gap:12px">
+<input class="input" style="width:256px;height:32px" aria-label="Filter containers" placeholder="Filter containers">
+<div class="row" style="gap:4px"><button class="btn btn-primary" aria-pressed="true">All <span class="mono">4</span></button><button class="btn btn-outline" aria-pressed="false">Running <span class="mono">3</span></button><button class="btn btn-outline" aria-pressed="false">Stopped <span class="mono">1</span></button><button class="btn btn-outline" aria-pressed="false">Other <span class="mono">0</span></button></div>
+<div class="row" style="margin-left:auto" aria-label="Bulk actions"><span aria-live="polite"><span class="mono">2</span> selected</span><button class="btn btn-outline">Start</button><button class="btn btn-outline">Stop</button><button class="btn" style="background:transparent;color:var(--foreground)">Clear</button><button class="btn btn-outline">Refresh containers</button></div>
+</div>
+<table style="border:0;border-radius:0">
+<thead><tr><th style="width:40px"><span role="checkbox" aria-label="Select all containers" aria-checked="mixed" tabindex="0" style="width:16px;height:16px;border:1px solid var(--input);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--primary-foreground);background:var(--primary);border-color:var(--primary)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 12h12"/></svg></span></th><th aria-sort="ascending">Name &#9650;</th><th aria-sort="none">Status</th><th aria-sort="none">Stack</th><th aria-sort="none">Image</th><th>Update</th><th aria-sort="none" style="text-align:right">Size</th></tr></thead>
+<tbody>
+<tr aria-selected="true"><td><span role="checkbox" aria-label="Select api" aria-checked="true" tabindex="0" style="width:16px;height:16px;border:1px solid var(--input);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--primary-foreground);background:var(--primary);border-color:var(--primary)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg></span></td><td class="mono">api</td><td><span class="st running"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Running</span></td><td><span class="hint">media</span></td><td class="mono">nginx:1.27</td><td></td><td class="mono" style="text-align:right">120 MB</td></tr>
+<tr aria-selected="true"><td><span role="checkbox" aria-label="Select db" aria-checked="true" tabindex="0" style="width:16px;height:16px;border:1px solid var(--input);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--primary-foreground);background:var(--primary);border-color:var(--primary)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg></span></td><td class="mono">db</td><td><span class="st running"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Running</span></td><td><span class="hint">media</span></td><td class="mono">postgres:16</td><td><span class="st update" style="--c:var(--status-update)">Minor</span></td><td class="mono" style="text-align:right">2.1 GB</td></tr>
+<tr><td><span role="checkbox" aria-label="Select cache" aria-checked="false" tabindex="0" style="width:16px;height:16px;border:1px solid var(--input);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--primary-foreground)"></span></td><td class="mono">cache</td><td><span class="st running"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Running</span></td><td><span class="hint">&mdash;</span></td><td class="mono">redis:7</td><td></td><td class="mono" style="text-align:right">48 MB</td></tr>
+<tr><td><span role="checkbox" aria-label="Select worker" aria-checked="false" tabindex="0" style="width:16px;height:16px;border:1px solid var(--input);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--primary-foreground)"></span></td><td class="mono">worker</td><td><span class="st stopped"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6"/></svg>Exited</span></td><td><span class="hint">&mdash;</span></td><td class="mono">acme/worker:2</td><td></td><td class="mono" style="text-align:right">310 MB</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Stacks table</h2>
+<div class="card" style="padding:0;overflow:hidden">
+<div class="row" style="padding:8px 16px;border-bottom:1px solid var(--border);gap:12px">
+<input class="input" style="width:256px;height:32px" aria-label="Filter stacks" placeholder="Filter stacks">
+<div class="row" style="gap:4px"><button class="btn btn-primary" aria-pressed="true">All <span class="mono">3</span></button><button class="btn btn-outline" aria-pressed="false">Managed <span class="mono">2</span></button><button class="btn btn-outline" aria-pressed="false">Read-only <span class="mono">1</span></button></div>
+<div class="row" style="margin-left:auto"><button class="btn btn-outline">Refresh stacks</button><button class="btn btn-primary">+ Create stack</button></div>
+</div>
+<table style="border:0;border-radius:0">
+<thead><tr><th aria-sort="ascending">Name &#9650;</th><th aria-sort="none">Kind</th><th aria-sort="none">Containers</th><th>Updates</th><th aria-sort="none" style="text-align:right">Size</th></tr></thead>
+<tbody>
+<tr tabindex="0"><td class="mono">media</td><td><span class="badge outline">Managed</span></td><td class="mono">3 / 3</td><td><span class="st update"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 4-4 4 4M12 8v8"/></svg><span class="mono">2</span></span></td><td class="mono" style="text-align:right">3.4 GB</td></tr>
+<tr aria-selected="true" tabindex="0"><td class="mono">monitoring</td><td><span class="badge outline">Managed</span></td><td class="mono">2 / 3</td><td></td><td class="mono" style="text-align:right">610 MB</td></tr>
+<tr tabindex="0"><td class="mono">legacy</td><td><span class="badge secondary">Read-only</span></td><td class="mono">1 / 1</td><td></td><td class="mono" style="text-align:right">48 MB</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Code editor</h2>
+<div class="code" role="img" aria-label="YAML editor sample">
+<div><span class="ln">1</span><span class="c"># media stack</span></div>
+<div class="hl"><span class="ln">2</span><span><span class="k">services</span>:</span></div>
+<div><span class="ln">3</span><span>&nbsp;&nbsp;<span class="k">api</span>:</span></div>
+<div><span class="ln">4</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">image</span>: nginx:1.27</span></div>
+<div><span class="ln">5</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">restart</span>: unless-stopped</span></div>
+<div><span class="ln">6</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">ports</span>: [<span class="n">8080</span>]</span></div>
+<div><span class="ln">7</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">read_only</span>: <span class="n">true</span></span></div>
+</div>
+
+<h2>Brand mark</h2>
+<div class="bsm"><svg class="dm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></svg><svg class="dm" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></svg><svg class="dm" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></svg><svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-label="Favicon"><rect width="24" height="24" rx="5" fill="#070B14"/><g stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></g></svg><div class="bmk"><svg class="dm" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></svg><span class="wm">DOME</span></div></div>
+
+<h2>App shell</h2>
+<div class="shell">
+<nav class="sb" aria-label="Sample sidebar">
+<div class="brand"><svg class="dm" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></svg><span class="wm">DOME</span></div>
+<div class="it"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Overview</div>
+<div class="it"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/></svg>Hosts</div>
+<div class="it sub on"><svg class="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Local<span class="sr">Online</span></div>
+<div class="it sub"><svg class="key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3"/></svg>nas<span class="sr">Needs pairing</span></div>
+</nav>
+<div class="sbody">
+<div class="hdr">Overview <span>›</span> Hosts <span>›</span> Local <span>›</span> <b aria-current="page">Topology</b><button class="btn btn-outline srch" aria-label="Search (⌘K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search…</span><kbd>⌘K</kbd></button></div>
+<div class="hbar"><h3>Local</h3><span class="tab on">Topology</span><span class="tab">Containers</span><span class="tab">Stacks</span><span class="tab">Settings</span></div>
+<div class="empty"></div>
+</div>
+</div>
+
+<h2>Command palette</h2>
+<div class="overlay">
+<div class="cp" role="dialog" aria-label="Search">
+<div class="in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input aria-label="Search" placeholder="Search…" value="a"></div>
+<div role="listbox">
+<div class="gh">Actions</div>
+<div class="ci on" role="option"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><span>Start</span><span class="d">api</span></div>
+<div class="ci " role="option"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><span>Stop</span><span class="d">api</span></div>
+<div class="ci x" role="option"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><span>Delete…</span><span class="d">api</span></div>
+<div class="gs"></div>
+<div class="gh">Pages</div>
+<div class="ci " role="option"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg><span>Overview</span><span class="d"></span></div>
+<div class="gs"></div>
+<div class="gh">Containers</div>
+<div class="ci " role="option"><svg class="st running" style="color:var(--status-running)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>api</span><span class="s">Running</span><span class="d">Local</span></div>
+<div class="ci " role="option"><svg style="color:var(--status-stopped)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6"/></svg><span>worker</span><span class="s">Exited</span><span class="d">nas</span></div>
+</div>
+</div>
+</div>
+
+<h2>Hosts table</h2>
+<div class="notice" role="status"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M17 6l3 3M15 8l2 2"/></svg><div><p><b>1 host needs a key</b></p><p class="muted">Copy the key from each host's logs and enter it with Change key in that host's actions menu. <a href="#">Where do I find the key?</a></p></div></div>
+<table>
+<thead><tr><th>Status</th><th>Name</th><th>Address</th><th>Version</th><th><span class="sr">Actions</span></th></tr></thead>
+<tbody>
+<tr><td><span class="st running"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Online</span></td><td>build-01</td><td class="mono">192.168.1.20</td><td class="mono">v0.7.1</td><td><button class="btn btn-outline btn-icon" aria-label="Actions for build-01">&#8943;</button></td></tr>
+<tr><td><span class="st paused"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M17 6l3 3M15 8l2 2"/></svg>Needs pairing</span><div class="hint">Enter the host key to pair this host.</div></td><td>edge-02</td><td class="mono">192.168.1.31</td><td class="mono">v0.7.0</td><td><button class="btn btn-outline btn-icon" aria-label="Actions for edge-02">&#8943;</button></td></tr>
+<tr><td><span class="st running"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Online</span></td><td>nas</td><td class="mono">192.168.1.40</td><td><span class="mono">v0.6.2</span> <span class="badge update"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Update available</span></td><td><button class="btn btn-outline btn-icon" aria-label="Actions for nas">&#8943;</button></td></tr>
+</tbody>
+</table>
+
+<h2>Danger zone</h2>
+<div class="card dz" style="max-width:42rem">
+<h3>Danger zone</h3>
+<p>Removing build-01 stops DOME from managing it. Its containers keep running.</p>
+<button class="btn btn-destructive">Delete host</button>
+</div>
+
+<h2>Status banner</h2>
+<div class="card" style="padding:0;overflow:hidden">
+<div class="bn info" aria-live="polite"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span>Loading devices…</span></div>
+<div class="bn err" aria-live="polite"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>Unable to load containers for build-01.</span><button class="btn btn-outline">Retry</button></div>
+</div>
+
+<h2>Service selector</h2>
+<nav class="ss" aria-label="Services">
+<h3>Services</h3>
+<div class="r"><b>build-01</b></div>
+<div class="r" style="margin-left:16px"><span>media</span></div>
+<div class="r c on" aria-current="true" style="margin-left:16px"><span class="d run"></span><span>api</span></div>
+<div class="r c" style="margin-left:16px"><span class="d"></span><span>worker</span></div>
+</nav>
+
+<h2>Dialog</h2>
+<div class="overlay">
+<div class="dialog" role="dialog" aria-labelledby="dt">
+<h3 id="dt">Remove container?</h3>
+<p>This stops and deletes <span class="mono">api</span>. This cannot be undone.</p>
+<p class="err" role="alert">Docker refused to remove the container.</p>
+<div class="row"><button class="btn btn-outline">Cancel</button><button class="btn btn-destructive">Remove</button></div>
+</div>
+</div>
+
+<h2>Login</h2>
+<div class="lg">
+<div class="bmk"><svg class="dm" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></svg><span class="wm">DOME</span></div>
+<div class="card">
+<h3>Log in to DOME</h3>
+<p>Sign in with your admin account.</p>
+<form onsubmit="return false">
+<div><label for="lu">Username</label><input id="lu" class="input" autocomplete="username" value="admin"></div>
+<div><label for="lp">Password</label><input id="lp" class="input" type="password" autocomplete="current-password" aria-invalid="true"></div>
+<p class="err" role="alert">Invalid username or password.</p>
+<button class="btn btn-primary" type="submit">Log in</button>
+</form>
+</div>
+</div>
+
+<h2>Onboarding stepper</h2>
+<div class="ob">
+<div class="bmk"><svg class="dm" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17a10 10 0 0 1 20 0"/><path d="M1 17h22"/><path d="M4.93 9.93h14.14"/><path d="M4.93 9.93 8.5 17 12 9.93l3.5 7.07 3.57-7.07"/><path d="M12 9.93V7"/></svg><span class="wm">DOME</span></div>
+<div><p class="stp">Step 2 of 4</p><div class="seg" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+<div class="ic"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3"/></svg></div>
+<div><h3>Create admin account</h3><p>This account protects your DOME. You will use it to sign in.</p></div>
+<div class="ft"><button class="btn btn-outline">Back</button><button class="btn btn-primary">Next</button></div>
+</div>
+</main>
+</body>
+</html>

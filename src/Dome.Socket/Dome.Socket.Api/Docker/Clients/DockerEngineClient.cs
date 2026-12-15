@@ -15,6 +15,7 @@ internal sealed class DockerEngineClient : IDockerEngineClient, IDisposable
     private readonly IDockerClient _dockerClient;
     private readonly HttpClient _httpClient;
     private readonly ILogger<DockerEngineClient> _logger;
+    private const int MaxParallelInspects = 8;
     private bool _disposed;
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -72,7 +73,12 @@ internal sealed class DockerEngineClient : IDockerEngineClient, IDisposable
                 .Select(ContainerMapper.Map)
                 .ToArray();
 
-            var withDigests = await EnrichImageDigestsAsync(mappedContainers, cancellationToken);
+            var inspected = await EnrichStateDetailsAsync(
+                _dockerClient,
+                _logger,
+                mappedContainers,
+                cancellationToken);
+            var withDigests = await EnrichImageDigestsAsync(inspected, cancellationToken);
             return await EnrichVolumeSizesAsync(withDigests, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -197,6 +203,40 @@ internal sealed class DockerEngineClient : IDockerEngineClient, IDisposable
                 imageId);
             return Array.Empty<string>();
         }
+    }
+
+    internal static async Task<IReadOnlyCollection<ContainerResponse>> EnrichStateDetailsAsync(
+        IDockerClient dockerClient,
+        ILogger logger,
+        IReadOnlyCollection<ContainerResponse> containers,
+        CancellationToken cancellationToken)
+    {
+        using var gate = new SemaphoreSlim(MaxParallelInspects);
+        var tasks = containers.Select(async container =>
+        {
+            await gate.WaitAsync(cancellationToken);
+            try
+            {
+                var inspect = await dockerClient.Containers.InspectContainerAsync(
+                    container.Id,
+                    cancellationToken);
+                return ContainerMapper.ApplyInspect(container, inspect);
+            }
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                logger.LogWarning(
+                    ex,
+                    "Failed to inspect Docker container '{ContainerId}'.",
+                    container.Id);
+                return container;
+            }
+            finally
+            {
+                gate.Release();
+            }
+        });
+
+        return await Task.WhenAll(tasks);
     }
 
     private async Task<IReadOnlyCollection<ContainerResponse>> EnrichImageDigestsAsync(

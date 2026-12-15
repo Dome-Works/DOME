@@ -43,7 +43,7 @@ services:
     image: dome/client:local
     container_name: dome-client
     ports:
-      - "5200:80"
+      - "5200:8080"
     depends_on:
       - api
     restart: unless-stopped

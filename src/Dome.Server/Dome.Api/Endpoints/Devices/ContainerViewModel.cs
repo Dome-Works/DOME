@@ -19,6 +19,12 @@ public sealed record ContainerViewModel
 
     public string? Digest { get; init; }
 
+    public DateTimeOffset? StartedAt { get; init; }
+
+    public int? ExitCode { get; init; }
+
+    public string? Health { get; init; }
+
     public long TotalBytes { get; init; }
 
     public IReadOnlyCollection<ContainerVolumeViewModel> Volumes { get; init; }
@@ -34,6 +40,9 @@ public sealed record ContainerViewModel
             Image = container.Image,
             ImageId = container.ImageId,
             Digest = container.Digest,
+            StartedAt = container.StartedAt,
+            ExitCode = container.ExitCode,
+            Health = container.Health,
             TotalBytes = container.TotalBytes,
             Volumes = container.Volumes.Select(ContainerVolumeViewModel.From).ToArray(),
         };

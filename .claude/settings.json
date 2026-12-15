@@ -23,9 +23,13 @@
       }
     ]
   },
+  "enabledMcpjsonServers": [
+    "shadcn"
+  ],
   "enabledPlugins": {
     "superpowers@anthropic-plugin-directory": true,
-    "ponytail@ponytail": true
+    "ponytail@ponytail": true,
+    "ui-ux-pro-max@ui-ux-pro-max-skill": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
@@ -34,10 +38,10 @@
         "repo": "DietrichGebert/ponytail"
       }
     },
-    "chrome-devtools-plugins": {
+    "ui-ux-pro-max-skill": {
       "source": {
         "source": "github",
-        "repo": "ChromeDevTools/chrome-devtools-mcp"
+        "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
       }
     }
   }

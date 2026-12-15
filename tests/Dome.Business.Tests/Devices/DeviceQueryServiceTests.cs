@@ -27,6 +27,9 @@ public sealed class DeviceQueryServiceTests
                 Image = "nginx:1.27.3",
                 ImageId = "sha256:localimage",
                 Digest = "sha256:deadbeef",
+                StartedAt = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero),
+                ExitCode = 1,
+                Health = "healthy",
                 Volumes =
                 [
                     new ContainerVolumeResponse
@@ -80,5 +83,8 @@ public sealed class DeviceQueryServiceTests
         Assert.Equal("nginx:1.27.3", container.Image);
         Assert.Equal("sha256:localimage", container.ImageId);
         Assert.Equal("sha256:deadbeef", container.Digest);
+        Assert.Equal(new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero), container.StartedAt);
+        Assert.Equal(1, container.ExitCode);
+        Assert.Equal("healthy", container.Health);
     }
 }

@@ -74,6 +74,9 @@ public sealed class DeviceQueryService : IDeviceQueryService
             Image = container.Image,
             ImageId = container.ImageId,
             Digest = container.Digest,
+            StartedAt = container.StartedAt,
+            ExitCode = container.ExitCode,
+            Health = container.Health,
             TotalBytes = container.Volumes.Sum(static volume => volume.SizeBytes ?? 0),
             Volumes = container.Volumes.Select(Map).ToArray(),
         };
