@@ -31,6 +31,7 @@ create, edit, and deploy Compose stacks.
 
 - Single-admin sign-in with onboarding, rate-limited logins and session
   management
+- Refreshed dark interface, including a dark Compose editor
 - Overview with a card per host showing status, running containers and
   available image updates; hosts that need attention come first
 - Host-centric navigation: each host has Topology, Containers, Stacks and
