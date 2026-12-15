@@ -1,190 +1,179 @@
 <div align="center">
 
+<img width="200" height="200" alt="DOME logo" src="https://github.com/user-attachments/assets/dc7af811-68e9-4d19-86a2-be66cd3c82f6" />
+
 # DOME
 
 **Docker Orchestration & Management Engine**
 
-<img width="400" height="400" alt="DomeLogo" src="https://github.com/user-attachments/assets/dc7af811-68e9-4d19-86a2-be66cd3c82f6" />
-
 *Your entire Docker infrastructure, under one roof.*
 
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/14152/badge)](https://www.bestpractices.dev/projects/14152)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=HomelabDocs_HomelabDocs&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=HomelabDocs_HomelabDocs)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=HomelabDocs_HomelabDocs&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=HomelabDocs_HomelabDocs)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=HomelabDocs_HomelabDocs&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=HomelabDocs_HomelabDocs)
+
+[![SonarQube Cloud](https://sonarcloud.io/images/project_badges/sonarcloud-highlight.svg)](https://sonarcloud.io/summary/new_code?id=HomelabDocs_HomelabDocs)
+
+<a href="https://app.aikido.dev/audit-report/external/z9VMCttsWK8LgnbefX4g0b9B/request"><img src="https://app.aikido.dev/assets/badges/label-only-dark-theme.svg" alt="Aikido Security Audit Report" height="40" /></a>
+
+[Releases](https://github.com/Dome-Works/DOME/releases) ·
+[Changelog](CHANGELOG.md) ·
+[Discussions](https://github.com/Dome-Works/DOME/discussions) ·
+[Report an issue](https://github.com/Dome-Works/DOME/issues)
 
 </div>
 
-DOME is a self-hosted Docker infrastructure viewer. It discovers
-containers through small Socket agents and shows them per host as a React Flow
-topology, a container table and a stack table, with container state and
-mounted-volume details. You can start and stop containers from the details panel, and
-create, edit, and deploy Compose stacks.
+DOME is a self-hosted web app that shows and manages the Docker containers and
+Compose stacks on all your hosts from one place.
 
 > [!WARNING]
-> DOME is under active development and is not production-ready before
-> version 1.0. Breaking changes may occur.
+> DOME is in active development and is not production-ready before version
+> 1.0. Breaking changes can occur between releases.
 
 > [!CAUTION]
-> Dome.Socket has privileged access to the Docker Engine. DOME is intended for
-> trusted homelab or private networks; do not expose the Server, Socket or UI
-> to the public internet without additional access controls.
+> The DOME Socket has privileged access to the Docker Engine. Run DOME on a
+> trusted homelab or private network. Do not expose the Server, Socket or
+> Client to the internet without extra access controls.
+
+## Table of contents
+
+- [About](#about)
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Architecture](#architecture)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Security](#security)
+- [How to contribute](#how-to-contribute)
+- [What's next](#whats-next)
+- [License](#license)
+- [Author](#author)
+
+## About
+
+DOME gives you one dashboard for every Docker host you run. You install a
+small agent, the **Socket**, on each host. The Socket talks to the local
+Docker Engine. The **Server** stores your hosts and collects their data from
+the Sockets. The **Client** is the web interface you use in the browser.
+
+With DOME you can see which containers run where, how they are grouped into
+Compose stacks, which images have updates, and which volumes they use. You can
+also start, stop and delete containers, and create, edit and deploy Compose
+stacks.
 
 ## Features
 
-- Single-admin sign-in with onboarding, rate-limited logins and session
-  management
-- Refreshed dark interface, including a dark Compose editor
-- Overview with a card per host showing status, running containers and
-  available image updates; hosts that need attention come first
-- Host-centric navigation: each host has Topology, Containers, Stacks and
-  Settings tabs, plus a service selector for stacks and containers
-- Registration of Docker hosts from the Hosts page; editing, key changes and
-  deletion from the host's Settings tab
-- Global search and command palette (Ctrl+K or Cmd+K)
-- Sortable, filterable container and stack tables; start or stop several
-  containers at once
-- Reachability status for every registered Socket
-- Socket version and update status, with a reminder when a Socket does not
-  match the Server version
-- A topology diagram for each registered Docker host
-- Containers grouped by Docker Compose stack
-- Container state, current image, and total mounted-volume size
-- Update icon on container nodes when a newer public Docker Hub or GHCR image tag is available
-- Start and stop containers from the container details panel
-- Delete containers from their details panel, optionally removing anonymous
-  volumes; running containers are force-stopped
-- Create, edit and deploy Compose stacks from the Stacks tab or the topology toolbar
-- Stack details with managed or read-only status and total used volume size
-- Delete stacks from their details panel. Managed stacks are brought down and
-  removed; unmanaged stack containers are force-deleted. Volumes can
-  optionally be removed
-- First-launch onboarding explains anonymous usage tracking and offers a
-  choice to enable it; Settings lets you change the setting or reopen onboarding
-- Volume name, mount destination, size and read-only/read-write details
-- Multi-host support through one Socket agent per Docker host
-- SQLite persistence with automatic EF Core migration at Server startup
-- Published `linux/amd64` and `linux/arm64` container images
+| Feature | Description |
+| --- | --- |
+| Overview | A card per host with its status, running containers and available image updates. Hosts that need attention come first. |
+| Multi-host | Connect any number of Docker hosts, each through its own Socket. |
+| Topology | A diagram per host that shows its containers grouped by Compose stack. |
+| Containers | A sortable, filterable table. Start or stop one or several containers, or delete a container and optionally its anonymous volumes. |
+| Stacks | Create, edit and deploy Compose stacks in a built-in editor. Bring down and delete stacks. Stacks found on the host but not made in DOME are read-only. |
+| Volumes | Name, mount path, size and read-only or read-write status for every mounted volume. |
+| Image updates | An icon shows when a newer tag of a public Docker Hub or GHCR image exists. |
+| Search | A command palette (Ctrl+K or Cmd+K) to jump to any page, host, stack, container or volume, and to run actions on it. |
+| Host status | Reachability, pairing and version status for every Socket, with a reminder when a Socket's version differs from the Server's. |
+| Sign-in | One admin account, created during onboarding. |
+| Privacy | Anonymous usage statistics are off by default and you choose during onboarding. See [Telemetry](#telemetry). |
+| Deployment | Published images for `linux/amd64` and `linux/arm64`. The database updates itself at startup. |
+
+## Tech stack
+
+| Part | Built with |
+| --- | --- |
+| Client | React 19, TypeScript, Vite, React Router, TanStack Query, React Flow, Tailwind CSS, shadcn/ui (Radix UI), Monaco editor |
+| Server | .NET 11, ASP.NET Core, FastEndpoints, Entity Framework Core, SQLite, Refit |
+| Socket | .NET 11, ASP.NET Core, Docker.DotNet, Docker Compose v2 |
+| Tests | xUnit v3, FakeItEasy, FsCheck |
+| Delivery | Docker images on GitHub Container Registry, nginx for the Client |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Client["React client"] --> Server["Server API"]
+    Browser["Browser"] --> Client["Client<br/>(nginx + React)"]
+    Client -->|/api| Server["Server API"]
     Server --> Database[(SQLite)]
-    Server --> Socket["Socket agent"]
-    Socket --> Docker["Local Docker Engine"]
+    Server -->|HTTPS + key| SocketA["Socket on host A"]
+    Server -->|HTTPS + key| SocketB["Socket on host B"]
+    SocketA --> DockerA["Docker Engine A"]
+    SocketB --> DockerB["Docker Engine B"]
 ```
 
-- The Client communicates only with Dome.Server.
-- The Server stores Socket registrations and calls each Socket over HTTP using Refit.
-- The Server never connects directly to a Docker Engine.
-- Each Socket communicates only with the Docker Engine on its own host, using a
-  Unix socket by default.
+- The Client only talks to the Server.
+- The Server never connects to a Docker Engine. It calls each Socket over HTTPS.
+- Each Socket only talks to the Docker Engine on its own host, through the
+  local Unix socket.
+- The Server pairs with each Socket using the Socket's key and pins the
+  Socket's certificate.
 
-## Repository layout
+## Project structure
 
 ```text
-Dome.slnx
-Directory.Build.props
-Directory.Packages.props
-global.json
 src/
-  Dome.Client/          React 19, TypeScript, Vite and React Flow
+  Dome.Client/                React web interface
   Dome.Server/
-    Dome.Api/           FastEndpoints HTTP API
-    Dome.Business/      Application and orchestration logic
-    Dome.Domain/        EF Core, SQLite and migrations
-    Dome.Shared/        Server API contracts
+    Dome.Api/                 HTTP API (FastEndpoints), auth, telemetry
+    Dome.Business/            Application and orchestration logic
+    Dome.Domain/              EF Core entities, SQLite and migrations
+    Dome.Shared/              API contracts shared with the Client
   Dome.Socket/
-    Dome.Socket.Api/    Docker integration and Socket HTTP API
-    Dome.Socket.Contracts/  Refit interface and transport contracts
+    Dome.Socket.Api/          Docker integration and the Socket HTTP API
+    Dome.Socket.Contracts/    Refit interface between Server and Socket
+tests/                        xUnit test projects
+design-system/                UI design rules for the Client
+.run/                         Shared JetBrains Rider run configurations
+docker-compose.yml            Run DOME from published images
+dev.docker-compose.yml        Build and run DOME from source
+Dome.slnx                     .NET solution
 ```
 
-## Technical prerequisites
-
-Install these tools before building or running DOME from a checkout:
-
-- [Git](https://git-scm.com/) to clone the repository
-- [Docker Engine](https://docs.docker.com/engine/) with Docker Compose v2 for
-  the Docker-based modes
-- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), using the
-  version selected by `global.json`, for local Server and Socket builds
-- [Node.js 22 or later](https://nodejs.org/) and npm for local Client builds
-
-The Docker-based source build runs the .NET SDK and Node.js builds inside Docker,
-so it only requires Docker Engine with Compose v2 on the host.
-
-## Choose how to run DOME
-
-| Mode | Best for | Requirements | Client URL |
-| --- | --- | --- | --- |
-| Rider | Developing and debugging individual services | Rider, .NET 11, Node.js 22+, Docker Engine | `http://localhost:5173` |
-| Docker, local build | Testing the complete stack from source | Docker with Compose | `http://localhost:5200` |
-| Docker, published images | Normal self-hosted use | Docker with Compose | `http://localhost:5200` |
-
-## Run in JetBrains Rider
+## Getting started
 
 ### Prerequisites
 
-- A recent JetBrains Rider version with .NET 11 support
-- A running Docker Engine, such as Docker Desktop on macOS or Linux
+- [Docker Engine](https://docs.docker.com/engine/) with Docker Compose v2
+- For development only: [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
+  (version pinned in `global.json`), [Node.js 22 or later](https://nodejs.org/)
+  and [Git](https://git-scm.com/)
 
-Clone the repository and install the frontend dependencies:
+### Run with published images
 
-```bash
-git clone https://github.com/Dome-Works/DOME.git
-cd DOME
-dotnet restore Dome.slnx
-cd src/Dome.Client
-npm ci
-```
+1. Download [`docker-compose.yml`](docker-compose.yml) or clone the repository.
+2. Start DOME:
 
-Return to the repository root and open `Dome.slnx` in Rider. If HTTPS
-development certificates have not yet been configured, run:
+   ```bash
+   docker compose up -d
+   ```
 
-```bash
-dotnet dev-certs https --trust
-```
+3. Open <http://localhost:5200> and create the admin account.
+4. Get the Socket's key:
 
-The repository includes shared Rider run configurations under `.run`.
+   ```bash
+   docker logs dome-socket
+   ```
 
-1. Ensure Docker Desktop or Docker Engine is running.
-2. Select the `Local-Profile` run configuration.
-3. Run or debug it.
+   Copy the key from the `DOME SOCKET KEY` block.
+5. Go to **Hosts**, choose **Add host** and enter:
 
-`Local-Profile` starts all three development processes:
+   | Field | Value |
+   | --- | --- |
+   | Name | `Local` |
+   | Address | `https://socket:8080` |
+   | Key | The key from step 4 |
 
-| Process | HTTP URL | HTTPS URL |
-| --- | --- | --- |
-| Client | `http://localhost:5173` | — |
-| Server API and Swagger | `http://localhost:5100` | `https://localhost:7100` |
-| Socket API and Swagger | — | `https://localhost:5110` (self-signed) |
+DOME pairs with the Socket and the host status turns green.
 
-The Client's Vite development server proxies `/api` to the Server at
-`http://localhost:5100`.
+To update, run `docker compose pull` and then `docker compose up -d`.
 
-If Rider does not offer the multi-launch configuration, start these included
-configurations individually:
+The images are tagged `latest`, `MAJOR`, `MAJOR.MINOR` and the exact version.
+Pre-releases get only their exact version tag. To pin a version, replace
+`latest` in all three images with the same version.
 
-1. `Dome.Server: https`
-2. `Dome.Socket.Api: https`
-3. `Dome.Client: npm run dev`
-
-After startup, open [http://localhost:5173/hosts](http://localhost:5173/hosts),
-choose **Add host**, and enter:
-
-| Field | Value |
-| --- | --- |
-| Name | `Local` |
-| Address | `https://localhost:5110` |
-| Key | The key in the `DOME SOCKET KEY` block of the Socket's run console |
-
-DOME pairs with the Socket automatically.
-
-Open the **Local** host to view its Docker containers.
-
-## Run in Docker by building from source
-
-This mode builds all three images from the checked-out source using
-`dev.docker-compose.yml`.
+### Build from source with Docker
 
 ```bash
 git clone https://github.com/Dome-Works/DOME.git
@@ -192,373 +181,173 @@ cd DOME
 docker compose -f dev.docker-compose.yml up --build -d
 ```
 
-Alternatively, open the solution in Rider and run the included `Local Docker`
-configuration.
+Then follow steps 3 to 5 above. In this mode the Server API is only reachable
+from the Docker host, at `http://localhost:5100`.
 
-The stack exposes:
+### Develop in JetBrains Rider
 
-| Service | URL |
+```bash
+git clone https://github.com/Dome-Works/DOME.git
+cd DOME
+dotnet restore Dome.slnx
+dotnet dev-certs https --trust
+cd src/Dome.Client && npm ci
+```
+
+Open `Dome.slnx` in Rider and run the `Local-Profile` configuration. It starts:
+
+| Process | URL |
 | --- | --- |
-| Client | `http://localhost:5200` |
-| Server API and Swagger | `http://localhost:5100` (only from the Docker host) |
-| Socket API and Swagger | `https://localhost:5110` (self-signed, needs the key) |
+| Client (Vite) | `http://localhost:5173` |
+| Server API and Swagger | `http://localhost:5100` |
+| Socket API and Swagger | `https://localhost:5110` (self-signed) |
 
-Open [http://localhost:5200/hosts](http://localhost:5200/hosts), choose **Add host** for a
-Socket named `Local`, and use this address:
+Add the host with address `https://localhost:5110` and the key from the
+Socket's run console.
 
-```text
-https://socket:8080
-```
+### Add more hosts
 
-For **Key**, copy the key from the Socket's logs:
+Run a Socket on every Docker host you want to see. Use the `socket` service
+from `docker-compose.yml`. The Server must be able to reach the Socket over
+HTTPS. Add each Socket with **Add host**, using a unique name, its `https://`
+address and the key from its logs.
 
-```bash
-docker logs dome-socket
-```
+### Troubleshooting
 
-Look for the `DOME SOCKET KEY` block. The Socket prints it at every start
-until DOME has paired with it. The Server then pairs automatically and the
-status turns green.
-
-Use the Compose service address—not `localhost:5110`—because the Server is
-also running inside Docker. From the Server container, `localhost` refers to the
-Server container itself.
-
-View logs with:
-
-```bash
-docker compose -f dev.docker-compose.yml logs -f
-```
-
-Stop the locally built stack without removing its database volume:
-
-```bash
-docker compose -f dev.docker-compose.yml down
-```
-
-## Run in Docker with published images
-
-The root `docker-compose.yml` uses the public images from GitHub Container
-Registry:
-
-| Service | Image |
+| Problem | What to check |
 | --- | --- |
-| Server | `ghcr.io/dome-works/server:latest` |
-| Socket | `ghcr.io/dome-works/socket:latest` |
-| Client | `ghcr.io/dome-works/client:latest` |
-
-Clone or download the repository, then run:
-
-```bash
-docker compose pull
-docker compose up -d
-```
-
-Open [http://localhost:5200/hosts](http://localhost:5200/hosts) and register:
-
-| Field | Value |
-| --- | --- |
-| Name | `Local` |
-| Address | `https://socket:8080` |
-
-For **Key**, copy the key from the Socket's logs:
-
-```bash
-docker logs dome-socket
-```
-
-Look for the `DOME SOCKET KEY` block. The Socket prints it at every start
-until DOME has paired with it. The Server then pairs automatically and the
-status turns green.
-
-Stable releases publish the exact semantic version, `MAJOR.MINOR`, `MAJOR` and
-`latest` tags. Pre-releases publish only their exact version tag. For a
-repeatable installation, replace `latest` in all three image references with
-the same exact release version.
-
-To update an installation using published images:
-
-```bash
-docker compose pull
-docker compose up -d
-```
-
-## Connect multiple Docker hosts
-
-Run Dome.Socket on every host whose containers should be displayed. Each
-Socket needs access to that host's local Docker Unix socket and must be reachable
-from Dome.Server over HTTPS.
-
-Add every Socket with **Add host** on the Hosts page, using a unique name and an
-`https://` address that is reachable from the Server. The name becomes the
-host label. Enter the key from that Socket's logs. A green
-status indicator means the
-Server has paired with the Socket and can reach its health endpoint.
-
-## Authentication
-
-DOME has a single admin account. Onboarding asks you to create it on the first
-visit; after that, sign in to use DOME. The session is an HttpOnly cookie that
-stays valid for 7 days of use. Logging out ends every session, on all devices.
-Login attempts are limited to 5 per minute per client address, as seen through
-the Client on port 5200. Docker Desktop shows every client with the same
-address, so there the limit is shared.
-
-Requests that change something (POST, PUT, PATCH and DELETE under `/api/`) must
-carry the header `X-DOME-Request`. The DOME Client sends it automatically. If
-you call the API from a script or from Swagger, add the header yourself.
-
-Until the admin account exists, anyone who can open DOME can create it, so
-finish onboarding right after installing.
-
-**Sockets** only accept requests carrying their own key. Each Socket generates
-its key on first start, stores it in the `socket-data` volume as `socket.key`
-and prints it in its logs at every start until DOME has paired with it. You
-enter that key when you register the Socket. If the logs no longer show it,
-read it with `docker exec dome-socket cat /var/lib/dome-socket/socket.key`.
-The commands assume the container name `dome-socket` from the Compose files;
-use your own name if you changed it.
-To choose the key yourself, set `DOME_SOCKET_KEY` on the Socket. The Socket
-serves HTTPS with a self-signed certificate
-that it creates on first start and keeps in the `socket-data` volume. When the
-Server first connects, it checks that the Socket holds the right key without
-sending the key, then pins that certificate. Later connections to a different
-certificate are refused, and the host shows **Certificate changed**.
-That happens when the Socket's `socket-data` volume was recreated; the Socket
-then prints its key again. Entering the key with **Change key**, or changing
-the Socket's address, starts pairing again.
-
-**Browser to Server traffic** uses plain HTTP unless you put DOME behind a
-reverse proxy with TLS, such as Caddy or Traefik, in front of the Client on
-port 5200. The proxy must send `X-Forwarded-Proto: https` (Caddy and Traefik
-do this by default); the session cookie is then marked `Secure` automatically.
-
-**Forgot the password?** Reset the admin account. Sockets, stacks and settings
-are kept.
-
-1. Set `DOME_RESET_ADMIN: "true"` in the Server's `environment` in your
-   Compose file.
-2. Start the app: `docker compose up -d`.
-3. Open DOME and create the admin account with a new password.
-4. Remove `DOME_RESET_ADMIN` from the Compose file.
-5. Restart the app: `docker compose up -d`.
-
-Do not skip steps 4 and 5. While the variable is set, every restart clears the
-admin account again and anyone who can open DOME can create a new one.
-
-### Upgrading from a version without authentication
-
-1. Update the Server, Client **and every Socket** to the same version.
-2. Open DOME and create the admin account. Your existing data is kept.
-3. On the Hosts page, open the host's Settings tab and choose **Change key** for each Socket and enter the
-   key from that Socket's logs. Existing Socket addresses are switched from
-   `http://` to `https://` automatically.
+| Host is unreachable | The Socket is running and the address is reachable from the Server. Inside Docker, use `https://socket:8080`, not `localhost`. Check firewalls between hosts. |
+| Needs pairing or key rejected | Enter the key from the Socket's logs with **Change key** in the host's Settings tab. Server and Socket must run the same DOME version. |
+| Certificate changed | The Socket's `socket-data` volume was recreated. Use **Change key** with the new key from its logs. |
+| No containers listed | Docker is running and `/var/run/docker.sock` is mounted into the Socket and readable. |
+| HTTPS errors in Rider | Run `dotnet dev-certs https --clean`, then `dotnet dev-certs https --trust`, and restart Rider. |
 
 ## Configuration
 
-ASP.NET Core configuration can be supplied through `appsettings.json` or
-environment variables.
+Set these as environment variables, for example in your Compose file.
 
-| Component | Setting | Environment variable | Default |
+| Component | Variable | Default | Purpose |
 | --- | --- | --- | --- |
-| Server | `ConnectionStrings:Dome` | `ConnectionStrings__Dome` | Local app-data path in Development; `/var/lib/dome/dome.db` otherwise |
-| Server | `DOME_RESET_ADMIN` | `DOME_RESET_ADMIN` | Unset. `true` clears the admin account at every startup; remove it after creating the new account |
-| Socket | `DOME_SOCKET_KEY` | `DOME_SOCKET_KEY` | Unset, so the Socket generates a key and stores it as `socket.key` |
-| Socket | `Socket:CertificateDirectory` | `Socket__CertificateDirectory` | `/var/lib/dome-socket` in Docker; local app-data path otherwise |
-| Socket | `Docker:Endpoint` | `Docker__Endpoint` | `unix:///var/run/docker.sock` |
-| Socket | `Docker:Compose:WorkingRoot` | `Docker__Compose__WorkingRoot` | `/var/lib/dome/compose` |
-| Compose host | Docker socket mount source | `DOCKER_SOCKET_PATH` | `/var/run/docker.sock` |
-| Compose host | Compose working directory mount | `DOME_COMPOSE_ROOT` | `/var/lib/dome/compose` |
+| Server | `ConnectionStrings__Dome` | `Data Source=/var/lib/dome/dome.db` | SQLite database location |
+| Server | `DOME_RESET_ADMIN` | Unset | `true` deletes the admin account at startup. See [Reset the admin password](#reset-the-admin-password). |
+| Socket | `DOME_SOCKET_KEY` | Unset (generated) | Set your own Socket key |
+| Socket | `Socket__CertificateDirectory` | `/var/lib/dome-socket` | Where the Socket keeps its key and certificate |
+| Socket | `Docker__Endpoint` | `unix:///var/run/docker.sock` | Docker Engine socket |
+| Socket | `Docker__Compose__WorkingRoot` | `/var/lib/dome/compose` | Where the Socket writes stack Compose files |
+| Compose host | `DOCKER_SOCKET_PATH` | `/var/run/docker.sock` | Docker socket on the host, mounted into the Socket |
+| Compose host | `DOME_COMPOSE_ROOT` | `/var/lib/dome/compose` | Host folder for stack Compose files. Must be the same path inside and outside the container so bind mounts in stacks resolve. |
 
-Only Unix Docker sockets are currently supported. When the Docker socket is not
-located at `/var/run/docker.sock`, set `DOCKER_SOCKET_PATH` before starting
-Compose. For example:
+### Data and backups
 
-```bash
-export DOCKER_SOCKET_PATH=/path/to/docker.sock
-export DOME_COMPOSE_ROOT=/path/to/dome/compose
-docker compose up -d
-```
+The Server stores everything in SQLite in the `dome-data` volume, at
+`/var/lib/dome/dome.db`. The volume survives updates. `docker compose down -v`
+deletes it, so do not use `-v` unless you want to start over. To back up,
+stop the Server and copy the volume.
+
+When you run the Server outside Docker, the database is in
+`%LOCALAPPDATA%/Dome/dome.db` on Windows and
+`$HOME/.local/share/Dome/dome.db` on Linux and macOS.
 
 ### Telemetry
 
-DOME can send anonymous usage statistics to PostHog so the maintainers can see
-how many installations, Sockets and Stacks are in use. Privacy is a priority for DOME, 
-so telemetry is **off by default**.
+DOME can send anonymous usage statistics to PostHog. It is **off by default**.
+You choose during onboarding and can change it any time in **Settings**.
 
-First-launch onboarding explains telemetry and lets you choose whether to
-enable it. Change the setting any time from **Settings**; it takes effect
-without a restart. You can reopen onboarding from Settings.
+When on, the Server sends one event at startup and then every 24 hours:
 
-When enabled, the Server sends the event below at startup and then every 24
-hours. Nothing else is tracked: no page views, no clicks and no API request
-logs.
+| Event | Properties |
+| --- | --- |
+| `instance_heartbeat` | `socketsAmount`, `stacksAmount` |
 
-| Event | Extra properties | Purpose |
-| --- | --- | --- |
-| `instance_heartbeat` | `socketsAmount`, `stacksAmount` | Unique Server instances and the number of Sockets and Stacks they manage |
-
-Every event also carries these properties:
+Every event also carries:
 
 | Property | Value |
 | --- | --- |
-| `distinct_id` | A random GUID generated on first start and stored as `InstallationId` in `SystemSettings`. It identifies the installation, not a person. |
-| `environment` | `Development`, `Test` or `Release` (see below), so maintainers can filter out development usage. |
-| `app_version` | The DOME version, for example `0.5.0`. |
+| `distinct_id` | A random ID for the installation, not for a person |
+| `environment` | `Development` (local runs), `Test` (`dev.docker-compose.yml`) or `Release` (published images) |
+| `app_version` | The DOME version |
 
-`socket_id` and `stack_id` are the random GUIDs DOME generated for the record.
-Socket names and addresses, stack project names, compose files, container and
-image names, and host names are never sent. PostHog's SDK also adds
-`$lib`, `$lib_version`, `$is_server` and `$geoip_disable` to each event. The
-request still reaches PostHog from the Server's public IP address, as any
-HTTPS request does. DOME does not add the IP address to the event, and
-`$geoip_disable` asks PostHog not to derive a location from it.
+PostHog's SDK adds `$lib`, `$lib_version`, `$is_server` and `$geoip_disable`.
+DOME never sends names, addresses, Compose files, container, image or host
+names, page views or clicks. `$geoip_disable` asks PostHog not to derive a
+location from the Server's IP address.
 
-#### Environment
+## Security
 
-The `environment` property is baked into the build:
+- **One admin account.** Onboarding creates it on first visit. Until then,
+  anyone who can open DOME can create it, so finish onboarding right after
+  installing.
+- **Sessions** are HttpOnly cookies that stay valid for 7 days of use. Logging
+  out ends every session on all devices.
+- **Login attempts** are limited to 5 per minute per client address.
+- **API calls** that change data (`POST`, `PUT`, `PATCH`, `DELETE`) must send
+  the header `X-DOME-Request`. The Client does this for you; add it yourself in
+  scripts or Swagger.
+- **Sockets** only accept requests with their key. The Server pins each
+  Socket's self-signed certificate on pairing and refuses a different one.
+- **HTTPS for the browser:** the Client serves plain HTTP. Put a TLS reverse
+  proxy such as Caddy or Traefik in front of port 5200. When it sends
+  `X-Forwarded-Proto: https`, the session cookie is marked `Secure`.
 
-| Value | Where it comes from |
-| --- | --- |
-| `Development` | Local runs (for example from Rider) and any build that does not set it |
-| `Test` | Local Docker builds with `dev.docker-compose.yml` |
-| `Release` | Images published from GitHub Releases |
+### Reset the admin password
 
-Every build contains the token, so a local or source build also sends events
-once `TelemetryEnabled` is `True`; its `Development` or `Test` environment lets the
-maintainers filter that usage out.
+Sockets, stacks and settings are kept.
 
-## Persistence and backups
+1. Add `DOME_RESET_ADMIN: "true"` to the Server's `environment`.
+2. Run `docker compose up -d`.
+3. Open DOME and create the admin account again.
+4. Remove `DOME_RESET_ADMIN`.
+5. Run `docker compose up -d` again.
 
-In Docker, SQLite data is stored in the named volume `dome-data` at:
+Do not skip steps 4 and 5. While the variable is set, every restart deletes
+the admin account.
 
-```text
-/var/lib/dome/dome.db
-```
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
-The volume survives container recreation and image updates. Do not run
-`docker compose down -v` unless you intentionally want to delete the database.
+## How to contribute
 
-Stack Compose files written by the Socket live under `/var/lib/dome/compose`
-inside the Socket container. Bind-mount `DOME_COMPOSE_ROOT` to the same path
-on the Docker host so bind mounts in stack YAML resolve correctly.
+Report bugs in [GitHub Issues](https://github.com/Dome-Works/DOME/issues).
+Ask questions and share ideas in [GitHub Discussions](https://github.com/Dome-Works/DOME/discussions).
+Pull requests are welcome.
 
-For a host-visible data directory, replace the named-volume mount in the
-Compose file with a bind mount such as:
+Before you open a pull request:
 
-```yaml
-volumes:
-  - ./data:/var/lib/dome
-```
+1. Read [AGENTS.md](AGENTS.md) and [Instructions.md](Instructions.md).
+2. Make sure the build, tests and lint pass:
 
-Back up the complete data directory while ensuring the SQLite database is in a
-consistent state.
+   ```bash
+   dotnet restore Dome.slnx
+   dotnet build Dome.slnx --configuration Release --no-restore
+   dotnet test Dome.slnx --configuration Release --no-build
 
-For local development, the database is stored under the operating system's
-local application-data directory:
+   cd src/Dome.Client
+   npm ci --ignore-scripts
+   npm run lint
+   npm run build
+   ```
 
-| Platform | Default path |
-| --- | --- |
-| Windows | `%LOCALAPPDATA%/Dome/dome.db` |
-| Linux/macOS | `$HOME/.local/share/Dome/dome.db` |
+The repository includes a [graphify](https://github.com/safishamsi/graphify)
+knowledge graph in `graphify-out/` for AI coding tools. It is optional.
 
-## Development commands
+## What's next
 
-Run the same core validation used by CI:
+These are known gaps that may be addressed in future releases:
 
-```bash
-dotnet restore Dome.slnx
-dotnet build Dome.slnx --configuration Release --no-restore
-dotnet test Dome.slnx --configuration Release --no-build
-```
+- More than one user, with roles and two-factor authentication
+- Built-in HTTPS for the Client
+- Live updates from Docker events instead of on-demand loading
+- Windows hosts (named pipes) and remote Docker Engines over `tcp://`
+- Networks and dependencies between containers in the topology
+- Editing and deploying stacks that were not created in DOME
+- Image update checks for private images and other registries
 
-Validate the Client:
+Have an idea? Share it in [Discussions](https://github.com/Dome-Works/DOME/discussions/categories/ideas).
 
-```bash
-cd src/Dome.Client
-npm ci --ignore-scripts
-npm run lint
-npm run build
-```
+## License
 
-Create an EF Core migration from the repository root:
+DOME is licensed under the [GNU General Public License v3.0](LICENSE).
 
-```bash
-dotnet ef migrations add <Name> \
-  --project src/Dome.Server/Dome.Domain \
-  --startup-project src/Dome.Server/Dome.Domain
-```
+## Author
 
-## Codebase knowledge graph (optional)
-
-The repository ships a [graphify](https://github.com/safishamsi/graphify) knowledge graph in `graphify-out/`. The Claude Code `/graphify` skill and the search hooks in `.claude/settings.json` use it. To enable them, install the graphify CLI once:
-
-```bash
-uv tool install graphifyy
-# or: pip install graphifyy
-```
-
-Without the CLI the rest of DOME works as normal. The search hooks do nothing, and the first `/graphify` run installs the CLI for you.
-
-## Troubleshooting
-
-### The Socket is shown as unreachable
-
-- Confirm the Socket API is running and its `/api/health` endpoint responds.
-- Confirm the registered address is reachable from the Server's environment.
-- For the full Compose stack, use `https://socket:8080`.
-- For a fully local Rider run, use `https://localhost:5110`.
-- Check firewalls and routing when the Socket runs on another host.
-- **Needs pairing:** check that DOME has the key from the Socket's logs and
-  that the Socket runs the same DOME version as the Server.
-- **Key rejected:** the Socket has a different key. Use **Change key** with the
-  key from the Socket's logs.
-- If the Socket's `socket-data` volume was removed, it creates a new key and
-  certificate. Use **Change key** with the new key from its logs.
-
-### The Socket cannot list containers
-
-- Confirm Docker Engine is running.
-- Confirm the Socket process can access the configured Unix socket.
-- In Compose, confirm the Docker socket is mounted into the `socket` container.
-- On Linux, check the permissions of `/var/run/docker.sock`.
-
-### The Client cannot reach the Server
-
-- In Rider mode, confirm the Server is listening on `http://localhost:5100`.
-- In Docker mode, confirm all three Compose services are running with
-  `docker compose ps`.
-- Inspect Server and Client logs for startup or proxy errors.
-
-### HTTPS fails during local development
-
-Recreate and trust the ASP.NET Core development certificate:
-
-```bash
-dotnet dev-certs https --clean
-dotnet dev-certs https --trust
-```
-
-Restart Rider after updating the certificate.
-
-## Current limitations
-
-- A single admin account; no multiple users, roles or 2FA
-- The Client is served over plain HTTP; use a TLS reverse proxy for HTTPS
-- No background synchronization or Docker event stream
-- No Windows named-pipe support
-- No remote Docker Engine `tcp://` support
-- Networks and arbitrary container-to-container dependencies are not yet visualized
-- Compose stacks discovered from Docker are read-only and cannot be edited or deployed
-- Image version checks are anonymous and only cover Docker Hub and public GHCR.
-  Other registries, private images, and `:latest` tags that have not moved show
-  no update icon. Update status is cached for 24 hours.
-
-## Contributing
-
-Feedback, bug reports and feature requests are welcome through
-[GitHub Issues](https://github.com/Dome-Works/DOME/issues).
-
-Before contributing, read [AGENTS.md](AGENTS.md) and
-[Instructions.md](Instructions.md), then ensure the relevant builds and tests
-pass.
+Made by [MathijsNabbe](https://github.com/MathijsNabbe). Get in touch through
+[GitHub Discussions](https://github.com/Dome-Works/DOME/discussions).

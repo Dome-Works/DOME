@@ -55,7 +55,7 @@ DOME has three trust boundaries: browser to Server, Server to Socket, and Socket
 - Requests that change state must also carry a custom request header. A browser does not let another site add that header, so pages on other sites, ports or subdomains cannot act with the admin's cookie (CSRF).
 - Login and setup are rate limited per client address, as seen by the Client's proxy. The Compose files publish the Server port on the host's loopback address only, so other machines reach DOME through the Client. Do not publish the Server port to the network: callers that reach it directly can choose the address that is counted.
 - Each session is tied to a server-side session version. Logging out or resetting the admin account changes that version, which ends every existing session, including copied cookies.
-- Resetting a forgotten password requires access to the Server's configuration (`DOME_RESET_ADMIN`). The reset runs at every start while the variable is set, so remove it as soon as the new admin account exists (see the README).
+- Resetting a forgotten password requires access to the Server's configuration (`DOME_RESET_ADMIN`). The reset runs at every start while the variable is set, so remove it as soon as the new admin account exists (see [Reset the admin password](README.md#reset-the-admin-password)).
 
 **Server to Socket**
 

@@ -1,17 +1,17 @@
-# Graph Report - DOME  (2026-12-14)
+# Graph Report - DOME  (2026-12-15)
 
 ## Corpus Check
-- 430 files · ~95,695 words
+- 430 files · ~94,540 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 21 file(s) not represented in the graph (top: (none) 8, .xml 6, .css 3)
 
 ## Summary
-- 3183 nodes · 8121 edges · 155 communities (131 shown, 24 thin omitted)
+- 3183 nodes · 8123 edges · 155 communities (131 shown, 24 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 599 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bd50982e`
+- Built from commit: `845f9d81`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -542,8 +542,8 @@ Cohesion: 0.18
 Nodes (11): Component Docs, Examples, and Usage, Current Project Context, Design Systems from DESIGN.md, Detailed References, Key Fields, Key Patterns, Principles, Quick Reference (+3 more)
 
 ### Community 86 - "Changelog Releases"
-Cohesion: 0.20
-Nodes (11): DOME Changelog, Unreleased: Sign-in and admin account, Unreleased: Encrypted Server-to-Socket HTTPS with certificate pinning, v0.1.0 First public release (HomelabDocs), v0.3.0 Rename HomelabDocs to DOME, v0.3.1 Create/edit/deploy Compose stacks, v0.4.0 Socket version and image update icons, v0.5.0 Delete containers and stacks (+3 more)
+Cohesion: 0.18
+Nodes (12): DOME Changelog, Unreleased: Sign-in and admin account, Unreleased: Encrypted Server-to-Socket HTTPS with certificate pinning, v0.1.0 First public release (HomelabDocs), v0.3.0 Rename HomelabDocs to DOME, v0.3.1 Create/edit/deploy Compose stacks, v0.4.0 Socket version and image update icons, v0.5.0 Delete containers and stacks (+4 more)
 
 ### Community 87 - "CancellationToken"
 Cohesion: 0.09
@@ -590,8 +590,8 @@ Cohesion: 0.10
 Nodes (19): info Command, shadcn info Project Context, aliases, components, hooks, lib, ui, utils (+11 more)
 
 ### Community 99 - "Socket Key Security"
-Cohesion: 0.25
-Nodes (7): Unreleased: Socket keys, socket-data volume, socket service (ghcr image), Socket key (socket.key / DOME_SOCKET_KEY), Security scope (in/out), Security Policy, Private vulnerability reporting via GitHub Security Advisories
+Cohesion: 0.29
+Nodes (6): Unreleased: Socket keys, socket-data volume, socket service (ghcr image), Socket key (socket.key / DOME_SOCKET_KEY), Security Policy, Private vulnerability reporting via GitHub Security Advisories
 
 ### Community 100 - "Post"
 Cohesion: 0.10
@@ -741,16 +741,16 @@ Nodes (3): dompurify, overrides, monaco-editor
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `cn` to `HostContainersPage.tsx`, `HostStacksPage.tsx`, `HostSettingsPage.tsx`, `HostSettingsPage.tsx`, `Design System Recipes`, `Design System Verification`, `queries.ts`, `Customization & Theming`, `Foundations`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
+- **Why does `Socket` connect `Socket` to `IDomeSocketApi`, `IStackRepository`, `microsoft_entityframeworkcore`, `DomeSocketApiFactory`, `Dome.Business.Sockets`, `Stack`, `DomeDbContext`, `DeviceContainerCommandResult`, `.AddDomeBusiness`, `ImageVersionCache`, `SocketService`, `Release Documentation Skill`, `Dome.Business.Images`, `EF Core Migrations`, `Task`, `HttpClient`, `.GetDiagramAsync`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `cn()` (e.g. with `Helpers` and `Type scale`) actually correct?**
   _`cn()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `npm`, `@fontsource-variable/ibm-plex-sans`, `@fontsource-variable/jetbrains-mono` to the rest of the system?**
   _419 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `HostContainersPage.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.05219072164948454 - nodes in this community are weakly interconnected._
-- **Why does `shadcn Skill` connect `shadcn CLI Commands` to `components.json`, `shadcn Composition Rules`, `Design System Verification`, `cn`, `Chat Component Mapping`, `Customization & Theming`, `Base vs Radix Rules`, `Design System Page`, `shadcn Registry`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+- **Why does `cn()` connect `cn` to `HostContainersPage.tsx`, `HostStacksPage.tsx`, `HostSettingsPage.tsx`, `HostSettingsPage.tsx`, `Design System Recipes`, `Design System Verification`, `queries.ts`, `Customization & Theming`, `Foundations`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Are the 16 inferred relationships involving `Button()` (e.g. with `Known traps` and `Step 5: Map Component Recipes to Variants`) actually correct?**
   _`Button()` has 16 INFERRED edges - model-reasoned connections that need verification._
 - **Should `mutations.ts` be split into smaller, more focused modules?**
