@@ -13,8 +13,8 @@
 [![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=HomelabDocs_HomelabDocs&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=HomelabDocs_HomelabDocs)
 [![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=HomelabDocs_HomelabDocs&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=HomelabDocs_HomelabDocs)
 
-<a href="https://sonarcloud.io/summary/new_code?id=HomelabDocs_HomelabDocs"><img src="https://sonarcloud.io/images/project_badges/sonarcloud-highlight.svg" alt="SonarQube Cloud" height="40" /></a>
-<a href="https://app.aikido.dev/audit-report/external/z9VMCttsWK8LgnbefX4g0b9B/request"><img src="https://app.aikido.dev/assets/badges/label-only-dark-theme.svg" alt="Aikido Security Audit Report" height="40" /></a>
+<a href="https://sonarcloud.io/summary/new_code?id=HomelabDocs_HomelabDocs"><img src="https://sonarcloud.io/images/project_badges/sonarcloud-highlight.svg" alt="SonarQube Cloud" width="171" /></a>
+<a href="https://app.aikido.dev/audit-report/external/z9VMCttsWK8LgnbefX4g0b9B/request"><img src="https://app.aikido.dev/assets/badges/label-only-dark-theme.svg" alt="Aikido Security Audit Report" width="254" /></a>
 
 [Releases](https://github.com/Dome-Works/DOME/releases) ·
 [Changelog](CHANGELOG.md) ·
