@@ -90,9 +90,9 @@
     "semantic_hash": "1aaa73b586101e4377037a861a0ba325"
   },
   "src/Dome.Client/package.json": {
-    "mtime": 1796833458.3410769,
-    "seen": 1796833476.478527,
-    "ast_hash": "d95e5d06779c8a6a3c4b2924e6fe6778",
+    "mtime": 1797348361.5391564,
+    "seen": 1797349174.964999,
+    "ast_hash": "6f7c4ac132274aa34ff78af33302b755",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/App.tsx": {
@@ -1614,9 +1614,9 @@
     "semantic_hash": "9b31786b637be3c13978bec4c2330752"
   },
   "CHANGELOG.md": {
-    "mtime": 1796907876.9662786,
-    "seen": 1796907914.682871,
-    "ast_hash": "bf5677633b99d75f9b1639bef9e90951",
+    "mtime": 1797348361.5195863,
+    "seen": 1797349174.9654121,
+    "ast_hash": "98ddbd475ce71360a904661dcd0153ba",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -1632,15 +1632,15 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796908862.3698258,
-    "seen": 1796909122.37815,
-    "ast_hash": "6171565d59735dab9f41397d9ab8070c",
+    "mtime": 1797349160.1426618,
+    "seen": 1797349174.965415,
+    "ast_hash": "796e6b3b8405ba34fa7fab76dfff57d7",
     "semantic_hash": ""
   },
   "SECURITY.md": {
-    "mtime": 1795509900.1987407,
-    "seen": 1795509914.1322172,
-    "ast_hash": "7011bd52b3d860fcd67822ced8869a22",
+    "mtime": 1797349166.1795437,
+    "seen": 1797349174.965416,
+    "ast_hash": "5b24e87668e3746615dda328cee18339",
     "semantic_hash": ""
   },
   "src/Dome.Client/index.html": {
@@ -1692,10 +1692,10 @@
     "semantic_hash": "5d67e04af28460122e3f1027303602cc"
   },
   ".agents/skills/document-release/SKILL.md": {
-    "mtime": 1793204818.5661712,
-    "seen": 1795016719.3051038,
-    "ast_hash": "41383be4762db926bcab67d59f1d71f3",
-    "semantic_hash": "41383be4762db926bcab67d59f1d71f3"
+    "mtime": 1797349166.175641,
+    "seen": 1797349174.965384,
+    "ast_hash": "9f6f5c84469ae7c41ec21d46aa90c04f",
+    "semantic_hash": ""
   },
   ".agents/skills/shadcn/SKILL.md": {
     "mtime": 1793018934.5047014,

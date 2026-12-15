@@ -5,6 +5,8 @@ application. Changes are grouped by release.
 
 ## [Unreleased]
 
+## [v0.8.0] - 2026-12-15
+
 ### Added
 
 - Host-centric navigation. **Hosts** lists your Docker hosts; each host has its

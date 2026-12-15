@@ -35,7 +35,7 @@ Version headings in `CHANGELOG.md` use a **v-prefix**: `[v0.3.0] - YYYY-MM-DD`.
 Read, in this order:
 
 1. `CHANGELOG.md` (especially `[Unreleased]`)
-2. `README.md` Features, Architecture, Configuration, Current limitations
+2. `README.md` About, Features, Getting started, Configuration, What's next
 3. Git tags and GitHub releases (`git tag -l`, `gh release list`)
 4. Commits and merged PRs since the previous tag
 
@@ -123,10 +123,10 @@ Check at least:
 
 | Section | Update when |
 | --- | --- |
-| Opening summary | The product description no longer matches what users get |
+| About | The product description no longer matches what users get |
 | Features | A newly released capability is missing, or a listed feature was removed |
-| Architecture / Configuration / Troubleshooting | Install, Socket registration, or connectivity guidance changed |
-| Current limitations | A limitation no longer applies, or a new user-visible limitation shipped |
+| Architecture / Getting started / Configuration | Install, Socket registration, or connectivity guidance changed |
+| What's next | A listed gap was closed, or a new user-visible limitation shipped |
 | Docker image / Compose docs | Platforms, service names, or upgrade steps changed |
 
 Rules:
@@ -177,5 +177,5 @@ GitHub Release triggers `.github/workflows/release.yml` and pushes images.
 - [ ] Empty changelog subsections are omitted
 - [ ] A release with no user-facing changes uses the standard sentence
 - [ ] Wording is operator-facing
-- [ ] README Features and limitations match this release
+- [ ] README Features and What's next match this release
 - [ ] GitHub notes can be copied from the new changelog section
