@@ -1,4 +1,4 @@
-import { Pencil, RefreshCw, Rocket, Trash2, XIcon } from 'lucide-react'
+import { ArrowUpCircle, Pencil, RefreshCw, Rocket, Trash2, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { useUpdateStack } from '@/api/mutations'
@@ -8,6 +8,14 @@ import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog'
 import { DetailPaneMotion } from '@/components/DetailPaneMotion'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useHostSelection } from '@/hooks/useHostSelection'
@@ -28,7 +36,10 @@ type StackDetailPaneProps = {
   isActionPending: boolean
   isDeploying: boolean
   isDeleting: boolean
+  hasImageUpdate: boolean
+  isUpdating: boolean
   onDeploy: () => void
+  onUpdate: () => void
   onDelete: (removeVolumes: boolean) => Promise<string | null>
 }
 
@@ -36,19 +47,46 @@ type ManagedActionsProps = {
   isEditDisabled: boolean
   isDeployDisabled: boolean
   isDeploying: boolean
+  showUpdate: boolean
+  isUpdating: boolean
   onEdit: () => void
   onDeploy: () => void
+  onUpdate: () => void
 }
 
 function ManagedActions({
   isEditDisabled,
   isDeployDisabled,
   isDeploying,
+  showUpdate,
+  isUpdating,
   onEdit,
   onDeploy,
+  onUpdate,
 }: Readonly<ManagedActionsProps>) {
   return (
     <>
+      {showUpdate ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              disabled={isDeployDisabled}
+              onClick={onUpdate}
+              aria-label={isUpdating ? 'Updating stack images' : 'Update stack images'}
+            >
+              {isUpdating ? (
+                <RefreshCw className="motion-safe:animate-spin" />
+              ) : (
+                <ArrowUpCircle className="text-status-update" />
+              )}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top">{isUpdating ? 'Updating…' : 'Update images'}</TooltipContent>
+        </Tooltip>
+      ) : null}
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
@@ -84,6 +122,52 @@ function ManagedActions({
         <TooltipContent side="top">{isDeploying ? 'Deploying…' : 'Deploy'}</TooltipContent>
       </Tooltip>
     </>
+  )
+}
+
+type UpdateDialogProps = {
+  open: boolean
+  projectName: string
+  isPending: boolean
+  onOpenChange: (open: boolean) => void
+  onConfirm: () => void
+}
+
+function UpdateDialog({
+  open,
+  projectName,
+  isPending,
+  onOpenChange,
+  onConfirm,
+}: Readonly<UpdateDialogProps>) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Update stack images?</DialogTitle>
+          <DialogDescription>
+            This pulls the newest images for the tags in the compose file of {projectName} and
+            recreates its containers. Volumes and their data are kept. If the new version has
+            errors or fails a data migration, the application may stop working.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            disabled={isPending}
+            onClick={() => {
+              onOpenChange(false)
+              onConfirm()
+            }}
+          >
+            Update
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -252,12 +336,16 @@ export function StackDetailPane({
   isActionPending,
   isDeploying,
   isDeleting,
+  hasImageUpdate,
+  isUpdating,
   onDeploy,
+  onUpdate,
   onDelete,
 }: Readonly<StackDetailPaneProps>) {
   const { dialog, setDialog } = useHostSelection()
   const isEditorOpen = dialog === 'compose'
   const isDeleteOpen = dialog === 'delete'
+  const isUpdateOpen = dialog === 'update'
   const isManaged = stack.kind === 'managed' && stack.id !== null
   const isReadonly = stack.kind === 'readonly'
   const stackQuery = useDeviceStack(deviceName, isManaged ? stack.id : null)
@@ -330,8 +418,11 @@ export function StackDetailPane({
               isEditDisabled={isDeployDisabled || stackQuery.isFetching}
               isDeployDisabled={isDeployDisabled}
               isDeploying={isDeploying}
+              showUpdate={hasImageUpdate || isUpdating}
+              isUpdating={isUpdating}
               onEdit={() => setIsEditorOpen(true)}
               onDeploy={onDeploy}
+              onUpdate={() => setDialog('update')}
             />
           ) : null}
           <DeleteAction
@@ -365,6 +456,13 @@ export function StackDetailPane({
           />
         </div>
       </DetailPaneMotion>
+      <UpdateDialog
+        open={isUpdateOpen}
+        projectName={stack.projectName}
+        isPending={isDeployDisabled}
+        onOpenChange={(open) => setDialog(open ? 'update' : null)}
+        onConfirm={onUpdate}
+      />
       {loaded ? (
         <ComposeEditorDialog
           open={isEditorOpen}

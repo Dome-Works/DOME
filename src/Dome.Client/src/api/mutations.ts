@@ -158,11 +158,13 @@ export function useDeployStack() {
     mutationFn: ({
       deviceName,
       stackId,
+      pull,
     }: {
       deviceName: string
       stackId: string
       projectName: string
-    }) => deployDeviceStack(deviceName, stackId),
+      pull?: boolean
+    }) => deployDeviceStack(deviceName, stackId, pull),
     onSettled: (_data, _error, { deviceName }) =>
       invalidateDevice(queryClient, deviceName),
   })

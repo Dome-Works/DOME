@@ -13,7 +13,7 @@ public sealed class DockerComposeClientTests
         var runner = new RecordingProcessRunner();
         var client = CreateClient(runner);
 
-        var result = await client.UpAsync("My Stack", "services: {}", TestContext.Current.CancellationToken);
+        var result = await client.UpAsync("My Stack", "services: {}", false, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsInvalid);
         Assert.Equal(0, runner.CallCount);
@@ -25,7 +25,7 @@ public sealed class DockerComposeClientTests
         var runner = new RecordingProcessRunner();
         var client = CreateClient(runner);
 
-        var result = await client.UpAsync("app", "  ", TestContext.Current.CancellationToken);
+        var result = await client.UpAsync("app", "  ", false, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsInvalid);
         Assert.Equal("Compose file is required.", result.Error);
@@ -39,7 +39,7 @@ public sealed class DockerComposeClientTests
         var client = CreateClient(runner);
         var yaml = new string('a', DockerComposeClient.MaxComposeYamlBytes + 1);
 
-        var result = await client.UpAsync("app", yaml, TestContext.Current.CancellationToken);
+        var result = await client.UpAsync("app", yaml, false, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsInvalid);
         Assert.Equal("Compose file must be 512 KiB or smaller.", result.Error);
@@ -53,7 +53,7 @@ public sealed class DockerComposeClientTests
         var runner = new RecordingProcessRunner();
         var client = CreateClient(runner, workingRoot);
 
-        var result = await client.UpAsync("my-stack", "services: {}\n", TestContext.Current.CancellationToken);
+        var result = await client.UpAsync("my-stack", "services: {}\n", false, TestContext.Current.CancellationToken);
 
         Assert.True(result.Succeeded);
         Assert.Equal("docker", runner.FileName);
@@ -79,6 +79,18 @@ public sealed class DockerComposeClientTests
     }
 
     [Fact]
+    public async Task UpAsync_with_pull_adds_pull_always()
+    {
+        var runner = new RecordingProcessRunner();
+        var client = CreateClient(runner, CreateWorkingRoot());
+
+        var result = await client.UpAsync("my-stack", "services: {}\n", true, TestContext.Current.CancellationToken);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(["up", "--detach", "--pull", "always"], runner.Arguments!.Skip(7));
+    }
+
+    [Fact]
     public async Task UpAsync_returns_failed_when_compose_exits_nonzero()
     {
         var runner = new RecordingProcessRunner
@@ -92,7 +104,7 @@ public sealed class DockerComposeClientTests
         };
         var client = CreateClient(runner, CreateWorkingRoot());
 
-        var result = await client.UpAsync("app", "services: {}\n", TestContext.Current.CancellationToken);
+        var result = await client.UpAsync("app", "services: {}\n", false, TestContext.Current.CancellationToken);
 
         Assert.False(result.Succeeded);
         Assert.False(result.IsInvalid);
@@ -108,7 +120,7 @@ public sealed class DockerComposeClientTests
         };
         var client = CreateClient(runner, CreateWorkingRoot());
 
-        var result = await client.UpAsync("app", "services: {}\n", TestContext.Current.CancellationToken);
+        var result = await client.UpAsync("app", "services: {}\n", false, TestContext.Current.CancellationToken);
 
         Assert.False(result.Succeeded);
         Assert.Equal("Docker Compose could not be started.", result.Error);

@@ -1,5 +1,5 @@
 export type SelectionKey = 'stack' | 'container'
-export type SelectionDialog = 'delete' | 'compose'
+export type SelectionDialog = 'delete' | 'compose' | 'update'
 
 export function selectionSearch(search: string, key: SelectionKey | null, id: string | null) {
   const next = new URLSearchParams(search)

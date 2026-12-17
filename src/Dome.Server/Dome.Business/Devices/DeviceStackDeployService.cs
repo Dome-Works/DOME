@@ -37,18 +37,20 @@ public sealed class DeviceStackDeployService : IDeviceStackDeployService
     public Task<DeviceStackDeployResult> DeployAsync(
         string socketName,
         Guid stackId,
+        bool pull,
         CancellationToken cancellationToken = default)
         => RunOnStackAsync(
             socketName,
             stackId,
-            "deploy",
+            pull ? "update" : "deploy",
             "The compose file is invalid.",
             "Docker Compose failed.",
             (api, stack, ct) => api.UpComposeAsync(
                 new ComposeUpRequest
                 {
                     ProjectName = stack.ProjectName,
-                    ComposeYaml = stack.ComposeYaml
+                    ComposeYaml = stack.ComposeYaml,
+                    Pull = pull
                 },
                 ct),
             cancellationToken);

@@ -5,6 +5,7 @@ public interface IDeviceStackDeployService
     Task<DeviceStackDeployResult> DeployAsync(
         string socketName,
         Guid stackId,
+        bool pull,
         CancellationToken cancellationToken = default);
 
     Task<DeviceStackDeployResult> DeleteAsync(

@@ -21,7 +21,7 @@ public sealed class UpComposeEndpoint : Endpoint<ComposeUpRequest>
 
     public override async Task HandleAsync(ComposeUpRequest req, CancellationToken ct)
     {
-        var result = await _dockerComposeClient.UpAsync(req.ProjectName, req.ComposeYaml, ct);
+        var result = await _dockerComposeClient.UpAsync(req.ProjectName, req.ComposeYaml, req.Pull, ct);
         if (result.Succeeded)
         {
             await Send.NoContentAsync(ct);

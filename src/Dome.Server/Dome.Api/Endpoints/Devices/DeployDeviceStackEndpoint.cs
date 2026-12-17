@@ -3,7 +3,7 @@ using Dome.Business.Devices;
 
 namespace Dome.Api.Endpoints.Devices;
 
-public sealed class DeployDeviceStackEndpoint : Endpoint<GetDeviceStackRequest>
+public sealed class DeployDeviceStackEndpoint : Endpoint<DeployDeviceStackRequest>
 {
     private readonly IDeviceStackDeployService _deviceStackDeployService;
 
@@ -17,9 +17,9 @@ public sealed class DeployDeviceStackEndpoint : Endpoint<GetDeviceStackRequest>
         Post("/api/devices/{SocketName}/stacks/{StackId}/deploy");
     }
 
-    public override async Task HandleAsync(GetDeviceStackRequest req, CancellationToken ct)
+    public override async Task HandleAsync(DeployDeviceStackRequest req, CancellationToken ct)
     {
-        var result = await _deviceStackDeployService.DeployAsync(req.SocketName, req.StackId, ct);
+        var result = await _deviceStackDeployService.DeployAsync(req.SocketName, req.StackId, req.Pull, ct);
         if (result.IsDeviceNotFound || result.IsStackNotFound)
         {
             await Send.NotFoundAsync(ct);

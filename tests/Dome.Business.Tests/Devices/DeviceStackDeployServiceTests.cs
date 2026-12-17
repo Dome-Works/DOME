@@ -22,7 +22,7 @@ public sealed class DeviceStackDeployServiceTests
     {
         var service = CreateService(socket: null, stack: CreateStack(Guid.NewGuid()), A.Fake<IDomeSocketApi>());
 
-        var result = await service.DeployAsync("local", Guid.NewGuid(), TestContext.Current.CancellationToken);
+        var result = await service.DeployAsync("local", Guid.NewGuid(), false, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsDeviceNotFound);
         Assert.False(result.IsSuccess);
@@ -34,7 +34,7 @@ public sealed class DeviceStackDeployServiceTests
         var socket = CreateSocket();
         var service = CreateService(socket, stack: null, A.Fake<IDomeSocketApi>());
 
-        var result = await service.DeployAsync("local", Guid.NewGuid(), TestContext.Current.CancellationToken);
+        var result = await service.DeployAsync("local", Guid.NewGuid(), false, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsStackNotFound);
         Assert.False(result.IsSuccess);
@@ -47,7 +47,7 @@ public sealed class DeviceStackDeployServiceTests
         var stack = CreateStack(Guid.NewGuid());
         var service = CreateService(socket, stack, A.Fake<IDomeSocketApi>());
 
-        var result = await service.DeployAsync("local", stack.Id, TestContext.Current.CancellationToken);
+        var result = await service.DeployAsync("local", stack.Id, false, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsStackNotFound);
         Assert.False(result.IsSuccess);
@@ -61,13 +61,31 @@ public sealed class DeviceStackDeployServiceTests
         var socketApi = A.Fake<IDomeSocketApi>();
         var service = CreateService(socket, stack, socketApi);
 
-        var result = await service.DeployAsync("local", stack.Id, TestContext.Current.CancellationToken);
+        var result = await service.DeployAsync("local", stack.Id, false, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         A.CallTo(() => socketApi.UpComposeAsync(
                 A<ComposeUpRequest>.That.Matches(request =>
                     request.ProjectName == stack.ProjectName
-                    && request.ComposeYaml == stack.ComposeYaml),
+                    && request.ComposeYaml == stack.ComposeYaml
+                    && !request.Pull),
+                A<CancellationToken>._))
+            .MustHaveHappenedOnceExactly();
+    }
+
+    [Fact]
+    public async Task DeployAsync_with_pull_asks_socket_to_pull()
+    {
+        var socket = CreateSocket();
+        var stack = CreateStack(socket.Id);
+        var socketApi = A.Fake<IDomeSocketApi>();
+        var service = CreateService(socket, stack, socketApi);
+
+        var result = await service.DeployAsync("local", stack.Id, true, TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        A.CallTo(() => socketApi.UpComposeAsync(
+                A<ComposeUpRequest>.That.Matches(request => request.Pull),
                 A<CancellationToken>._))
             .MustHaveHappenedOnceExactly();
     }
@@ -85,7 +103,7 @@ public sealed class DeviceStackDeployServiceTests
 
         var service = CreateService(socket, stack, socketApi);
 
-        var result = await service.DeployAsync("local", stack.Id, TestContext.Current.CancellationToken);
+        var result = await service.DeployAsync("local", stack.Id, false, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailed);
         Assert.Equal("image not found", result.Error);
@@ -104,7 +122,7 @@ public sealed class DeviceStackDeployServiceTests
 
         var service = CreateService(socket, stack, socketApi);
 
-        var result = await service.DeployAsync("local", stack.Id, TestContext.Current.CancellationToken);
+        var result = await service.DeployAsync("local", stack.Id, false, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailed);
         Assert.Equal("Compose file is required.", result.Error);

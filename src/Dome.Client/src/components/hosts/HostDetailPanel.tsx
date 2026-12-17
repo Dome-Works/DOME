@@ -45,6 +45,7 @@ export function HostDetailPanel({ host, devicesState, panelSlot }: HostDetailPan
     deployStack,
     deleteStack,
     deployingStackIds,
+    updatingStackIds,
     deletingProjectNames,
   } = useHostActions(host)
   const pendingOf = usePendingContainers()
@@ -94,14 +95,20 @@ export function HostDetailPanel({ host, devicesState, panelSlot }: HostDetailPan
       )
     }
     if (selectedStack && host) {
+      const stackContainers = diagram.containers.filter(
+        (container) => container.stack === selectedStack.projectName,
+      )
+      const hasImageUpdate = versionChecks.some(
+        (check) =>
+          check.kind === 'digest' &&
+          stackContainers.some((container) => container.id === check.containerId),
+      )
       return (
         <StackDetailPane
           key={stackCanvasId(selectedStack)}
           deviceName={host}
           stack={selectedStack}
-          containers={diagram.containers.filter(
-            (container) => container.stack === selectedStack.projectName,
-          )}
+          containers={stackContainers}
           onClose={() => selectStack(null)}
           onSelectContainer={selectContainer}
           isActionPending={isActionPending || diagramQuery.isFetching}
@@ -109,9 +116,18 @@ export function HostDetailPanel({ host, devicesState, panelSlot }: HostDetailPan
             selectedStack.id !== null && deployingStackIds.includes(selectedStack.id)
           }
           isDeleting={deletingProjectNames.includes(selectedStack.projectName)}
+          hasImageUpdate={hasImageUpdate}
+          isUpdating={
+            selectedStack.id !== null && updatingStackIds.includes(selectedStack.id)
+          }
           onDeploy={() => {
             if (selectedStack.id) {
               void deployStack(selectedStack.id, selectedStack.projectName)
+            }
+          }}
+          onUpdate={() => {
+            if (selectedStack.id) {
+              void deployStack(selectedStack.id, selectedStack.projectName, true)
             }
           }}
           onDelete={(removeVolumes) =>

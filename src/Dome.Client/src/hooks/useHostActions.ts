@@ -21,12 +21,12 @@ export function useHostActions(host: string | null) {
   const deployStackMutation = useDeployStack()
   const deleteStackMutation = useDeleteStack()
   const isActionPending = useIsMutating() > 0
-  const deployingStackIds = useMutationState({
+  const pendingDeploys = useMutationState({
     filters: { mutationKey: ['deployStack'], status: 'pending' },
-    select: (m) => m.state.variables as { deviceName: string; stackId: string },
-  })
-    .filter((v) => v.deviceName === host)
-    .map((v) => v.stackId)
+    select: (m) => m.state.variables as { deviceName: string; stackId: string; pull?: boolean },
+  }).filter((v) => v.deviceName === host)
+  const deployingStackIds = pendingDeploys.filter((v) => !v.pull).map((v) => v.stackId)
+  const updatingStackIds = pendingDeploys.filter((v) => v.pull).map((v) => v.stackId)
   const deletingProjectNames = useMutationState({
     filters: { mutationKey: ['deleteStack'], status: 'pending' },
     select: (m) => m.state.variables as { deviceName: string; stack: DiagramStack },
@@ -64,17 +64,17 @@ export function useHostActions(host: string | null) {
     }
   }
 
-  const deployStack = async (stackId: string, projectName: string) => {
+  const deployStack = async (stackId: string, projectName: string, pull = false) => {
     if (!host) {
       return false
     }
 
     try {
-      await deployStackMutation.mutateAsync({ deviceName: host, stackId, projectName })
-      toast.success(`Deployed ${projectName}.`)
+      await deployStackMutation.mutateAsync({ deviceName: host, stackId, projectName, pull })
+      toast.success(`${pull ? 'Updated' : 'Deployed'} ${projectName}.`)
       return true
     } catch (error) {
-      toast.error(errorMessage(error, 'Unable to deploy stack.'))
+      toast.error(errorMessage(error, `Unable to ${pull ? 'update' : 'deploy'} stack.`))
       return false
     }
   }
@@ -107,6 +107,7 @@ export function useHostActions(host: string | null) {
     deployStack,
     deleteStack,
     deployingStackIds,
+    updatingStackIds,
     deletingProjectNames,
   }
 }

@@ -76,9 +76,10 @@ export async function updateDeviceStack(
 export async function deployDeviceStack(
   deviceName: string,
   stackId: string,
+  pull = false,
 ): Promise<void> {
   const response = await fetch(
-    `/api/devices/${encodeURIComponent(deviceName)}/stacks/${encodeURIComponent(stackId)}/deploy`,
+    `/api/devices/${encodeURIComponent(deviceName)}/stacks/${encodeURIComponent(stackId)}/deploy${pull ? '?pull=true' : ''}`,
     { method: 'POST' },
   )
 
@@ -86,7 +87,7 @@ export async function deployDeviceStack(
     throw new Error(
       await readApiError(
         response,
-        `Failed to deploy stack (${response.status})`,
+        `Failed to ${pull ? 'update' : 'deploy'} stack (${response.status})`,
       ),
     )
   }

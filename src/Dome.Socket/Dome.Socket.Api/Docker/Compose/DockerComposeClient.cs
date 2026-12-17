@@ -31,6 +31,7 @@ internal sealed class DockerComposeClient : IDockerComposeClient
     public async Task<DockerComposeResult> UpAsync(
         string projectName,
         string composeYaml,
+        bool pull,
         CancellationToken cancellationToken = default)
     {
         if (!ComposeProjectName.IsValid(projectName))
@@ -55,19 +56,26 @@ internal sealed class DockerComposeClient : IDockerComposeClient
         var composeFilePath = Path.Join(projectDirectory, ComposeFileName);
         await File.WriteAllTextAsync(composeFilePath, composeYaml, Encoding.UTF8, cancellationToken);
 
+        List<string> args =
+        [
+            "compose",
+            "--project-name",
+            trimmedProjectName,
+            "--project-directory",
+            projectDirectory,
+            "--file",
+            composeFilePath,
+            "up",
+            "--detach"
+        ];
+        if (pull)
+        {
+            args.AddRange(["--pull", "always"]);
+        }
+
         return await RunComposeAsync(
             trimmedProjectName,
-            [
-                "compose",
-                "--project-name",
-                trimmedProjectName,
-                "--project-directory",
-                projectDirectory,
-                "--file",
-                composeFilePath,
-                "up",
-                "--detach"
-            ],
+            args,
             projectDirectory,
             "up",
             cancellationToken);
