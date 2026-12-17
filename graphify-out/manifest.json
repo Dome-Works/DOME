@@ -90,8 +90,8 @@
     "semantic_hash": "1aaa73b586101e4377037a861a0ba325"
   },
   "src/Dome.Client/package.json": {
-    "mtime": 1797348361.5391564,
-    "seen": 1797349174.964999,
+    "mtime": 1797352006.1427517,
+    "seen": 1797517049.267412,
     "ast_hash": "6f7c4ac132274aa34ff78af33302b755",
     "semantic_hash": ""
   },
@@ -132,10 +132,10 @@
     "semantic_hash": "aeceb84292f8ae0abb40cf853bfab143"
   },
   "src/Dome.Client/src/api/stacks.ts": {
-    "mtime": 1793179757.431728,
-    "seen": 1795016719.304808,
-    "ast_hash": "5ba7de0021234d3aab4d49a3ef941296",
-    "semantic_hash": "5ba7de0021234d3aab4d49a3ef941296"
+    "mtime": 1797516980.4431148,
+    "seen": 1797517049.2674282,
+    "ast_hash": "f42d95e074e59246b10aea376a10491b",
+    "semantic_hash": ""
   },
   "src/Dome.Client/src/components/ComposeEditorDialog.tsx": {
     "mtime": 1796981135.0977664,
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/StackDetailPane.tsx": {
-    "mtime": 1796981223.6471581,
-    "seen": 1796981249.948114,
-    "ast_hash": "2bd5eed5531e996536ba8e7422fb1144",
+    "mtime": 1797517003.3577125,
+    "seen": 1797517049.267446,
+    "ast_hash": "4f9ea10e520c0e3feca57456393220fd",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/StackNode.tsx": {
@@ -432,10 +432,10 @@
     "semantic_hash": "c394e59fcca6b636171297a04eea16c3"
   },
   "src/Dome.Server/Dome.Api/Endpoints/Devices/DeployDeviceStackEndpoint.cs": {
-    "mtime": 1795014108.32842,
-    "seen": 1795016719.3048818,
-    "ast_hash": "cb8030cf5e939d232f104f66bc7e2aab",
-    "semantic_hash": "cb8030cf5e939d232f104f66bc7e2aab"
+    "mtime": 1797516905.6758938,
+    "seen": 1797517049.267549,
+    "ast_hash": "902e6ce277ff004cd3b519b37f730758",
+    "semantic_hash": ""
   },
   "src/Dome.Server/Dome.Api/Endpoints/Devices/DeviceContainerLifecycleRequest.cs": {
     "mtime": 1793011448.6135821,
@@ -672,10 +672,10 @@
     "semantic_hash": "4a9c4ba53b6326113a268ec6b5dcae4e"
   },
   "src/Dome.Server/Dome.Business/Devices/DeviceStackDeployService.cs": {
-    "mtime": 1795014108.4360936,
-    "seen": 1795016719.304926,
-    "ast_hash": "e9ed5063f3fb39cb0328a14b5501e7e9",
-    "semantic_hash": "e9ed5063f3fb39cb0328a14b5501e7e9"
+    "mtime": 1797516905.6607442,
+    "seen": 1797517049.267599,
+    "ast_hash": "b1ff72c803b17618a36a772a810d25b4",
+    "semantic_hash": ""
   },
   "src/Dome.Server/Dome.Business/Devices/IDeviceContainerCommandService.cs": {
     "mtime": 1793179757.4713776,
@@ -696,10 +696,10 @@
     "semantic_hash": "6dc5d8b9b744db390055a76d5ac919ac"
   },
   "src/Dome.Server/Dome.Business/Devices/IDeviceStackDeployService.cs": {
-    "mtime": 1793179757.4742455,
-    "seen": 1795016719.304929,
-    "ast_hash": "1c6d7a5142d4c1712a9bd914c1e6b60c",
-    "semantic_hash": "1c6d7a5142d4c1712a9bd914c1e6b60c"
+    "mtime": 1797516905.6428983,
+    "seen": 1797517049.267603,
+    "ast_hash": "82be586b0cfbd28ac943ab90546db4b1",
+    "semantic_hash": ""
   },
   "src/Dome.Server/Dome.Business/Dome.Business.csproj": {
     "mtime": 1795014108.4390302,
@@ -1158,10 +1158,10 @@
     "semantic_hash": "b6b95ceecde4c829928dec7771eadf92"
   },
   "src/Dome.Socket/Dome.Socket.Api/Docker/Compose/DockerComposeClient.cs": {
-    "mtime": 1793179757.4871757,
-    "seen": 1795016719.305017,
-    "ast_hash": "4459fdde7529b8d4eeb895ba96277915",
-    "semantic_hash": "4459fdde7529b8d4eeb895ba96277915"
+    "mtime": 1797516891.14404,
+    "seen": 1797517049.267699,
+    "ast_hash": "71da31f82b1a7afc49ef7106450718eb",
+    "semantic_hash": ""
   },
   "src/Dome.Socket/Dome.Socket.Api/Docker/Compose/DockerComposeResult.cs": {
     "mtime": 1793011448.6560783,
@@ -1170,10 +1170,10 @@
     "semantic_hash": "f3b327fc5049d6b0c2d7875e53cedfee"
   },
   "src/Dome.Socket/Dome.Socket.Api/Docker/Compose/IDockerComposeClient.cs": {
-    "mtime": 1793179757.4901912,
-    "seen": 1795016719.305019,
-    "ast_hash": "4eda21bed4c2b8bfe88a66e689a81703",
-    "semantic_hash": "4eda21bed4c2b8bfe88a66e689a81703"
+    "mtime": 1797516891.1394765,
+    "seen": 1797517049.267701,
+    "ast_hash": "1b10e8e652d37556c336b3b36fa3cdea",
+    "semantic_hash": ""
   },
   "src/Dome.Socket/Dome.Socket.Api/Docker/Configuration/DockerComposeOptions.cs": {
     "mtime": 1793011448.6565726,
@@ -1284,10 +1284,10 @@
     "semantic_hash": "705c5555f8afd375e46f23c86e0cfedd"
   },
   "src/Dome.Socket/Dome.Socket.Api/Endpoints/Compose/UpComposeEndpoint.cs": {
-    "mtime": 1793011448.6609967,
-    "seen": 1795016719.305036,
-    "ast_hash": "b1964c1a4eca63bf8c8cecfa83cc11a9",
-    "semantic_hash": "b1964c1a4eca63bf8c8cecfa83cc11a9"
+    "mtime": 1797516891.144495,
+    "seen": 1797517049.267719,
+    "ast_hash": "e2a94e8ef3e5bdee9f57605ac0f149dd",
+    "semantic_hash": ""
   },
   "src/Dome.Socket/Dome.Socket.Api/Endpoints/Containers/ContainerLifecycleRequest.cs": {
     "mtime": 1793011448.6612608,
@@ -1356,10 +1356,10 @@
     "semantic_hash": "0a8c76dd7701441b3f22ad7e4ab6b627"
   },
   "src/Dome.Socket/Dome.Socket.Contracts/Compose/ComposeUpRequest.cs": {
-    "mtime": 1793011448.6635325,
-    "seen": 1795016719.305055,
-    "ast_hash": "99cd92746817b8d8c5c457c7d3b49888",
-    "semantic_hash": "99cd92746817b8d8c5c457c7d3b49888"
+    "mtime": 1797516891.1389701,
+    "seen": 1797517049.267738,
+    "ast_hash": "d784ad87cfa2a5b0073a75da02ee5d12",
+    "semantic_hash": ""
   },
   "src/Dome.Socket/Dome.Socket.Contracts/Containers/ContainerResponse.cs": {
     "mtime": 1796909575.3502662,
@@ -1452,10 +1452,10 @@
     "semantic_hash": ""
   },
   "tests/Dome.Business.Tests/Devices/DeviceStackDeployServiceTests.cs": {
-    "mtime": 1795014108.5965843,
-    "seen": 1795016719.305075,
-    "ast_hash": "5d2bbb21dae9c8b0364910fc9d0bc630",
-    "semantic_hash": "5d2bbb21dae9c8b0364910fc9d0bc630"
+    "mtime": 1797516905.67665,
+    "seen": 1797517049.267762,
+    "ast_hash": "0f57bddc878ece47836ea7f7ca97a823",
+    "semantic_hash": ""
   },
   "tests/Dome.Business.Tests/Dome.Business.Tests.csproj": {
     "mtime": 1793011448.6671376,
@@ -1548,10 +1548,10 @@
     "semantic_hash": "ca07cf934d06bd1988e8b304d106c0c4"
   },
   "tests/Dome.Socket.Tests/Docker/Compose/DockerComposeClientTests.cs": {
-    "mtime": 1793179757.5210385,
-    "seen": 1795016719.3050911,
-    "ast_hash": "e9c22743b46c6235f66f6e29d53cb894",
-    "semantic_hash": "e9c22743b46c6235f66f6e29d53cb894"
+    "mtime": 1797516891.1449523,
+    "seen": 1797517049.267783,
+    "ast_hash": "112d5c2d73a9780c5f78cdf2d943e039",
+    "semantic_hash": ""
   },
   "tests/Dome.Socket.Tests/Docker/Compose/RecordingProcessRunner.cs": {
     "mtime": 1793011448.6717494,
@@ -1614,8 +1614,8 @@
     "semantic_hash": "9b31786b637be3c13978bec4c2330752"
   },
   "CHANGELOG.md": {
-    "mtime": 1797348361.5195863,
-    "seen": 1797349174.9654121,
+    "mtime": 1797352006.1316464,
+    "seen": 1797517049.2678201,
     "ast_hash": "98ddbd475ce71360a904661dcd0153ba",
     "semantic_hash": ""
   },
@@ -1632,14 +1632,14 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797349160.1426618,
-    "seen": 1797349174.965415,
-    "ast_hash": "796e6b3b8405ba34fa7fab76dfff57d7",
+    "mtime": 1797352356.1960487,
+    "seen": 1797517049.2678232,
+    "ast_hash": "61ed7d55cebe47f800aba8a64b255467",
     "semantic_hash": ""
   },
   "SECURITY.md": {
-    "mtime": 1797349166.1795437,
-    "seen": 1797349174.965416,
+    "mtime": 1797352006.132401,
+    "seen": 1797517049.2678242,
     "ast_hash": "5b24e87668e3746615dda328cee18339",
     "semantic_hash": ""
   },
@@ -1692,8 +1692,8 @@
     "semantic_hash": "5d67e04af28460122e3f1027303602cc"
   },
   ".agents/skills/document-release/SKILL.md": {
-    "mtime": 1797349166.175641,
-    "seen": 1797349174.965384,
+    "mtime": 1797352006.1312783,
+    "seen": 1797517049.267797,
     "ast_hash": "9f6f5c84469ae7c41ec21d46aa90c04f",
     "semantic_hash": ""
   },
@@ -2364,9 +2364,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/api/mutations.ts": {
-    "mtime": 1796981127.6385305,
-    "seen": 1796981147.157214,
-    "ast_hash": "557393b081eca4560f451fd19aee9c7c",
+    "mtime": 1797516980.4441886,
+    "seen": 1797517049.267421,
+    "ast_hash": "c97d70e2504a0deb9d9d63e6dbb7ef5b",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/breadcrumbs.check.ts": {
@@ -2514,15 +2514,15 @@
     "semantic_hash": ""
   },
   "design-system/dome/pages/topology.md": {
-    "mtime": 1796910241.6991296,
-    "seen": 1796910270.559139,
-    "ast_hash": "9a5931cdc78faf2133f5f3d5ca20ecac",
+    "mtime": 1797517020.1314127,
+    "seen": 1797517049.267829,
+    "ast_hash": "2b325b0b339731b53c6da5238515b0c0",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/hosts/HostDetailPanel.tsx": {
-    "mtime": 1796981146.6314056,
-    "seen": 1796981147.157238,
-    "ast_hash": "46f1c6994b2e9fa5d03958bea4a227f9",
+    "mtime": 1797517003.3580914,
+    "seen": 1797517049.26745,
+    "ast_hash": "4a75466e582a3c29525466b779c9532a",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/containerTable.check.ts": {
@@ -2598,9 +2598,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/hooks/useHostActions.ts": {
-    "mtime": 1796909744.8353157,
-    "seen": 1796909912.90332,
-    "ast_hash": "41bbd92e3a47499e794be0c4e1011557",
+    "mtime": 1797516980.4786608,
+    "seen": 1797517049.267479,
+    "ast_hash": "6220aa8f257686d05d56db3baa9dc1be",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/onboarding/TelemetryStep.tsx": {
@@ -2634,9 +2634,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/hostSelection.ts": {
-    "mtime": 1796908786.8812993,
-    "seen": 1796909122.3777978,
-    "ast_hash": "99a00c2b80e7b070c77bf819e04e37b0",
+    "mtime": 1797516980.479325,
+    "seen": 1797517049.267495,
+    "ast_hash": "1fcacee85b6355350ea3bee416f5920d",
     "semantic_hash": ""
   },
   "tests/Dome.Socket.Tests/Docker/Clients/ContainerInspectMapperTests.cs": {
@@ -2673,6 +2673,12 @@
     "mtime": 1797240460.5916855,
     "seen": 1797240878.708231,
     "ast_hash": "a6d633c926692f5bdbda66206e7031a8",
+    "semantic_hash": ""
+  },
+  "src/Dome.Server/Dome.Api/Endpoints/Devices/DeployDeviceStackRequest.cs": {
+    "mtime": 1797516905.6761189,
+    "seen": 1797517049.26755,
+    "ast_hash": "f42e9376c7c16408613239966e047b91",
     "semantic_hash": ""
   }
 }
