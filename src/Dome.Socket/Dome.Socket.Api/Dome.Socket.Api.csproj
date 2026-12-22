@@ -4,6 +4,7 @@
     <PackageReference Include="Docker.DotNet.Enhanced" />
     <PackageReference Include="FastEndpoints" />
     <PackageReference Include="FastEndpoints.Swagger" />
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 
   <ItemGroup>
