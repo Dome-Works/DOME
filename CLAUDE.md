@@ -1,3 +1,6 @@
+@AGENTS.md
+@Instructions.md
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
@@ -14,3 +17,10 @@ Rules:
 Before any frontend UI change, read `design-system/dome/MASTER.md`. If `design-system/dome/pages/<page>.md` exists for the screen you are changing, its rules override the master file.
 - Use the shadcn components in `src/Dome.Client/src/components/ui` and the theme variables in `src/Dome.Client/src/index.css`. No hard-coded colors, font sizes or spacing in components.
 - Only use free fonts bundled with the app (`@fontsource`). DOME must work without an internet connection, so never load fonts or other assets from a CDN.
+- `components.json` is in `src/Dome.Client`. Run shadcn commands from the repository root with `--cwd src/Dome.Client`. The shadcn skill's automatic project info checks the session's folder, so run `npx shadcn@latest info --json --cwd src/Dome.Client` before relying on it.
+
+## Workflow overrides
+
+These rules take precedence over the superpowers skills:
+- The user makes all commits. Do not commit, push, or create branches or worktrees. Where a skill commits between tasks, leave the changes in the working tree and review them with `git diff`.
+- For a small change with a clear request, skip the brainstorming, planning and test-first workflows and make the change directly. Still add the tests and run the validation that `Instructions.md` requires.
