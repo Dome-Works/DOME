@@ -4,6 +4,7 @@
     <PackageReference Include="Docker.DotNet.Enhanced" />
     <PackageReference Include="FastEndpoints" />
     <PackageReference Include="FastEndpoints.Swagger" />
+    <!-- Temporary override for a transitive dependency vulnerability; remove when upstream is patched. -->
     <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 
