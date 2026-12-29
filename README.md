@@ -66,7 +66,7 @@ stacks.
 
 | Feature | Description |
 | --- | --- |
-| Overview | A card per host with its status, running containers and available image updates. Hosts that need attention come first. |
+| Overview | A card per host with its status, running containers, available image updates, and CPU, memory, disk and temperature. Hosts that need attention come first. |
 | Multi-host | Connect any number of Docker hosts, each through its own Socket. |
 | Topology | A diagram per host that shows its containers grouped by Compose stack. |
 | Containers | A sortable, filterable table. Start or stop one or several containers, or delete a container and optionally its anonymous volumes. |
@@ -211,6 +211,33 @@ from `docker-compose.yml`. The Server must be able to reach the Socket over
 HTTPS. Add each Socket with **Add host**, using a unique name, its `https://`
 address and the key from its logs.
 
+### Show host usage
+
+The Overview shows CPU, memory, disk and CPU temperature for each host. The
+Socket measures them itself, on Linux, without extra setup. A value the host
+does not report, such as the temperature of a virtual machine, is left out.
+
+**Docker** is the disk that stores the Socket container. To show another disk,
+mount it read-only into the `socket` service and run `docker compose up -d`.
+`docker-compose.yml` has examples you can uncomment:
+
+```yaml
+volumes:
+  - /mnt/data:/host/disks/data:ro
+```
+
+`/mnt/data` is where the disk is mounted on the host. The last part of the
+second path, `data`, is the name on the card.
+
+These mounts are optional. Everything else works without them.
+
+- If a card shows the wrong size, the disk was not mounted on the host when the
+  Socket started. Mount the disk and restart the Socket.
+- If Docker's volumes or images are on a different disk than the Socket
+  container, add that disk the same way.
+- When Docker runs inside an LXC container, for example on Proxmox, CPU and
+  memory can be those of the physical machine.
+
 ### Troubleshooting
 
 | Problem | What to check |
@@ -324,6 +351,10 @@ Before you open a pull request:
    npm run lint
    npm run build
    ```
+
+To support the CPU temperature of more hardware, add its sensor name to
+[`CpuSensorNames.cs`](src/Dome.Socket/Dome.Socket.Api/Metrics/CpuSensorNames.cs).
+Run `cat /sys/class/hwmon/hwmon*/name` on the host to list the names.
 
 The repository includes a [graphify](https://github.com/safishamsi/graphify)
 knowledge graph in `graphify-out/` for AI coding tools. It is optional.

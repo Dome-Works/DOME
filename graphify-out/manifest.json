@@ -660,9 +660,9 @@
     "semantic_hash": "e0d35e88fe3e9331a9dc4a5336bf834f"
   },
   "src/Dome.Server/Dome.Business/Devices/DeviceQueryService.cs": {
-    "mtime": 1798564373.433444,
-    "seen": 1798564463.203881,
-    "ast_hash": "7998d7b767e5448844b7d2b872cd2bbe",
+    "mtime": 1798564479.4444382,
+    "seen": 1798569019.011106,
+    "ast_hash": "dbcfe69abf1fba34d899fd5feb8c7405",
     "semantic_hash": ""
   },
   "src/Dome.Server/Dome.Business/Devices/DeviceStackDeployResult.cs": {
@@ -786,9 +786,9 @@
     "semantic_hash": "f4d8c7b0d97e316c3d1a48ae36fa94c5"
   },
   "src/Dome.Server/Dome.Business/Sockets/SocketService.cs": {
-    "mtime": 1798564373.4534981,
-    "seen": 1798564463.203906,
-    "ast_hash": "f7f4d0d29b545b25b59e18a3a90660f4",
+    "mtime": 1798564479.4453979,
+    "seen": 1798569019.011133,
+    "ast_hash": "6569f93ae1ff145e7318e05f016fe6d9",
     "semantic_hash": ""
   },
   "src/Dome.Server/Dome.Business/Stacks/IStackService.cs": {
@@ -1614,9 +1614,9 @@
     "semantic_hash": "9b31786b637be3c13978bec4c2330752"
   },
   "CHANGELOG.md": {
-    "mtime": 1797352006.1316464,
-    "seen": 1798564463.2041202,
-    "ast_hash": "98ddbd475ce71360a904661dcd0153ba",
+    "mtime": 1798568831.8040931,
+    "seen": 1798569019.011368,
+    "ast_hash": "a9778d0c9b3c818db00330a980dc1862",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -1632,9 +1632,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797352356.1960487,
-    "seen": 1798564463.2041228,
-    "ast_hash": "61ed7d55cebe47f800aba8a64b255467",
+    "mtime": 1798568831.8173223,
+    "seen": 1798569019.011372,
+    "ast_hash": "77b3bcc2ff60f2d4561393e187e3266d",
     "semantic_hash": ""
   },
   "SECURITY.md": {
@@ -2316,9 +2316,9 @@
     "semantic_hash": ""
   },
   "design-system/dome/MASTER.md": {
-    "mtime": 1796909907.7254803,
-    "seen": 1796909912.903698,
-    "ast_hash": "14d065e96a717f93059bd6a56fab60dd",
+    "mtime": 1798568831.7982507,
+    "seen": 1798569019.011374,
+    "ast_hash": "59890787a05b7e97977545e8eb30584c",
     "semantic_hash": ""
   },
   "design-system/dome/preview.html": {
@@ -2352,9 +2352,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/api/queryKeys.ts": {
-    "mtime": 1796833510.546775,
-    "seen": 1796833522.631401,
-    "ast_hash": "ed17ddc165c71ae1d468ea3f28ca42c5",
+    "mtime": 1798568808.9206638,
+    "seen": 1798569019.01091,
+    "ast_hash": "954ae11e16ddce6a8d154dc3ddd523cd",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/api/mutations.check.ts": {
@@ -2424,9 +2424,9 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/overview/HostCard.tsx": {
-    "mtime": 1796981097.9930248,
-    "seen": 1796981147.1572459,
-    "ast_hash": "4c146070c55fe8c6a15aabdc66a66208",
+    "mtime": 1798568808.9263535,
+    "seen": 1798569019.010944,
+    "ast_hash": "cf2c05dd7fe73dbf2e81d6cfe1ace87c",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/fleetSummary.check.ts": {
@@ -2442,15 +2442,15 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/pages/OverviewPage.tsx": {
-    "mtime": 1796981118.428822,
-    "seen": 1796981147.1573088,
-    "ast_hash": "18ddcd9e499eb002758231976e346729",
+    "mtime": 1798568808.9321814,
+    "seen": 1798569019.011015,
+    "ast_hash": "a685e139f4da7aa873d9c96e2e36fa0e",
     "semantic_hash": ""
   },
   "design-system/dome/pages/overview.md": {
-    "mtime": 1796895060.8363461,
-    "seen": 1796895414.1052659,
-    "ast_hash": "95c9bffd968aa909475e54370e409730",
+    "mtime": 1798568831.7873902,
+    "seen": 1798569019.0113761,
+    "ast_hash": "1113b0919f24c09b065d7a79c14b13db",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/hosts/AddHostDialog.tsx": {
@@ -2787,6 +2787,42 @@
     "mtime": 1798564433.421802,
     "seen": 1798564463.2040992,
     "ast_hash": "e1736a3eca792e6be9ab5bfb23b691e3",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/api/metrics.ts": {
+    "mtime": 1798568808.8710344,
+    "seen": 1798569019.010904,
+    "ast_hash": "87fbacf2c81eb4cb0b72d17e4a908f16",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/components/overview/HostMetrics.tsx": {
+    "mtime": 1798568808.8945944,
+    "seen": 1798569019.010945,
+    "ast_hash": "78b32c40c962309a1ad1a7abd96428b1",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/lib/hostMetrics.check.ts": {
+    "mtime": 1798568808.8880591,
+    "seen": 1798569019.010984,
+    "ast_hash": "29f58f346c81125f6aa0625dcc93b806",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/lib/hostMetrics.ts": {
+    "mtime": 1798568808.8823612,
+    "seen": 1798569019.010985,
+    "ast_hash": "20df65858b4ab2629a1b1beebffc8845",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/lib/hostMetricsConfig.ts": {
+    "mtime": 1798568808.8760839,
+    "seen": 1798569019.010986,
+    "ast_hash": "6e1dad5de7e06f1691c7f60e93f59429",
+    "semantic_hash": ""
+  },
+  "src/Dome.Client/src/types/metrics.ts": {
+    "mtime": 1798568808.8655844,
+    "seen": 1798569019.011022,
+    "ast_hash": "1051391022c4a447a112d9b5f9c1974b",
     "semantic_hash": ""
   }
 }

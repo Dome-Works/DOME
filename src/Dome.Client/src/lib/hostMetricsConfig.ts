@@ -1,0 +1,3 @@
+export const HOST_METRICS_REFRESH_MS = 10_000
+export const HIGH_USAGE_PERCENT = 80
+export const CRITICAL_USAGE_PERCENT = 90

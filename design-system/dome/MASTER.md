@@ -181,6 +181,7 @@ All components are shadcn primitives from `src/Dome.Client/src/components/ui`, s
 - Whole card is a link to the host (Interactive card rules, `focus-visible:ring-2 ring-ring`); `Card` > header (name in `font-heading`, truncated, status icon + label right) > content with `gap-3`
 - Meta line: `font-mono text-xs text-muted-foreground` (address, version), optional outline `Badge` for a pending socket update
 - Container stat: `font-mono tabular-nums` count + "running" label; thin bar `h-1 rounded-full bg-muted` with `bg-status-running` fill, `aria-hidden` (numbers carry the meaning)
+- Usage rows (CPU, memory, disks, CPU temperature): see `pages/overview.md`
 - Update count: outline `Badge`, count in `font-mono tabular-nums text-status-update`
 - Loading uses `Skeleton` placeholders, never a page or section spinner
 
@@ -318,7 +319,7 @@ Green stays reserved for status, so strings are not green.
 ## Implementation conventions
 
 **Data**
-- Pages read server data only through the hooks in `src/Dome.Client/src/api/queries.ts` and change it only through `src/Dome.Client/src/api/mutations.ts`. No direct `fetch` and no `useEffect` loading in pages. No polling.
+- Pages read server data only through the hooks in `src/Dome.Client/src/api/queries.ts` and change it only through `src/Dome.Client/src/api/mutations.ts`. No direct `fetch` and no `useEffect` loading in pages. No polling, except the host usage values on the Overview (see `pages/overview.md`).
 - Loading = `Skeleton`, never a page or section spinner. A rotating icon inside a busy button is allowed (see Busy buttons). Errors = inline message near the content plus a Retry button (`refetch`). Action results = `sonner` toast.
 
 **Query keys**

@@ -5,6 +5,18 @@ application. Changes are grouped by release.
 
 ## [Unreleased]
 
+### Added
+
+- The Overview shows CPU, memory and disk use and the CPU temperature of every
+  host, refreshed every 10 seconds. High use is marked from 80% and critical
+  use from 90%. Update the Socket on each host to see the values. To show more
+  disks, see **Show host usage** in the README.
+
+### Fixed
+
+- A host that does not answer no longer keeps the other hosts loading. It shows
+  as offline after 5 seconds.
+
 ## [v0.8.0] - 2026-12-15
 
 ### Added
