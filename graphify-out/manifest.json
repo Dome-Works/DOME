@@ -60,15 +60,15 @@
     "semantic_hash": "777582b620775bb883baecadf9b96f7a"
   },
   "dev.docker-compose.yml": {
-    "mtime": 1796981088.5363538,
-    "seen": 1796981147.1576278,
-    "ast_hash": "ea66c2a1944c17bb2396f04dce17b852",
+    "mtime": 1798569282.584546,
+    "seen": 1798569587.575965,
+    "ast_hash": "dd20e08e9b45f110c08d5624a68e4eec",
     "semantic_hash": ""
   },
   "docker-compose.yml": {
-    "mtime": 1796981088.5350366,
-    "seen": 1796981147.157629,
-    "ast_hash": "15d2002ce0871960d606099ac337d2f0",
+    "mtime": 1798569141.2311668,
+    "seen": 1798569587.575966,
+    "ast_hash": "8c3f8ba538cf8d90e5555b09b41b014b",
     "semantic_hash": ""
   },
   "global.json": {
@@ -1632,9 +1632,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798568831.8173223,
-    "seen": 1798569019.011372,
-    "ast_hash": "77b3bcc2ff60f2d4561393e187e3266d",
+    "mtime": 1798569141.2322395,
+    "seen": 1798569587.576468,
+    "ast_hash": "51e770b511ff321a8805bb49ae4ccad4",
     "semantic_hash": ""
   },
   "SECURITY.md": {
@@ -2448,9 +2448,9 @@
     "semantic_hash": ""
   },
   "design-system/dome/pages/overview.md": {
-    "mtime": 1798568831.7873902,
-    "seen": 1798569019.0113761,
-    "ast_hash": "1113b0919f24c09b065d7a79c14b13db",
+    "mtime": 1798569560.2569437,
+    "seen": 1798569587.576473,
+    "ast_hash": "4b98260213603de2b4205cecc21f5c94",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/hosts/AddHostDialog.tsx": {
@@ -2796,21 +2796,21 @@
     "semantic_hash": ""
   },
   "src/Dome.Client/src/components/overview/HostMetrics.tsx": {
-    "mtime": 1798568808.8945944,
-    "seen": 1798569019.010945,
-    "ast_hash": "78b32c40c962309a1ad1a7abd96428b1",
+    "mtime": 1798569560.2564714,
+    "seen": 1798569587.576024,
+    "ast_hash": "65ff1136714971a1917bf8493bc53061",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/hostMetrics.check.ts": {
-    "mtime": 1798568808.8880591,
-    "seen": 1798569019.010984,
-    "ast_hash": "29f58f346c81125f6aa0625dcc93b806",
+    "mtime": 1798569560.2506437,
+    "seen": 1798569587.576067,
+    "ast_hash": "62cd8908c0a70e7e193a91632d6d862b",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/hostMetrics.ts": {
-    "mtime": 1798568808.8823612,
-    "seen": 1798569019.010985,
-    "ast_hash": "20df65858b4ab2629a1b1beebffc8845",
+    "mtime": 1798569560.2503006,
+    "seen": 1798569587.5760682,
+    "ast_hash": "d2b7a87f3f2ccdb7c617d40b60b30d26",
     "semantic_hash": ""
   },
   "src/Dome.Client/src/lib/hostMetricsConfig.ts": {

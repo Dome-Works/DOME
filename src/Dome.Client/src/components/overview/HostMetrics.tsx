@@ -1,9 +1,27 @@
 import type { CSSProperties } from 'react'
-import { TriangleAlert } from 'lucide-react'
+import {
+  Cpu,
+  HardDrive,
+  MemoryStick,
+  Thermometer,
+  TriangleAlert,
+  type LucideIcon,
+} from 'lucide-react'
 
-import { usageRows, type UsageLevel, type UsageRow } from '@/lib/hostMetrics'
+import {
+  usageRows,
+  type UsageKind,
+  type UsageLevel,
+  type UsageRow,
+} from '@/lib/hostMetrics'
 import { cn } from '@/lib/utils'
 import type { DeviceMetrics } from '@/types/metrics'
+
+const kindIcon: Record<UsageKind, LucideIcon> = {
+  cpu: Cpu,
+  memory: MemoryStick,
+  disk: HardDrive,
+}
 
 const levelView: Record<
   UsageLevel,
@@ -18,13 +36,25 @@ const levelView: Record<
   },
 }
 
+function UsageLabel({
+  icon: Icon,
+  label,
+}: Readonly<{ icon: LucideIcon; label: string }>) {
+  return (
+    <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
+      <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+      <span className="truncate">{label}</span>
+    </span>
+  )
+}
+
 function Usage({ row }: Readonly<{ row: UsageRow }>) {
   const view = levelView[row.level]
   return (
     <li className="flex flex-col gap-1">
-      <div className="flex items-baseline justify-between gap-2 text-xs">
+      <div className="flex items-center justify-between gap-2 text-xs">
         <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-muted-foreground">{row.label}</span>
+          <UsageLabel icon={kindIcon[row.kind]} label={row.label} />
           {view.label && (
             <span
               className={cn(
@@ -67,8 +97,8 @@ export function HostMetrics({
         <Usage key={`${i}-${row.label}`} row={row} />
       ))}
       {temperature !== null && (
-        <li className="flex items-baseline justify-between gap-2 text-xs">
-          <span className="text-muted-foreground">CPU temperature</span>
+        <li className="flex items-center justify-between gap-2 text-xs">
+          <UsageLabel icon={Thermometer} label="CPU temperature" />
           <span className="font-mono tabular-nums">
             {Math.round(temperature)} °C
           </span>

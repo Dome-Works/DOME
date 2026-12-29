@@ -16,7 +16,7 @@ Hosts needing attention (known status that is not Online, or a socket that needs
 - Online but socket needs an update: normal container stats plus the "Socket update available" badge; counts as attention and sorts first.
 - Containers unavailable (Online, container query failed): muted "Containers unavailable"
 - Usage rows, below the containers, only for values the host reports: CPU, Memory, Docker's disk, extra disks by name, CPU temperature. Nothing is shown for a host without values, and no error
-- Usage row: `text-xs`, muted label left (truncated), `font-mono tabular-nums` value right, thin bar below it (`h-1 rounded-full bg-muted`, `aria-hidden`). CPU temperature has no bar and no warning
+- Usage row: `text-xs`, muted `size-3.5` icon (`Cpu`, `MemoryStick`, `HardDrive`, `Thermometer`; `aria-hidden`) and muted label left (truncated), `font-mono tabular-nums` value right, thin bar below it (`h-1 rounded-full bg-muted`, `aria-hidden`). CPU temperature has no bar and no warning
 - Loading: status and container rows are `Skeleton`; page shows 3 `HostCardSkeleton` cards
 
 ## Usage levels

@@ -33,6 +33,7 @@ const rows = usageRows({
   ],
 })
 equal(rows.map((r) => r.label).join(','), 'CPU,Memory,Docker,data')
+equal(rows.map((r) => r.kind).join(','), 'cpu,memory,disk,disk')
 equal(rows.map((r) => r.level).join(','), 'normal,normal,high,critical')
 equal(rows[0].value, '0%')
 equal(rows[1].value, '1.0 KB / 2.0 KB')
