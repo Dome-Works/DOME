@@ -316,6 +316,74 @@ public sealed class SocketServiceTests
         Assert.False(status.NeedsUpdate);
     }
 
+    [Fact]
+    public async Task GetStatusesAsync_reports_a_hanging_host_offline_and_keeps_the_others_online()
+    {
+        var hanging = CreateSocket();
+        var healthy = CreateSocket();
+        var hangingApi = A.Fake<IDomeSocketApi>();
+        var healthyApi = A.Fake<IDomeSocketApi>();
+        A.CallTo(() => _socketRepository.ListAsync(A<CancellationToken>._))
+            .Returns([hanging, healthy]);
+        A.CallTo(() => _socketApiFactory.Create(hanging)).Returns(hangingApi);
+        A.CallTo(() => _socketApiFactory.Create(healthy)).Returns(healthyApi);
+        A.CallTo(() => hangingApi.GetHealthAsync(A<CancellationToken>._))
+            .ReturnsLazily(async (CancellationToken token) =>
+            {
+                await Task.Delay(Timeout.Infinite, token);
+                return new SocketHealthResponse { DockerReachable = true };
+            });
+        A.CallTo(() => healthyApi.GetHealthAsync(A<CancellationToken>._))
+            .Returns(new SocketHealthResponse { DockerReachable = true, Version = "0.3.2" });
+        var service = CreateService("0.3.2", TimeSpan.FromMilliseconds(100));
+
+        var statuses = await service.GetStatusesAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(SocketState.Offline, statuses.Single(status => status.Id == hanging.Id).State);
+        Assert.Equal(SocketState.Online, statuses.Single(status => status.Id == healthy.Id).State);
+    }
+
+    [Fact]
+    public async Task GetStatusesAsync_reports_offline_when_pairing_hangs()
+    {
+        var socket = CreateSocket();
+        socket.CertificateFingerprint = null;
+        socket.ProtectedApiKey = _apiKeys.Protect("socket-key");
+        A.CallTo(() => _socketRepository.ListAsync(A<CancellationToken>._))
+            .Returns([socket]);
+        var factory = new DomeSocketApiFactory(_apiKeys, _ => new HangingHttpMessageHandler());
+        var service = new SocketService(
+            _socketRepository,
+            factory,
+            A.Fake<IApplicationVersion>(),
+            _apiKeys,
+            NullLogger<SocketService>.Instance,
+            TimeSpan.FromMilliseconds(100));
+
+        var status = Assert.Single(
+            await service.GetStatusesAsync(TestContext.Current.CancellationToken));
+
+        Assert.Equal(SocketState.Offline, status.State);
+    }
+
+    [Theory]
+    [InlineData("ab")]
+    [InlineData(null)]
+    public async Task GetStatusesAsync_propagates_caller_cancellation(string? fingerprint)
+    {
+        var socket = CreateSocket();
+        socket.CertificateFingerprint = fingerprint;
+        var socketApi = A.Fake<IDomeSocketApi>();
+        A.CallTo(() => socketApi.GetHealthAsync(A<CancellationToken>._))
+            .ReturnsLazily((CancellationToken token) => Task.FromCanceled<SocketHealthResponse>(token));
+        A.CallTo(() => _socketApiFactory.PairAsync(socket, A<CancellationToken>._))
+            .ReturnsLazily((SocketEntity _, CancellationToken token) => Task.FromCanceled<string?>(token));
+        var service = CreateService(socket, socketApi, "0.3.2");
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => service.GetStatusesAsync(new CancellationToken(canceled: true)));
+    }
+
     private SocketService CreateService(
         SocketEntity socket,
         IDomeSocketApi socketApi,
@@ -329,7 +397,7 @@ public sealed class SocketServiceTests
         return CreateService(serverVersion);
     }
 
-    private SocketService CreateService(string serverVersion)
+    private SocketService CreateService(string serverVersion, TimeSpan? statusTimeout = null)
     {
         var applicationVersion = A.Fake<IApplicationVersion>();
         A.CallTo(() => applicationVersion.Current)
@@ -340,7 +408,8 @@ public sealed class SocketServiceTests
             _socketApiFactory,
             applicationVersion,
             _apiKeys,
-            NullLogger<SocketService>.Instance);
+            NullLogger<SocketService>.Instance,
+            statusTimeout ?? SocketTimeouts.Status);
     }
 
     private static SocketEntity CreateSocket()

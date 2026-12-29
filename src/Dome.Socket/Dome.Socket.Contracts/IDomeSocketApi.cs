@@ -2,6 +2,7 @@ using Dome.Socket.Contracts.Compose;
 using Dome.Socket.Contracts.Containers;
 using Dome.Socket.Contracts.Health;
 using Dome.Socket.Contracts.Images;
+using Dome.Socket.Contracts.Metrics;
 using Dome.Socket.Contracts.Pairing;
 using Refit;
 
@@ -11,6 +12,9 @@ public interface IDomeSocketApi
 {
     [Get("/api/health")]
     Task<SocketHealthResponse> GetHealthAsync(CancellationToken cancellationToken = default);
+
+    [Get("/api/metrics")]
+    Task<HostMetricsResponse> GetMetricsAsync(CancellationToken cancellationToken = default);
 
     [Get("/api/containers")]
     Task<GetContainersResponse> GetContainersAsync(CancellationToken cancellationToken = default);
