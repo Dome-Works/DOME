@@ -31,7 +31,7 @@ const levelView: Record<
   high: { bar: 'bg-status-paused', text: 'text-status-paused', label: 'High' },
   critical: {
     bar: 'bg-status-error',
-    text: 'text-status-error',
+    text: 'text-destructive',
     label: 'Critical',
   },
 }
