@@ -15,6 +15,7 @@ public sealed class SocketService : ISocketService
     private readonly IApplicationVersion _applicationVersion;
     private readonly ISocketApiKeys _apiKeys;
     private readonly ILogger<SocketService> _logger;
+    private readonly TimeSpan _statusTimeout;
 
     public SocketService(
         ISocketRepository socketRepository,
@@ -22,12 +23,24 @@ public sealed class SocketService : ISocketService
         IApplicationVersion applicationVersion,
         ISocketApiKeys apiKeys,
         ILogger<SocketService> logger)
+        : this(socketRepository, socketApiFactory, applicationVersion, apiKeys, logger, SocketTimeouts.Status)
+    {
+    }
+
+    internal SocketService(
+        ISocketRepository socketRepository,
+        IDomeSocketApiFactory socketApiFactory,
+        IApplicationVersion applicationVersion,
+        ISocketApiKeys apiKeys,
+        ILogger<SocketService> logger,
+        TimeSpan statusTimeout)
     {
         _apiKeys = apiKeys;
         _socketRepository = socketRepository;
         _socketApiFactory = socketApiFactory;
         _applicationVersion = applicationVersion;
         _logger = logger;
+        _statusTimeout = statusTimeout;
     }
 
     public async Task<IReadOnlyList<SocketResponse>> ListAsync(
@@ -209,11 +222,14 @@ public sealed class SocketService : ISocketService
         SocketEntity socket,
         CancellationToken cancellationToken)
     {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(_statusTimeout);
+
         try
         {
             if (socket.CertificateFingerprint is null)
             {
-                var fingerprint = await _socketApiFactory.PairAsync(socket, cancellationToken);
+                var fingerprint = await _socketApiFactory.PairAsync(socket, limit.Token);
                 if (fingerprint is null)
                 {
                     return UnavailableStatus(socket, SocketState.NeedsPairing);
@@ -223,7 +239,7 @@ public sealed class SocketService : ISocketService
             }
 
             var api = _socketApiFactory.Create(socket);
-            var health = await api.GetHealthAsync(cancellationToken);
+            var health = await api.GetHealthAsync(limit.Token);
             return new SocketStatusResponse
             {
                 Id = socket.Id,
@@ -251,7 +267,7 @@ public sealed class SocketService : ISocketService
 
             return UnavailableStatus(socket, SocketState.CertificateChanged);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             _logger.LogWarning(
                 ex,

@@ -1,6 +1,5 @@
 {
   "7": "Design System Recipes",
-  "17": "Solution and Packages",
   "18": "Build Workflow",
   "26": "EF Core Migrations",
   "27": "Docker Workflow",
@@ -22,7 +21,6 @@
   "68": "Oxlint Config",
   "74": "Client Dependencies",
   "76": "DOME Architecture Rules",
-  "77": "Client Dev Dependencies",
   "78": "Chat Component Mapping",
   "79": "shadcn CLI Reference",
   "80": "shadcn Component Rules",
@@ -44,7 +42,6 @@
   "121": "Graphify Rules",
   "125": "shadcn Logo Images",
   "126": "Supply Chain Scans",
-  "127": "Docker Env Variables",
   "128": "MCP Server Config",
   "130": "TypeScript Project References",
   "131": "Dependabot Grouping",

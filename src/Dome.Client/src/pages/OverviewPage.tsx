@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 
 import { fetchDeviceContainers } from '@/api/containers'
 import { fetchDeviceImageVersionChecks } from '@/api/imageVersionChecks'
+import { fetchDeviceMetrics } from '@/api/metrics'
 import { useSocketStatuses, useSockets } from '@/api/queries'
 import { queryKeys } from '@/api/queryKeys'
 import { HostCard, HostCardSkeleton } from '@/components/overview/HostCard'
@@ -17,6 +18,8 @@ import {
   type FleetTotals,
   type HostSummary,
 } from '@/lib/fleetSummary'
+import { HOST_METRICS_REFRESH_MS } from '@/lib/hostMetricsConfig'
+import type { DeviceMetrics } from '@/types/metrics'
 
 type StatProps = {
   label: string
@@ -44,6 +47,7 @@ type OverviewBodyProps = {
   sockets: ReturnType<typeof useSockets>
   statuses: ReturnType<typeof useSocketStatuses>
   hosts: HostSummary[]
+  metricsById: Map<string, DeviceMetrics | undefined>
   totals: FleetTotals
   loadingTotals: boolean
 }
@@ -52,6 +56,7 @@ function OverviewBody({
   sockets,
   statuses,
   hosts,
+  metricsById,
   totals,
   loadingTotals,
 }: Readonly<OverviewBodyProps>) {
@@ -147,7 +152,12 @@ function OverviewBody({
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {hosts.map((h) => (
-          <HostCard key={h.id} host={h} statusFailed={statuses.isError} />
+          <HostCard
+            key={h.id}
+            host={h}
+            statusFailed={statuses.isError}
+            metrics={metricsById.get(h.id)}
+          />
         ))}
       </div>
     </>
@@ -160,6 +170,7 @@ export function OverviewPage() {
   const list = sockets.data?.sockets ?? []
   const statusById = new Map(statuses.data?.map((s) => [s.id, s]))
   const isOnline = (id: string) => statusById.get(id)?.state === 'Online'
+  const canHaveMetrics = (id: string) => !statusById.has(id) || isOnline(id)
 
   const containerQueries = useQueries({
     queries: list.map((s) => ({
@@ -177,6 +188,23 @@ export function OverviewPage() {
       enabled: isOnline(s.id),
     })),
   })
+  const metricsQueries = useQueries({
+    queries: list.map((s) => ({
+      queryKey: queryKeys.metrics(s.name),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        fetchDeviceMetrics(s.name, signal),
+      enabled: canHaveMetrics(s.id),
+      refetchInterval: HOST_METRICS_REFRESH_MS,
+    })),
+  })
+  const metricsById = new Map(
+    list.map((s, i) => [
+      s.id,
+      canHaveMetrics(s.id) && !metricsQueries[i].isError
+        ? metricsQueries[i].data
+        : undefined,
+    ]),
+  )
 
   const hosts = sortHosts(
     list.map((s, i) =>
@@ -213,6 +241,7 @@ export function OverviewPage() {
         sockets={sockets}
         statuses={statuses}
         hosts={hosts}
+        metricsById={metricsById}
         totals={totals}
         loadingTotals={loadingTotals}
       />

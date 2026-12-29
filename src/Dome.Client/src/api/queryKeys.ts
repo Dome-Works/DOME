@@ -6,6 +6,7 @@ export const queryKeys = {
   devices: ['devices'] as const,
   device: (name: string) => ['devices', name] as const,
   containers: (name: string) => ['devices', name, 'containers'] as const,
+  metrics: (name: string) => ['devices', name, 'metrics'] as const,
   diagram: (name: string) => ['devices', name, 'diagram'] as const,
   imageVersionChecks: (name: string) =>
     ['devices', name, 'image-version-checks'] as const,

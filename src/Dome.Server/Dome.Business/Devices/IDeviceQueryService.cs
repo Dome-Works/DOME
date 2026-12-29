@@ -11,4 +11,8 @@ public interface IDeviceQueryService
     Task<IReadOnlyCollection<ContainerDto>?> GetContainersAsync(
         string deviceName,
         CancellationToken cancellationToken = default);
+
+    Task<DeviceMetricsDto?> GetMetricsAsync(
+        string deviceName,
+        CancellationToken cancellationToken = default);
 }

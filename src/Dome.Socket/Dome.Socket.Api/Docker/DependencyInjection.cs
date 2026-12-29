@@ -4,6 +4,7 @@ using Dome.Socket.Api.Docker.Configuration;
 using Dome.Socket.Api.Docker.Images;
 using Dome.Socket.Api.Docker.Processes;
 using Dome.Socket.Api.Docker.Registries;
+using Dome.Socket.Api.Metrics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -23,6 +24,7 @@ public static class DependencyInjection
         services.AddSingleton<IProcessRunner, ProcessRunner>();
         services.AddSingleton<IDockerEngineClient, DockerEngineClient>();
         services.AddSingleton<IDockerComposeClient, DockerComposeClient>();
+        services.AddSingleton<IHostMetricsReader, HostMetricsReader>();
         services.AddHttpClient<DockerHubRegistryProvider>(ConfigureRegistryHttpClient);
         services.AddHttpClient<GhcrRegistryProvider>(ConfigureRegistryHttpClient);
         services.AddTransient<IRegistryProvider>(static provider =>

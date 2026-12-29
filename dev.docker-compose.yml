@@ -30,6 +30,9 @@ services:
       - ${DOCKER_SOCKET_PATH:-/var/run/docker.sock}:/var/run/docker.sock
       - ${DOME_COMPOSE_ROOT:-/var/lib/dome/compose}:/var/lib/dome/compose
       - socket-data:/var/lib/dome-socket
+      # Optional: show more disks on the Overview, one line per disk
+      # - /mnt/data:/host/disks/data:ro
+      # - /mnt/media:/host/disks/media:ro
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       DOME_SOCKET_KEY: ${DOME_SOCKET_KEY:-}

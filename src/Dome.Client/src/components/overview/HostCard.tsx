@@ -2,12 +2,14 @@ import type { CSSProperties } from 'react'
 import { CircleHelp } from 'lucide-react'
 import { Link } from 'react-router'
 
+import { HostMetrics } from '@/components/overview/HostMetrics'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { HostSummary } from '@/lib/fleetSummary'
 import { hostStatusView } from '@/lib/hostStatus'
 import { cn } from '@/lib/utils'
+import type { DeviceMetrics } from '@/types/metrics'
 
 const fixInSettings = new Set([
   'NeedsPairing',
@@ -15,9 +17,15 @@ const fixInSettings = new Set([
   'CertificateChanged',
 ])
 
+type HostStateProps = {
+  host: HostSummary
+  statusFailed: boolean
+}
+
 type HostCardProps = {
   host: HostSummary
   statusFailed?: boolean
+  metrics?: DeviceMetrics
 }
 
 function formatVersion(version: string | null | undefined) {
@@ -25,7 +33,7 @@ function formatVersion(version: string | null | undefined) {
   return version.startsWith('v') ? version : `v${version}`
 }
 
-function HostStatusIndicator({ host, statusFailed }: Readonly<Required<HostCardProps>>) {
+function HostStatusIndicator({ host, statusFailed }: Readonly<HostStateProps>) {
   const view = host.status ? hostStatusView(host.status.state) : null
   const Icon = view?.icon
   if (view && Icon) {
@@ -56,7 +64,7 @@ function HostContainers({
   host,
   statusFailed,
   needsKeyFix,
-}: Readonly<Required<HostCardProps> & { needsKeyFix: boolean }>) {
+}: Readonly<HostStateProps & { needsKeyFix: boolean }>) {
   const { containers } = host
   if (containers) {
     const percent =
@@ -110,6 +118,7 @@ function HostContainers({
 export function HostCard({
   host,
   statusFailed = false,
+  metrics,
 }: Readonly<HostCardProps>) {
   const needsKeyFix = !!host.status && fixInSettings.has(host.status.state)
   const version = formatVersion(host.version)
@@ -144,6 +153,7 @@ export function HostCard({
               statusFailed={statusFailed}
               needsKeyFix={needsKeyFix}
             />
+            {metrics && <HostMetrics metrics={metrics} />}
             {host.updates > 0 && (
               <Badge variant="outline" className="w-fit">
                 <span className="font-mono tabular-nums text-status-update">

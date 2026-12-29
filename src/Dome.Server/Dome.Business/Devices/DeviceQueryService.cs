@@ -1,8 +1,11 @@
+using System.Net;
 using Dome.Business.Sockets;
 using Dome.Domain.Sockets;
 using Dome.Shared.Containers;
 using Dome.Shared.Devices;
+using Dome.Socket.Contracts.Metrics;
 using Microsoft.Extensions.Logging;
+using Refit;
 using SocketContainer = Dome.Socket.Contracts.Containers.ContainerResponse;
 using SocketVolume = Dome.Socket.Contracts.Containers.ContainerVolumeResponse;
 
@@ -13,15 +16,26 @@ public sealed class DeviceQueryService : IDeviceQueryService
     private readonly ISocketRepository _socketRepository;
     private readonly IDomeSocketApiFactory _socketApiFactory;
     private readonly ILogger<DeviceQueryService> _logger;
+    private readonly TimeSpan _metricsTimeout;
 
     public DeviceQueryService(
         ISocketRepository socketRepository,
         IDomeSocketApiFactory socketApiFactory,
         ILogger<DeviceQueryService> logger)
+        : this(socketRepository, socketApiFactory, logger, SocketTimeouts.Metrics)
+    {
+    }
+
+    internal DeviceQueryService(
+        ISocketRepository socketRepository,
+        IDomeSocketApiFactory socketApiFactory,
+        ILogger<DeviceQueryService> logger,
+        TimeSpan metricsTimeout)
     {
         _socketRepository = socketRepository;
         _socketApiFactory = socketApiFactory;
         _logger = logger;
+        _metricsTimeout = metricsTimeout;
     }
 
     public async Task<IReadOnlyList<DeviceResponse>> GetDevicesAsync(
@@ -63,6 +77,60 @@ public sealed class DeviceQueryService : IDeviceQueryService
             throw;
         }
     }
+
+    public async Task<DeviceMetricsDto?> GetMetricsAsync(
+        string deviceName,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(deviceName);
+
+        var socket = await _socketRepository.GetByNameAsync(deviceName, cancellationToken);
+        if (socket is null)
+        {
+            return null;
+        }
+
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(_metricsTimeout);
+
+        try
+        {
+            var api = _socketApiFactory.Create(socket);
+            var response = await api.GetMetricsAsync(limit.Token);
+            return Map(response);
+        }
+        catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+        {
+            return new DeviceMetricsDto();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogWarning(
+                "Failed to read metrics from socket '{SocketName}' at '{Address}': {Error}",
+                socket.Name,
+                socket.Address,
+                ex.Message);
+
+            return new DeviceMetricsDto();
+        }
+    }
+
+    private static DeviceMetricsDto Map(HostMetricsResponse metrics)
+        => new()
+        {
+            CpuPercent = metrics.CpuPercent,
+            MemoryUsedBytes = metrics.MemoryUsedBytes,
+            MemoryTotalBytes = metrics.MemoryTotalBytes,
+            CpuTemperatureCelsius = metrics.CpuTemperatureCelsius,
+            Disks = metrics.Disks
+                .Select(static disk => new DeviceDiskDto
+                {
+                    Name = disk.Name,
+                    UsedBytes = disk.UsedBytes,
+                    TotalBytes = disk.TotalBytes,
+                })
+                .ToArray(),
+        };
 
     private static ContainerDto Map(SocketContainer container)
         => new()
